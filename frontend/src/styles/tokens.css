@@ -1,7 +1,7 @@
 /* Design tokens: light natural palette (cream, soft green, soft ocean blue). */
 :root {
   /* Colors */
-  --color-bg: #faf7f0;
+  --color-bg: #fbf5e6; /* warm ivory */
   --color-surface: #ffffff;
   --color-surface-muted: #f1f5ee;
   --color-primary: #5f9e78;
@@ -14,6 +14,8 @@
   --color-error: #c46a5e;
   --color-warning: #d4a84f;
   --color-ink: #000000;
+  --color-blood: #b3001b; /* light-mode accent: blood red */
+  --color-focus: var(--color-blood); /* focus ring + back-link hover */
   --color-label-bg: #fffdf7; /* hover popup on the 3D model */
 
   /* Spacing scale */
@@ -39,7 +41,10 @@
   --card-radius: 24px;
   --card-shadow-offset-hover: 10px;
   --card-lift: -4px;
+  --card-border-color: var(--color-ink);
+  --card-shadow-color: var(--color-blood);
   --transition-fast: 160ms ease;
+  --transition-theme: 250ms ease;
 
   /* Shadow */
   --shadow-soft: 0 8px 30px rgba(36, 49, 43, 0.08);
@@ -50,4 +55,29 @@
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 2.25rem;
+}
+
+/* Dark "neon city at night" theme: toggled by the 💡 switch (data-theme on <html>). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #070a14;
+  --color-surface: #10162a;
+  --color-surface-muted: #0b1020;
+  --color-primary: #22e6ff;
+  --color-primary-soft: #0c2833;
+  --color-accent: #ff6ee3;
+  --color-accent-soft: #2a0f2e;
+  --color-text: #e8f3ff;
+  --color-text-muted: #8ea2c0;
+  --color-border: #26324d;
+  --color-label-bg: #10162a;
+  --card-border-color: #22e6ff; /* neon cyan border */
+  --card-shadow-color: #ff2bd6; /* neon magenta offset shadow */
+  --color-focus: var(--color-accent); /* keeps dark focus ring as before */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-theme: 0ms;
+  }
 }

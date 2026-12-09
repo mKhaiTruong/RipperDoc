@@ -12,6 +12,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--font-size-md);
   line-height: 1.6;
+  transition: background-color var(--transition-theme), color var(--transition-theme);
 }
 
 .app {
@@ -27,9 +28,13 @@ body {
   max-width: 720px;
   padding: var(--space-7) var(--space-6);
   background: var(--color-surface);
-  border: var(--card-border-width) solid var(--color-ink);
+  border: var(--card-border-width) solid var(--card-border-color);
   border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow-offset) var(--card-shadow-offset) 0 var(--color-ink);
+  box-shadow: var(--card-shadow-offset) var(--card-shadow-offset) 0 var(--card-shadow-color);
+  transition:
+    background-color var(--transition-theme),
+    border-color var(--transition-theme),
+    box-shadow var(--transition-theme);
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -125,6 +130,7 @@ body {
 
 .back-link:hover {
   text-decoration: underline;
+  color: var(--color-focus);
 }
 
 /* ---- Gallery grid --------------------------------------------------- */
@@ -168,17 +174,21 @@ body {
 }
 
 .organ-card--link {
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
 }
 
 .organ-card--link:hover,
 .organ-card--link:focus-visible {
   transform: translate(var(--card-lift), var(--card-lift));
-  box-shadow: var(--card-shadow-offset-hover) var(--card-shadow-offset-hover) 0 var(--color-ink);
+  box-shadow: var(--card-shadow-offset-hover) var(--card-shadow-offset-hover) 0 var(--card-shadow-color);
 }
 
 .organ-card--link:focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid var(--color-focus);
   outline-offset: 4px;
 }
 
@@ -245,13 +255,60 @@ body {
   padding: var(--space-1) var(--space-3);
   background: var(--color-label-bg);
   color: var(--color-text);
-  border: 2px solid var(--color-ink);
+  border: 2px solid var(--card-border-color);
   border-radius: var(--radius-pill);
-  box-shadow: 3px 3px 0 var(--color-ink);
+  box-shadow: 3px 3px 0 var(--card-shadow-color);
   font-size: var(--font-size-sm);
   font-weight: 600;
   white-space: nowrap;
   user-select: none;
+}
+
+/* Light switch: pill hanging from a little pull cord, fixed top-right. */
+.theme-toggle {
+  position: fixed;
+  top: var(--space-5);
+  right: var(--space-4);
+  z-index: 10;
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--card-border-color);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 3px 3px 0 var(--card-shadow-color);
+  cursor: pointer;
+  transform-origin: top center;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-theme),
+    border-color var(--transition-theme),
+    color var(--transition-theme);
+}
+
+.theme-toggle::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: var(--space-5);
+  background: var(--card-border-color);
+}
+
+.theme-toggle:hover {
+  transform: translateY(3px);
+}
+
+.theme-toggle:active {
+  transform: translateY(6px);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
 }
 
 .not-found {

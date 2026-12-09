@@ -5,18 +5,14 @@ import { Color, MeshStandardMaterial, Vector3, type Mesh } from 'three'
 import type { Vec3 } from '../data/organs'
 import type { RegionRule } from '../data/regions'
 import { assignRegions, paintBase } from './assignRegions'
+import { addNeonEdges } from './neonEdges'
 import { buildRegionGlow } from './regionGlow'
+import { applyLook, type SceneLook } from './themeLook'
 import RegionLabel from './RegionLabel'
 
-/** Glow color of the hovered region (unlit sun yellow, like an LED). */
-const HIGHLIGHT_COLOR = '#ffd84d'
-/** Lighter warm yellow the glow pulses toward. */
-const PULSE_COLOR = '#fff1a8'
-/** Pulse period in seconds. */
+/** Glow pulse period in seconds (glow colors live in themeLook.ts). */
 const PULSE_PERIOD = 1.5
 
-const highlightColor = new Color(HIGHLIGHT_COLOR)
-const pulseColor = new Color(PULSE_COLOR)
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface OrganModelProps {
@@ -24,12 +20,14 @@ interface OrganModelProps {
   color: string
   rules: RegionRule[]
   rotation?: Vec3
+  /** Theme-dependent material, glow and edge values. */
+  look: SceneLook
   /** Called with true while a region is hovered / tapped (used to pause auto-rotate). */
   onHoverChange: (hovering: boolean) => void
 }
 
 /** Load a .glb, split it into hover regions, highlight + label the hovered one. */
-function OrganModel({ url, color, rules, rotation, onHoverChange }: OrganModelProps) {
+function OrganModel({ url, color, rules, rotation, look, onHoverChange }: OrganModelProps) {
   const { scene } = useGLTF(url)
   const [active, setActive] = useState(-1)
   const pointRef = useRef(new Vector3())
@@ -45,11 +43,19 @@ function OrganModel({ url, color, rules, rotation, onHoverChange }: OrganModelPr
       mesh.material = mat
     })
     const regionMap = assignRegions(cloned, rules)
-    const regionGlow = buildRegionGlow(regionMap, rules.length, HIGHLIGHT_COLOR)
+    const regionGlow = buildRegionGlow(regionMap, rules.length, '#ffffff')
     return { root: cloned, regions: regionMap, material: mat, glow: regionGlow }
   }, [scene, rules])
 
-  useEffect(() => paintBase(regions, new Color(color)), [regions, color])
+  // Theme switch: repaint base color, update material + glow color (no reload).
+  useEffect(() => paintBase(regions, new Color(look.baseColor ?? color)), [regions, color, look])
+  useEffect(() => applyLook(material, glow.material, look), [material, glow, look])
+  // Neon crease edges (dark mode only); built on demand, removed on switch back.
+  useEffect(() => {
+    const { enabled, color: edgeColor, thresholdAngle, opacity } = look.edges
+    if (!enabled) return
+    return addNeonEdges(regions.keys(), edgeColor, thresholdAngle, opacity)
+  }, [regions, look])
   // Swap the glow's index buffer only when the hovered region changes.
   useEffect(() => glow.show(active), [glow, active])
   useEffect(() => onHoverChange(active >= 0), [active, onHoverChange])
@@ -62,11 +68,11 @@ function OrganModel({ url, color, rules, rotation, onHoverChange }: OrganModelPr
     [glow, material, regions],
   )
 
-  // Gentle pulse between sun yellow and a lighter warm yellow.
+  // Gentle pulse between the glow color and its lighter pulse color.
   useFrame(({ clock }) => {
     if (active < 0 || reducedMotion) return
     const t = (Math.sin((clock.elapsedTime * 2 * Math.PI) / PULSE_PERIOD) + 1) / 2
-    glow.material.color.copy(highlightColor).lerp(pulseColor, t)
+    glow.material.color.copy(look.glow).lerp(look.pulse, t)
   })
 
   const handleHit = (e: ThreeEvent<PointerEvent>) => {
