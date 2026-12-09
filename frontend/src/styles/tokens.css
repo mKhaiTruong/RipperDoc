@@ -14,6 +14,7 @@
   --color-error: #c46a5e;
   --color-warning: #d4a84f;
   --color-ink: #000000;
+  --color-label-bg: #fffdf7; /* hover popup on the 3D model */
 
   /* Spacing scale */
   --space-1: 4px;

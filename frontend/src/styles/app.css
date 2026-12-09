@@ -204,31 +204,23 @@ body {
   align-self: center;
 }
 
-.tabs {
+.organ-detail__header {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
-.tabs__tab {
+.locked-pill {
   font: inherit;
   font-weight: 600;
   padding: var(--space-2) var(--space-5);
   border-radius: var(--radius-pill);
   border: 2px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-surface-muted);
   color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.tabs__tab[aria-selected='true'] {
-  background: var(--color-primary-soft);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
-.tabs__tab:disabled {
-  opacity: 0.55;
+  opacity: 0.75;
   cursor: not-allowed;
 }
 
@@ -239,13 +231,27 @@ body {
   place-items: center;
 }
 
-.placeholder {
+.viewer__hint {
   margin: 0;
-  padding: var(--space-7) var(--space-5);
-  text-align: center;
   color: var(--color-text-muted);
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* Hover popup over the 3D model (drei <Html> anchor = hit point). */
+.region-label {
+  display: block;
+  transform: translate(-50%, calc(-100% - var(--space-3)));
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-label-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
 }
 
 .not-found {

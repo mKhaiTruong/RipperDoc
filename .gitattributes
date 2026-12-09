@@ -1,0 +1,7 @@
+# Cố định xuống dòng LF cho mọi file text, tránh cảnh báo CRLF trên Windows
+* text=auto eol=lf
+
+# File nhị phân: không đụng
+*.glb binary
+*.png binary
+*.jpg binary

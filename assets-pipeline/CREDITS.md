@@ -3,3 +3,6 @@
 | Model | Nguồn | Tác giả | License | Đã chỉnh sửa |
 |---|---|---|---|---|
 | `brain.glb` (Brain, low-poly) | https://poly.pizza/m/YihDCHsOPO | J-Toastie | CC BY 3.0 | center về gốc tọa độ; đổi material sang màu trung tính sáng (metallic 0) |
+| `heart.glb` (Heart, low-poly) | https://poly.pizza/m/5POtMKIT_Ze | Poly by Google | CC BY 3.0 | bake transform; center; scale (cạnh dài nhất 0.57); bỏ texture/UV; material trung tính sáng (metallic 0); flat normals |
+| `hand.glb` (Hand, low-poly) | https://poly.pizza/m/btWmPNVSKUc | Poly by Google | CC BY 3.0 | bake transform; center; scale (cạnh dài nhất 0.57); gộp 2 material (da + móng) thành 1 material trung tính sáng; flat normals |
+| `lungs.glb` (Vh-m-lung) | https://commons.wikimedia.org/wiki/File:Vh-m-lung.stl (gốc: HuBMAP Human Reference Atlas, https://lod.humanatlas.io/ref-organ/) | HuBMAP Human Reference Atlas (Commons ghi "unknown author") | CC BY 4.0 | STL → GLB; simplify còn ~1.2% (224,765 → 2,653 tam giác); center; scale (cạnh dài nhất 0.57); material trung tính sáng; flat normals |
