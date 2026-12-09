@@ -6,7 +6,7 @@
   --color-surface-muted: #f1eee7; /* pearl, a shade darker */
   --color-primary: #1a1414; /* ink: card + page titles */
   --color-primary-soft: #ece7de;
-  --color-accent: #b3001b; /* blood: credit link, back-link */
+  --color-accent: #b3001b; /* blood: credit link */
   --color-accent-soft: #f6e3e3;
   --color-text: #221c1c;
   --color-text-muted: #5e5450;
@@ -15,7 +15,7 @@
   --color-warning: #d4a84f;
   --color-ink: #000000;
   --color-blood: #b3001b; /* light-mode accent: blood red */
-  --color-focus: var(--color-blood); /* focus ring + back-link hover */
+  --color-focus: var(--color-blood); /* focus rings */
   --color-label-bg: #fdfcf9; /* hover popup on the 3D model */
 
   /* 3D viewer panel: dark so the bloom halo reads as light (black velvet display case) */
@@ -105,7 +105,7 @@
   --color-surface-muted: #f1f3f8;
   --color-primary: #1b2a4a; /* navy titles */
   --color-primary-soft: #dde9f8;
-  --color-accent: #2563b0; /* ocean deep: links, back-link */
+  --color-accent: #2563b0; /* ocean deep: links */
   --color-accent-soft: #dde9f8;
   --color-text: #1b2a4a;
   --color-text-muted: #5a5470;

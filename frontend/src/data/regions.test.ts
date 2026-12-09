@@ -65,8 +65,8 @@ describe('findRegionIndex', () => {
   it('falls back to the last rule when nothing matches', () => {
     // Arrange: two rules that never match
     const rules = [
-      { id: 'a', name: 'A', test: () => false },
-      { id: 'b', name: 'B', test: () => false },
+      { id: 'a', name: 'A', info: 'A.', test: () => false },
+      { id: 'b', name: 'B', info: 'B.', test: () => false },
     ]
 
     // Act + Assert
@@ -84,5 +84,15 @@ describe('REGIONS', () => {
 
     expect(new Set(names).size).toBe(names.length)
     for (const name of names) expect(name).toMatch(/^[A-Za-z][A-Za-z ·]*$/)
+  })
+
+  const ALL_RULES = Object.entries(REGIONS).flatMap(([organId, rules]) =>
+    rules.map((rule) => ({ label: `${organId}/${rule.id}`, info: rule.info })),
+  )
+
+  it.each(ALL_RULES)('$label has a short English info sentence', ({ info }) => {
+    expect(info.length).toBeGreaterThan(0)
+    expect(info.length).toBeLessThanOrEqual(90)
+    expect(info).toMatch(/^[\x20-\x7E]+\.$/) // printable ASCII, ends with a period
   })
 })

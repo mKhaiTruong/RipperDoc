@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei'
 import type { Organ, Vec3 } from '../data/organs'
@@ -35,6 +35,8 @@ const DEFAULT_COLOR = '#ff9a8a'
 
 interface OrganSceneProps {
   organ: Organ & { modelUrl: string }
+  /** Called with each newly hovered region (never with "none", so the page can keep the last one). */
+  onRegionHover?: (rule: RegionRule) => void
 }
 
 function Loading() {
@@ -46,14 +48,22 @@ function Loading() {
 }
 
 /** Render one organ model with orbit controls, auto-rotate and hover regions. */
-function OrganScene({ organ }: OrganSceneProps) {
-  const [hovering, setHovering] = useState(false)
+function OrganScene({ organ, onRegionHover }: OrganSceneProps) {
+  const [active, setActive] = useState(-1)
   const { theme } = useTheme()
   const look = useMemo(() => getLook(theme, organ.id), [theme, organ.id])
   const rules = useMemo<RegionRule[]>(
-    () => REGIONS[organ.id] ?? [{ id: 'all', name: organ.name, test: () => true }],
+    () =>
+      REGIONS[organ.id] ?? [
+        { id: 'all', name: organ.name, info: 'Detailed regions for this organ are coming soon.', test: () => true },
+      ],
     [organ.id, organ.name],
   )
+
+  // Report only real regions: leaving the model keeps the page's last region ("sticky").
+  useEffect(() => {
+    if (active >= 0) onRegionHover?.(rules[active])
+  }, [active, rules, onRegionHover])
 
   return (
     <Canvas
@@ -78,7 +88,7 @@ function OrganScene({ organ }: OrganSceneProps) {
           rules={rules}
           rotation={organ.rotation}
           look={look}
-          onHoverChange={setHovering}
+          onActiveChange={setActive}
         />
       </Suspense>
       {look.bloom && (
@@ -87,7 +97,7 @@ function OrganScene({ organ }: OrganSceneProps) {
         </Suspense>
       )}
       <OrbitControls
-        autoRotate={!hovering}
+        autoRotate={active < 0}
         autoRotateSpeed={1}
         enablePan={false}
         enableDamping

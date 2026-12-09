@@ -4,6 +4,15 @@
   box-sizing: border-box;
 }
 
+/*
+ * Always reserve the scrollbar's space: when content height changes (e.g. a longer region info),
+ * a scrollbar appearing / disappearing would otherwise change the viewport width and shift the
+ * right-anchored fixed Switcher by the scrollbar width.
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -117,21 +126,6 @@ body {
   color: var(--color-primary);
 }
 
-.back-link {
-  align-self: flex-start;
-  color: var(--color-accent);
-  font-weight: 600;
-  text-decoration: none;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-}
-
-.back-link:hover {
-  text-decoration: underline;
-  color: var(--color-focus);
-}
-
 /* ---- Gallery grid --------------------------------------------------- */
 .organ-grid {
   list-style: none;
@@ -203,8 +197,7 @@ body {
 
 /* ---- Organ detail --------------------------------------------------- */
 .organ-detail {
-  max-width: 820px;
-  align-self: center;
+  max-width: none; /* fills its grid column */
 }
 
 .organ-detail__header {
@@ -232,6 +225,220 @@ body {
   margin: 0;
   display: grid;
   place-items: center;
+}
+
+/* Viewer (left, 3fr) + region info column (right, 2fr); stacks at <= 768px. */
+.organ-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* Region info: last hovered region (sticky), card style like the gallery cards. */
+.region-panel {
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-label-bg);
+  color: var(--color-text);
+  border: var(--card-border-width) solid var(--card-border-color);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow-offset) var(--card-shadow-offset) 0 var(--card-shadow-color);
+  transition:
+    background-color var(--transition-theme),
+    border-color var(--transition-theme),
+    box-shadow var(--transition-theme);
+}
+
+.region-panel__content {
+  animation: region-panel-in 200ms ease-out;
+}
+
+.region-panel__name {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-lg);
+  color: var(--color-primary);
+}
+
+.region-panel__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+@keyframes region-panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .organ-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
+ * Desktop: the organ page fits the viewport, no scrollbar. The page is exactly one screen tall
+ * (never below 600px, so tiny windows scroll instead of crushing the viewer), and the viewer
+ * takes whatever height is left in the organ card after title, credit, paddings and gaps.
+ */
+@media (min-width: 769px) {
+  .page--organ {
+    height: max(100dvh, 600px);
+    padding-bottom: var(--space-5);
+  }
+
+  .organ-layout {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch; /* the organ card fills the height... */
+  }
+
+  .organ-layout .region-panel {
+    align-self: start; /* ...the info panel stays its natural height, top-aligned */
+  }
+
+  .organ-detail {
+    min-height: 0;
+    padding: var(--space-5);
+  }
+
+  .organ-detail .viewer {
+    flex: 1;
+    height: auto;
+    min-height: 300px;
+  }
+}
+
+/*
+ * Wide desktop (>= 1300px = 2 x 240px panel + 720px card + gaps + padding):
+ * organ card centered in the middle column, a slim tall info panel in the right column.
+ * Between 769px and 1299px the 3fr / 2fr two-column layout above is kept.
+ */
+@media (min-width: 1300px) {
+  .page--organ {
+    max-width: none;
+  }
+
+  .organ-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
+  }
+
+  .organ-layout .organ-detail {
+    grid-column: 2;
+  }
+
+  .organ-layout .region-panel {
+    grid-column: 3;
+    justify-self: start;
+    width: min(100%, 280px);
+    min-height: 65%; /* tall vertical card: ~2/3 of the organ card */
+    padding: var(--space-5);
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+}
+
+/* ---- Back button: metal "X" box, fixed top-left (mirror of the Switcher) ---- */
+.back-button {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-4);
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--switcher-housing-border);
+  border-radius: var(--radius-sm);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    var(--switcher-housing);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* 4 slotted screw heads, same as the Switcher housing. */
+.back-button::before,
+.back-button::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 6px;
+  background:
+    var(--switcher-screw-slot) top / 6px 6px no-repeat,
+    var(--switcher-screw-head) top / 6px 6px no-repeat,
+    var(--switcher-screw-slot) bottom / 6px 6px no-repeat,
+    var(--switcher-screw-head) bottom / 6px 6px no-repeat;
+}
+
+.back-button::before {
+  left: 3px;
+}
+
+.back-button::after {
+  right: 3px;
+}
+
+/* Engraved X: two dark bars with a light lower edge; lights up in the theme accent on hover. */
+.back-button__x {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+.back-button__x::before,
+.back-button__x::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 1px;
+  background: var(--switcher-slot);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition:
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.back-button__x::before {
+  transform: rotate(45deg);
+}
+
+.back-button__x::after {
+  transform: rotate(-45deg);
+}
+
+.back-button:hover .back-button__x::before,
+.back-button:hover .back-button__x::after {
+  background: var(--card-shadow-color);
+  box-shadow: 0 0 6px var(--card-shadow-color);
+}
+
+.back-button:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.back-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Organ page: clear the fixed back button + Switcher (top 12px + ~74px tall). */
+.page--organ {
+  padding-top: calc(var(--space-8) + var(--space-5));
 }
 
 /* Hover popup over the 3D model (drei <Html> anchor = hit point). */
@@ -462,10 +669,6 @@ body {
   align-items: center;
 }
 
-.not-found .back-link {
-  align-self: center;
-}
-
 @media (max-width: 480px) {
   .organ-grid {
     grid-template-columns: 1fr;
@@ -475,6 +678,19 @@ body {
   /* Clear the fixed Switcher (top 8px + ~62px tall) so it never covers the title. */
   .page {
     padding-top: calc(var(--space-8) + var(--space-5));
+  }
+
+  /* Compact back button (40px), same corner offset as the compact Switcher. */
+  .back-button {
+    top: var(--space-2);
+    left: var(--space-2);
+    width: 40px;
+    height: 40px;
+  }
+
+  .back-button__x {
+    width: 18px;
+    height: 18px;
   }
 
   /* Compact Switcher (~144 x 62px for 4 bays). Card face details are fixed px, so keep h >= 34. */
@@ -498,6 +714,20 @@ body {
 
   .organ-card--link:hover,
   .organ-card--link:focus-visible {
+    transform: none;
+  }
+
+  .region-panel__content {
+    animation: none;
+  }
+
+  .back-button,
+  .back-button__x::before,
+  .back-button__x::after {
+    transition: none;
+  }
+
+  .back-button:active {
     transform: none;
   }
 }

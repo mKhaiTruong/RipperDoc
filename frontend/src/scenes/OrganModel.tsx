@@ -22,12 +22,12 @@ interface OrganModelProps {
   rotation?: Vec3
   /** Theme-dependent material, glow and edge values. */
   look: SceneLook
-  /** Called with true while a region is hovered / tapped (used to pause auto-rotate). */
-  onHoverChange: (hovering: boolean) => void
+  /** Called with the hovered / tapped region index, -1 when none (pauses auto-rotate, feeds the info column). */
+  onActiveChange: (index: number) => void
 }
 
 /** Load a .glb, split it into hover regions, highlight + label the hovered one. */
-function OrganModel({ url, color, rules, rotation, look, onHoverChange }: OrganModelProps) {
+function OrganModel({ url, color, rules, rotation, look, onActiveChange }: OrganModelProps) {
   const { scene } = useGLTF(url)
   const [active, setActive] = useState(-1)
   const pointRef = useRef(new Vector3())
@@ -58,7 +58,7 @@ function OrganModel({ url, color, rules, rotation, look, onHoverChange }: OrganM
   }, [regions, look])
   // Swap the glow's index buffer only when the hovered region changes.
   useEffect(() => glow.show(active), [glow, active])
-  useEffect(() => onHoverChange(active >= 0), [active, onHoverChange])
+  useEffect(() => onActiveChange(active), [active, onActiveChange])
   useEffect(
     () => () => {
       glow.dispose()
