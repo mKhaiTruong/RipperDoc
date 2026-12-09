@@ -1,0 +1,43 @@
+/* Design tokens: light natural palette (cream, soft green, soft ocean blue). */
+:root {
+  /* Colors */
+  --color-bg: #faf7f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5ee;
+  --color-primary: #5f9e78;
+  --color-primary-soft: #e3f0e7;
+  --color-accent: #4f8fb3;
+  --color-accent-soft: #e2eff6;
+  --color-text: #24312b;
+  --color-text-muted: #5f6f66;
+  --color-border: #dfe5dc;
+  --color-error: #c46a5e;
+  --color-warning: #d4a84f;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Shadow */
+  --shadow-soft: 0 8px 30px rgba(36, 49, 43, 0.08);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.9rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 2.25rem;
+}
