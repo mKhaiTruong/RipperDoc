@@ -5,7 +5,7 @@ interface NeonBloomProps {
   intensity: number
 }
 
-/** Bloom glow for dark mode only (lazy-loaded, so light mode never downloads it). */
+/** Bloom glow for any look with bloom set (lazy-loaded on first use). */
 function NeonBloom({ luminanceThreshold, intensity }: NeonBloomProps) {
   return (
     <EffectComposer>

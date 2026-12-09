@@ -22,12 +22,9 @@ function OrganPage() {
       </Link>
       <section className="card organ-detail">
         <header className="organ-detail__header">
-          <div>
-            <h1 className="card__title">
-              {organ.icon} {organ.name}
-            </h1>
-            <p className="card__subtitle">{organ.blurb}</p>
-          </div>
+          <h1 className="card__title">
+            {organ.icon} {organ.name}
+          </h1>
           <button type="button" className="locked-pill" disabled>
             🔒 Customize (sắp có)
           </button>
@@ -37,7 +34,6 @@ function OrganPage() {
             <OrganScene key={organ.id} organ={{ ...organ, modelUrl }} />
           </Suspense>
         </div>
-        <p className="viewer__hint">Rê chuột (hoặc chạm) lên mô hình để xem tên từng vùng.</p>
         {organ.credit && <ModelCredit credit={organ.credit} />}
       </section>
     </main>

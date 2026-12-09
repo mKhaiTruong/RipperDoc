@@ -1,14 +1,31 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Html, OrbitControls } from '@react-three/drei'
+import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei'
 import type { Organ, Vec3 } from '../data/organs'
 import { REGIONS, type RegionRule } from '../data/regions'
 import { useTheme } from '../theme/themeContext'
 import OrganModel from './OrganModel'
 import { getLook } from './themeLook'
 
-/** Bloom (postprocessing lib) is only downloaded the first time dark mode is used. */
+/** Bloom (postprocessing lib) is only downloaded the first time a look with bloom is shown. */
 const NeonBloom = lazy(() => import('./NeonBloom'))
+
+/**
+ * Studio reflections for the gold metal, built from light panels (no HDR file, no network).
+ * No tone mapping: keep intensities near 1 or the gold clips to white and blooms.
+ */
+function GoldStudio() {
+  return (
+    <Environment resolution={256} frames={1}>
+      {/* Warm grey fill so no face reflects black (black reflections read as brown). */}
+      <color attach="background" args={['#b8b0a4']} />
+      <Lightformer form="rect" color="#fff6e6" intensity={1.3} position={[0, 4, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
+      <Lightformer form="rect" color="#fff1d6" intensity={1.1} position={[-4, 0.5, 0]} rotation-y={Math.PI / 2} scale={[1.2, 6, 1]} />
+      <Lightformer form="rect" color="#fff1d6" intensity={1.1} position={[4, 0.5, 0]} rotation-y={-Math.PI / 2} scale={[1.2, 6, 1]} />
+      <Lightformer form="rect" color="#d9b98a" intensity={0.5} position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[6, 6, 1]} />
+    </Environment>
+  )
+}
 
 /* ---- Tweak here (per-organ overrides live in organs.ts) ------------- */
 /** Default camera start position (x, y, z): 3/4 side view, slightly above. */
@@ -53,6 +70,7 @@ function OrganScene({ organ }: OrganSceneProps) {
       {look.rims.map((rim) => (
         <directionalLight key={rim.color} color={rim.color} position={rim.position} intensity={rim.intensity} />
       ))}
+      {look.environment && <GoldStudio />}
       <Suspense fallback={<Loading />}>
         <OrganModel
           url={organ.modelUrl}

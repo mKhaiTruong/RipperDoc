@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import NotFound from './components/NotFound'
 import ThemeProvider from './components/ThemeProvider'
-import ThemeToggle from './components/ThemeToggle'
+import Switcher from './components/Switcher'
 import GalleryPage from './pages/GalleryPage'
 import OrganPage from './pages/OrganPage'
 
@@ -9,7 +9,7 @@ import OrganPage from './pages/OrganPage'
 function App() {
   return (
     <ThemeProvider>
-      <ThemeToggle />
+      <Switcher />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<GalleryPage />} />

@@ -13,7 +13,6 @@ function OrganCard({ organ }: OrganCardProps) {
         {organ.icon}
       </span>
       <h2 className="organ-card__name">{organ.name}</h2>
-      <p className="organ-card__blurb">{organ.blurb}</p>
       {!organ.available && <span className="badge">🔒 Sắp có</span>}
     </>
   )

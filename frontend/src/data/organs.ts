@@ -14,11 +14,9 @@ export type Vec3 = [number, number, number]
 /** One organ shown in the gallery. */
 export interface Organ {
   id: string
-  /** Vietnamese display name. */
+  /** English display name. */
   name: string
   icon: string
-  /** One short Vietnamese sentence. */
-  blurb: string
   available: boolean
   modelUrl?: string
   /** Base model color (hex). Tweak here. */
@@ -35,9 +33,8 @@ const CC_BY_3 = { license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org
 export const ORGANS: Organ[] = [
   {
     id: 'brain',
-    name: 'Não bộ',
+    name: 'Brain',
     icon: '🧠',
-    blurb: 'Trung tâm điều khiển suy nghĩ, cảm xúc và chuyển động.',
     available: true,
     modelUrl: '/models/brain.glb',
     color: '#ff9a8a', // bright peach-pink
@@ -51,9 +48,8 @@ export const ORGANS: Organ[] = [
   },
   {
     id: 'heart',
-    name: 'Tim',
+    name: 'Heart',
     icon: '🫀',
-    blurb: 'Máy bơm đưa máu đi khắp cơ thể.',
     available: true,
     modelUrl: '/models/heart.glb',
     color: '#f2554d', // vivid coral red
@@ -67,9 +63,8 @@ export const ORGANS: Organ[] = [
   },
   {
     id: 'lungs',
-    name: 'Phổi',
+    name: 'Lungs',
     icon: '🫁',
-    blurb: 'Nơi trao đổi khí oxy và CO₂.',
     available: true,
     modelUrl: '/models/lungs.glb',
     color: '#ff9ec0', // bubblegum pink
@@ -82,12 +77,11 @@ export const ORGANS: Organ[] = [
       licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     },
   },
-  { id: 'bones', name: 'Xương', icon: '🦴', blurb: 'Khung nâng đỡ và bảo vệ cơ thể.', available: false },
+  { id: 'bones', name: 'Skeleton', icon: '🦴', available: false },
   {
     id: 'hand',
-    name: 'Bàn tay',
+    name: 'Hand',
     icon: '✋',
-    blurb: 'Công cụ khéo léo nhất của con người.',
     available: true,
     modelUrl: '/models/hand.glb',
     color: '#f5b88f', // warm skin
@@ -100,7 +94,7 @@ export const ORGANS: Organ[] = [
       ...CC_BY_3,
     },
   },
-  { id: 'leg', name: 'Chân', icon: '🦵', blurb: 'Giúp đứng vững, đi lại và chạy nhảy.', available: false },
+  { id: 'leg', name: 'Leg', icon: '🦵', available: false },
 ]
 
 /** Find an organ by id, or undefined if it does not exist. */

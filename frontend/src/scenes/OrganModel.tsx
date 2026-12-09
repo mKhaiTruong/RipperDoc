@@ -50,7 +50,7 @@ function OrganModel({ url, color, rules, rotation, look, onHoverChange }: OrganM
   // Theme switch: repaint base color, update material + glow color (no reload).
   useEffect(() => paintBase(regions, new Color(look.baseColor ?? color)), [regions, color, look])
   useEffect(() => applyLook(material, glow.material, look), [material, glow, look])
-  // Neon crease edges (dark mode only); built on demand, removed on switch back.
+  // Crease edges (color per theme); built on demand, removed when a look disables them.
   useEffect(() => {
     const { enabled, color: edgeColor, thresholdAngle, opacity } = look.edges
     if (!enabled) return

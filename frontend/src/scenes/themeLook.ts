@@ -20,28 +20,41 @@ export interface SceneLook {
   edges: { enabled: boolean; color: Color; thresholdAngle: number; opacity: number }
   /** Optional per-organ glow override by organ id, e.g. a yellow glow on the red heart. */
   glowByOrgan?: Record<string, { glow: Color; pulse: Color }>
-  /** Bloom post-processing; null = off (light mode costs nothing extra). */
+  /** Studio reflections from light panels (needed for metalness 1); absent = off. */
+  environment?: boolean
+  /** Bloom post-processing; null = off (costs nothing extra). */
   bloom: { luminanceThreshold: number; intensity: number } | null
 }
 
-/* ---- Light: ivory anatomy-book look, ink edges, blood-red hover ----- */
+/* ---- Light: royal golden blood (gold organs, black ink, red glow) --- */
+/**
+ * Boost only the red channel: red has low luminance, so a plain multiplyScalar
+ * would need a huge factor to pass the bloom threshold and G/B would clip to pink.
+ * Glow luminance ~1.7, pulse ~3.0 (threshold 1.2 below).
+ */
+const RED_BOOST = new Color(14, 1, 1)
+
 export const LIGHT_LOOK: SceneLook = {
-  baseColor: null,
-  roughness: 0.55,
-  metalness: 0,
-  glow: new Color('#c8102e'), // blood red
-  pulse: new Color('#ff3b4a'), // bright, almost luminous red at the pulse peak
-  hemisphere: { sky: '#fffaf2', ground: '#e8d6cc', intensity: 0.6 },
-  key: 0.85,
-  fill: 0.3,
+  baseColor: '#ffc84a', // polished yellow gold (real gold F0 ~ #ffc356)
+  roughness: 0.28,
+  metalness: 1, // pure metal: color comes from the studio reflections, not the lights
+  glow: new Color('#c8102e').multiply(RED_BOOST), // blood red, boosted to bloom
+  pulse: new Color('#ff3b4a').multiply(RED_BOOST), // brighter red at the pulse peak
+  // Metal has no diffuse, so these barely matter; keep the key low or its tight
+  // highlight on low-poly faces crosses the bloom threshold and flickers.
+  hemisphere: { sky: '#fff4e0', ground: '#b08a5a', intensity: 0.3 },
+  key: 0.1,
+  fill: 0,
+  environment: true,
   rims: [],
-  // Thin ink outline like a comic / anatomy-book drawing. Set enabled: false to turn off.
-  edges: { enabled: true, color: new Color('#1a1414'), thresholdAngle: 25, opacity: 0.65 },
+  // Black ink outline like an engraving. Set enabled: false to turn off.
+  edges: { enabled: true, color: new Color('#000000'), thresholdAngle: 25, opacity: 0.9 },
   glowByOrgan: {
     // Uncomment if red-on-red is hard to read on the heart:
     // heart: { glow: new Color('#ffd84d'), pulse: new Color('#fff1a8') },
   },
-  bloom: null,
+  // High threshold: only the boosted red glow blooms, not the gold (max ~0.85) or pearl bg.
+  bloom: { luminanceThreshold: 1.2, intensity: 0.6 },
 }
 
 /* ---- Dark: neon city at night --------------------------------------- */
@@ -66,6 +79,63 @@ export const DARK_LOOK: SceneLook = {
   bloom: { luminanceThreshold: 0.6, intensity: 0.8 },
 }
 
+/* ---- Vaporwave: pastel sunset pink, ocean-blue rim + glow ----------- */
+const OCEAN_BLUE = '#2e76cb'
+/** Boost only blue (same trick as RED_BOOST): glow luminance ~1.17, pulse ~2.1. */
+const BLUE_BOOST = new Color(1, 1, 24)
+
+export const VAPORWAVE_LOOK: SceneLook = {
+  baseColor: '#fe88c5', // sunset pink; try '#ff9fd0' if it looks heavy
+  roughness: 0.45, // satin plastic
+  metalness: 0,
+  glow: new Color(OCEAN_BLUE).multiply(BLUE_BOOST),
+  pulse: new Color('#6fb3ff').multiply(BLUE_BOOST), // lighter sky blue at the pulse peak
+  // Lambert divides by pi, so hemi + key ~ 3 keeps the pink at its own pastel value.
+  hemisphere: { sky: '#fff0f6', ground: '#cfe0f5', intensity: 2 }, // pink-white / pale blue
+  key: 1.4,
+  fill: 0.5,
+  rims: [{ color: OCEAN_BLUE, position: [0, 1, -2.5], intensity: 1.5 }],
+  // Navy, not ocean blue: darker line reads clearly on pink and differs from the blue glow.
+  edges: { enabled: true, color: new Color('#1b2a4a'), thresholdAngle: 25, opacity: 0.8 },
+  // Pink surface max luminance ~0.46, so 1.0 only catches the boosted blue glow.
+  bloom: { luminanceThreshold: 1.0, intensity: 0.6 },
+}
+
+/* ---- Toxic: dark metal, lime + violet -------------------------------- */
+/** Swap these 2 to swap roles (then re-pick the boost: GREEN_BOOST only suits lime). */
+const TOXIC_LIME = '#b6ff00'
+const TOXIC_VIOLET = '#a855f7'
+/**
+ * Boost only green (same trick as RED_BOOST). Lime's red (0.47 linear) stays put,
+ * so it still shows as #b6ff00 instead of washing to yellow-white.
+ */
+const GREEN_BOOST = new Color(1, 3, 1)
+
+export const TOXIC_LOOK: SceneLook = {
+  baseColor: '#22202a', // dark metal, faint violet tint (matches the violet-black page)
+  roughness: 0.35,
+  metalness: 0.8,
+  glow: new Color(TOXIC_LIME).multiply(GREEN_BOOST), // luminance ~2.25, shows #b6ff00
+  pulse: new Color('#e2ff8a').multiply(GREEN_BOOST), // lighter lime at the pulse peak, ~2.33
+  hemisphere: { sky: '#3a3450', ground: '#0c0a12', intensity: 0.35 },
+  key: 0.5,
+  fill: 0.15,
+  rims: [
+    { color: TOXIC_LIME, position: [-2, 1, -2], intensity: 2.2 },
+    { color: TOXIC_VIOLET, position: [2, 0.5, -2], intensity: 1.6 }, // violet is darker, so a bit stronger
+  ],
+  // Lime x (1, 1.6, 1): luminance ~1.24, blooms at 0.6.
+  edges: { enabled: true, color: new Color(TOXIC_LIME).multiply(new Color(1, 1.6, 1)), thresholdAngle: 25, opacity: 1 },
+  bloom: { luminanceThreshold: 0.6, intensity: 0.8 },
+}
+
+const LOOKS: Record<Theme, SceneLook> = {
+  light: LIGHT_LOOK,
+  vaporwave: VAPORWAVE_LOOK,
+  dark: DARK_LOOK,
+  toxic: TOXIC_LOOK,
+}
+
 /** Apply a look's surface values to the organ material and its glow color. */
 export function applyLook(organ: MeshStandardMaterial, glow: MeshBasicMaterial, look: SceneLook): void {
   organ.roughness = look.roughness
@@ -75,7 +145,7 @@ export function applyLook(organ: MeshStandardMaterial, glow: MeshBasicMaterial, 
 
 /** Pick the 3D look for a theme, applying the organ's glow override if any. */
 export function getLook(theme: Theme, organId: string): SceneLook {
-  const look = theme === 'dark' ? DARK_LOOK : LIGHT_LOOK
+  const look = LOOKS[theme]
   const override = look.glowByOrgan?.[organId]
   return override ? { ...look, ...override } : look
 }

@@ -18,7 +18,7 @@ export interface NormPoint {
 /** One named region: a vertex belongs to it when `test` returns true. */
 export interface RegionRule {
   id: string
-  /** Vietnamese name shown in the hover popup. */
+  /** English anatomical name shown in the hover popup. */
   name: string
   test: (p: NormPoint) => boolean
 }
@@ -33,14 +33,14 @@ const front = (p: NormPoint) => p.z * BRAIN_FRONT_Z // > 0 toward the forehead
 
 const BRAIN: RegionRule[] = [
   // Stem: narrow column under the middle of the brain.
-  { id: 'stem', name: 'Thân não', test: (p) => p.y < -0.25 && Math.abs(p.x) < 0.12 && front(p) > -0.3 && front(p) < 0.15 },
+  { id: 'stem', name: 'Brainstem', test: (p) => p.y < -0.25 && Math.abs(p.x) < 0.12 && front(p) > -0.3 && front(p) < 0.15 },
   // Cerebellum: back and low.
-  { id: 'cerebellum', name: 'Tiểu não', test: (p) => front(p) < -0.22 && p.y < -0.12 },
-  { id: 'frontal', name: 'Thùy trán', test: (p) => front(p) > 0.15 },
-  { id: 'occipital', name: 'Thùy chẩm', test: (p) => front(p) < -0.25 },
+  { id: 'cerebellum', name: 'Cerebellum', test: (p) => front(p) < -0.22 && p.y < -0.12 },
+  { id: 'frontal', name: 'Frontal lobe', test: (p) => front(p) > 0.15 },
+  { id: 'occipital', name: 'Occipital lobe', test: (p) => front(p) < -0.25 },
   // Temporal: the sides, lower half.
-  { id: 'temporal', name: 'Thùy thái dương', test: (p) => Math.abs(p.x) > 0.25 && p.y < 0 },
-  { id: 'parietal', name: 'Thùy đỉnh', test: ALWAYS }, // top middle = everything left
+  { id: 'temporal', name: 'Temporal lobe', test: (p) => Math.abs(p.x) > 0.25 && p.y < 0 },
+  { id: 'parietal', name: 'Parietal lobe', test: ALWAYS }, // top middle = everything left
 ]
 
 /* ---- Heart (apex down, vessels up) -------------------------------------- */
@@ -50,11 +50,11 @@ export const HEART_RIGHT_X = -1
 const heartRight = (p: NormPoint) => p.x * HEART_RIGHT_X > 0
 
 const HEART: RegionRule[] = [
-  { id: 'vessels', name: 'Mạch máu lớn', test: (p) => p.y > 0.22 },
-  { id: 'right-atrium', name: 'Tâm nhĩ phải', test: (p) => p.y > 0 && heartRight(p) },
-  { id: 'left-atrium', name: 'Tâm nhĩ trái', test: (p) => p.y > 0 },
-  { id: 'right-ventricle', name: 'Tâm thất phải', test: (p) => heartRight(p) },
-  { id: 'left-ventricle', name: 'Tâm thất trái', test: ALWAYS },
+  { id: 'vessels', name: 'Great vessels', test: (p) => p.y > 0.22 },
+  { id: 'right-atrium', name: 'Right atrium', test: (p) => p.y > 0 && heartRight(p) },
+  { id: 'left-atrium', name: 'Left atrium', test: (p) => p.y > 0 },
+  { id: 'right-ventricle', name: 'Right ventricle', test: (p) => heartRight(p) },
+  { id: 'left-ventricle', name: 'Left ventricle', test: ALWAYS },
 ]
 
 /* ---- Lungs (front faces +Z, so patient's right = viewer's left = -X) ---- */
@@ -62,17 +62,17 @@ const HEART: RegionRule[] = [
 const LUNG_LOBE_Y = 0.05
 
 const LUNGS: RegionRule[] = [
-  { id: 'right-upper', name: 'Phổi phải · thùy trên', test: (p) => p.x < 0 && p.y > LUNG_LOBE_Y },
-  { id: 'right-lower', name: 'Phổi phải · thùy dưới', test: (p) => p.x < 0 },
-  { id: 'left-upper', name: 'Phổi trái · thùy trên', test: (p) => p.y > LUNG_LOBE_Y },
-  { id: 'left-lower', name: 'Phổi trái · thùy dưới', test: ALWAYS },
+  { id: 'right-upper', name: 'Right lung · upper lobe', test: (p) => p.x < 0 && p.y > LUNG_LOBE_Y },
+  { id: 'right-lower', name: 'Right lung · lower lobe', test: (p) => p.x < 0 },
+  { id: 'left-upper', name: 'Left lung · upper lobe', test: (p) => p.y > LUNG_LOBE_Y },
+  { id: 'left-lower', name: 'Left lung · lower lobe', test: ALWAYS },
 ]
 
 /* ---- Hand (model axes: lying flat, fingers toward +Z, wrist at -Z) ------ */
 const HAND: RegionRule[] = [
-  { id: 'wrist', name: 'Cổ tay', test: (p) => p.z < -0.35 },
-  { id: 'fingers', name: 'Ngón tay', test: (p) => p.z > 0.08 },
-  { id: 'palm', name: 'Lòng bàn tay', test: ALWAYS },
+  { id: 'wrist', name: 'Wrist', test: (p) => p.z < -0.35 },
+  { id: 'fingers', name: 'Fingers', test: (p) => p.z > 0.08 },
+  { id: 'palm', name: 'Palm', test: ALWAYS },
 ]
 
 /** Region rules by organ id. */

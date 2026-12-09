@@ -58,6 +58,11 @@ body {
   min-height: 280px;
   cursor: grab;
   touch-action: none;
+  /* Dark panel in light themes so the bloom halo shows (tokens per theme). */
+  background: var(--viewer-bg);
+  border: var(--viewer-border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-theme); /* gradients can't fade */
 }
 
 .viewer:active {
@@ -65,7 +70,7 @@ body {
 }
 
 .viewer__loading {
-  color: var(--color-text-muted);
+  color: var(--viewer-text);
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
@@ -167,12 +172,6 @@ body {
   color: var(--color-text);
 }
 
-.organ-card__blurb {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
 .organ-card--link {
   transition:
     transform var(--transition-fast),
@@ -241,13 +240,6 @@ body {
   place-items: center;
 }
 
-.viewer__hint {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  text-align: center;
-}
-
 /* Hover popup over the 3D model (drei <Html> anchor = hit point). */
 .region-label {
   display: block;
@@ -264,51 +256,211 @@ body {
   user-select: none;
 }
 
-/* Light switch: pill hanging from a little pull cord, fixed top-right. */
-.theme-toggle {
+/* Screen-reader-only (still focusable for inputs). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Switcher: metal box with 4 theme data cards, fixed top-right ---- */
+/* Layer order inside the box: card (1) < housing (2) < slot + LED (3). */
+.switcher {
+  /* Geometry (tweak here; mobile overrides below) */
+  --sw-card-w: 28px;
+  --sw-card-h: 40px;
+  --sw-bay-w: 36px; /* card + 2px slot lip each side */
+  --sw-stage: 44px; /* height above the box top face */
+  --sw-housing: 30px;
+  --sw-card-top: 6px; /* up: 38 of 40px visible */
+  --sw-slide: 27px; /* down: ~11px (28%) sliver visible */
+
   position: fixed;
-  top: var(--space-5);
+  top: var(--space-3);
   right: var(--space-4);
   z-index: 10;
-  font: inherit;
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--card-border-color);
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: 3px 3px 0 var(--card-shadow-color);
+  min-width: 0;
+  margin: 0;
+  padding: 0 14px; /* side room for the screws */
+  border: 0;
+}
+
+.switcher__bays {
+  display: flex;
+  gap: 6px;
+}
+
+.switcher__bay {
+  position: relative;
+  width: var(--sw-bay-w);
+  height: calc(var(--sw-stage) + var(--sw-housing));
   cursor: pointer;
-  transform-origin: top center;
-  transition:
-    transform var(--transition-fast),
-    background-color var(--transition-theme),
-    border-color var(--transition-theme),
-    color var(--transition-theme);
 }
 
-.theme-toggle::before {
-  content: '';
+.switcher__bay--light {
+  --card-body: var(--switcher-gold-body);
+  --card-stripe: var(--switcher-gold-stripe);
+  --card-edge: var(--switcher-gold-edge);
+  --card-glow: transparent;
+  --card-led: var(--switcher-gold-body);
+}
+
+.switcher__bay--vaporwave {
+  --card-body: var(--switcher-vapor-body);
+  --card-stripe: var(--switcher-vapor-stripe);
+  --card-edge: var(--switcher-vapor-edge);
+  --card-glow: transparent;
+  --card-led: var(--switcher-vapor-body);
+}
+
+.switcher__bay--dark {
+  --card-body: var(--switcher-neon-body);
+  --card-stripe: var(--switcher-neon-stripe);
+  --card-edge: var(--switcher-neon-edge);
+  --card-glow: var(--switcher-neon-glow);
+  --card-led: var(--switcher-neon-stripe);
+}
+
+.switcher__bay--toxic {
+  --card-body: var(--switcher-toxic-body);
+  --card-stripe-img: var(--switcher-toxic-stripe); /* hazard diagonals, not a flat color */
+  --card-stripe-h: 6px;
+  --card-edge: var(--switcher-toxic-edge);
+  --card-glow: var(--switcher-toxic-glow);
+  --card-led: var(--switcher-toxic-body);
+}
+
+/* Card wrapper: moves + glows (filter is not clipped here, the face is). */
+.switcher__card {
   position: absolute;
-  bottom: 100%;
+  z-index: 1;
+  top: var(--sw-card-top);
   left: 50%;
-  width: 2px;
-  height: var(--space-5);
-  background: var(--card-border-color);
+  width: var(--sw-card-w);
+  height: var(--sw-card-h);
+  margin-left: calc(var(--sw-card-w) / -2);
+  border-radius: 2px;
+  filter: drop-shadow(0 0 4px var(--card-glow));
+  transition: transform var(--switcher-motion) var(--switcher-ease);
 }
 
-.theme-toggle:hover {
+/* Card face: cut corner, stripe, chip, contact pins on a dark strip, ink edge. */
+.switcher__face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  background:
+    var(--card-stripe-img, linear-gradient(var(--card-stripe), var(--card-stripe))) 0 9px / 100%
+      var(--card-stripe-h, 4px) no-repeat,
+    var(--switcher-chip) center 17px / 10px 8px no-repeat,
+    repeating-linear-gradient(90deg, var(--switcher-pin) 0 2px, transparent 2px 4px) center bottom 3px / 18px 5px
+      no-repeat,
+    linear-gradient(var(--switcher-pin-strip), var(--switcher-pin-strip)) bottom / 100% 9px no-repeat,
+    var(--card-body);
+  box-shadow: inset 0 0 0 1.5px var(--card-edge);
+}
+
+.switcher__bay:hover .switcher__input:not(:checked) ~ .switcher__card {
   transform: translateY(3px);
 }
 
-.theme-toggle:active {
-  transform: translateY(6px);
+.switcher__input:checked ~ .switcher__card {
+  transform: translateY(var(--sw-slide));
 }
 
-.theme-toggle:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 4px;
+.switcher__input:focus-visible ~ .switcher__card {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Recessed slit on the box top face, a bit wider than the card. */
+.switcher__slot {
+  position: absolute;
+  z-index: 3;
+  top: var(--sw-stage);
+  left: 2px;
+  right: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--switcher-slot);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.switcher__led {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--sw-stage) + 9px);
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--switcher-led-off);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+  transition:
+    background-color var(--switcher-motion),
+    box-shadow var(--switcher-motion);
+}
+
+.switcher__input:checked ~ .switcher__led {
+  background: var(--card-led);
+  box-shadow:
+    0 0 4px 1px var(--card-led),
+    0 0 10px var(--card-led);
+}
+
+/* Box body: brushed metal, bevel, vent slits; covers the card bottoms. Clicks pass through. */
+.switcher__housing {
+  position: absolute;
+  z-index: 2;
+  top: var(--sw-stage);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  border: 1px solid var(--switcher-housing-border);
+  border-radius: 4px 4px var(--radius-sm) var(--radius-sm);
+  background:
+    repeating-linear-gradient(90deg, var(--switcher-vent) 0 2px, transparent 2px 5px) center bottom 4px / 40% 3px
+      no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    var(--switcher-housing);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* 4 slotted screw heads: one column of 2 on each side. */
+.switcher__housing::before,
+.switcher__housing::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 6px;
+  background:
+    var(--switcher-screw-slot) top / 6px 6px no-repeat,
+    var(--switcher-screw-head) top / 6px 6px no-repeat,
+    var(--switcher-screw-slot) bottom / 6px 6px no-repeat,
+    var(--switcher-screw-head) bottom / 6px 6px no-repeat;
+}
+
+.switcher__housing::before {
+  left: 4px;
+}
+
+.switcher__housing::after {
+  right: 4px;
 }
 
 .not-found {
@@ -326,8 +478,22 @@ body {
     gap: var(--space-5);
   }
 
+  /* Clear the fixed Switcher (top 8px + ~62px tall) so it never covers the title. */
   .page {
-    padding-top: var(--space-6);
+    padding-top: calc(var(--space-8) + var(--space-5));
+  }
+
+  /* Compact Switcher (~144 x 62px for 4 bays). Card face details are fixed px, so keep h >= 34. */
+  .switcher {
+    --sw-card-w: 22px;
+    --sw-card-h: 34px;
+    --sw-bay-w: 26px;
+    --sw-stage: 38px;
+    --sw-housing: 24px;
+    --sw-slide: 22px; /* ~10px sliver visible */
+
+    top: var(--space-2);
+    right: var(--space-2);
   }
 }
 

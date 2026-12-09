@@ -1,22 +1,62 @@
-/* Design tokens: light natural palette (cream, soft green, soft ocean blue). */
+/* Design tokens: light "royal" palette (pearl white, black ink, blood red). */
 :root {
   /* Colors */
-  --color-bg: #fbf5e6; /* warm ivory */
+  --color-bg: #f8f6f1; /* pearl white */
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5ee;
-  --color-primary: #5f9e78;
-  --color-primary-soft: #e3f0e7;
-  --color-accent: #4f8fb3;
-  --color-accent-soft: #e2eff6;
-  --color-text: #24312b;
-  --color-text-muted: #5f6f66;
-  --color-border: #dfe5dc;
+  --color-surface-muted: #f1eee7; /* pearl, a shade darker */
+  --color-primary: #1a1414; /* ink: card + page titles */
+  --color-primary-soft: #ece7de;
+  --color-accent: #b3001b; /* blood: credit link, back-link */
+  --color-accent-soft: #f6e3e3;
+  --color-text: #221c1c;
+  --color-text-muted: #5e5450;
+  --color-border: #e3ddd2;
   --color-error: #c46a5e;
   --color-warning: #d4a84f;
   --color-ink: #000000;
   --color-blood: #b3001b; /* light-mode accent: blood red */
   --color-focus: var(--color-blood); /* focus ring + back-link hover */
-  --color-label-bg: #fffdf7; /* hover popup on the 3D model */
+  --color-label-bg: #fdfcf9; /* hover popup on the 3D model */
+
+  /* 3D viewer panel: dark so the bloom halo reads as light (black velvet display case) */
+  --viewer-bg: radial-gradient(circle at 50% 45%, #2a2020 0%, #140f0f 75%);
+  --viewer-border: 3px solid var(--color-ink);
+  --viewer-text: #d8cfc4; /* loading text on the dark panel */
+
+  /* Switcher box: same metal object in every theme (not overridden below) */
+  --switcher-housing: linear-gradient(180deg, #3b4049 0%, #1c1f25 100%);
+  --switcher-housing-border: #4c525c;
+  --switcher-slot: #07080a;
+  --switcher-vent: #0d0f12;
+  --switcher-screw-head: radial-gradient(circle, #a3aab4 0 1.8px, #555b64 2.2px 2.8px, transparent 3px);
+  --switcher-screw-slot: linear-gradient(135deg, transparent 44%, #1a1d22 44% 56%, transparent 56%);
+  --switcher-led-off: #4a4e55;
+  --switcher-motion: 200ms;
+  --switcher-ease: cubic-bezier(0.34, 1.4, 0.64, 1); /* ease-out with a tiny bounce */
+  /* Data cards: chip + contact pins shared, body / stripe / edge per theme */
+  --switcher-chip: linear-gradient(135deg, #eceef1 0%, #8f96a0 100%);
+  --switcher-pin: #e0b23a;
+  --switcher-pin-strip: #1a1414;
+  --switcher-gold-body: #ffc84a;
+  --switcher-gold-stripe: #b3001b;
+  --switcher-gold-edge: #000000;
+  --switcher-vapor-body: #fe88c5;
+  --switcher-vapor-stripe: #2e76cb;
+  --switcher-vapor-edge: #1b2a4a;
+  --switcher-neon-body: #10162a;
+  --switcher-neon-stripe: #22e6ff;
+  --switcher-neon-edge: #2a3a5a;
+  --switcher-neon-glow: rgba(34, 230, 255, 0.55);
+  /*
+   * Toxic hues, defined once here (not in the toxic block) because the Switcher's toxic card
+   * shows in every theme. Swap these 2 lines to swap the roles (the glow below follows lime).
+   */
+  --toxic-lime: #b6ff00;
+  --toxic-violet: #a855f7;
+  --switcher-toxic-body: var(--toxic-lime);
+  --switcher-toxic-stripe: repeating-linear-gradient(-45deg, #000000 0 3px, var(--toxic-violet) 3px 6px); /* hazard band */
+  --switcher-toxic-edge: #000000;
+  --switcher-toxic-glow: color-mix(in srgb, var(--toxic-lime) 45%, transparent);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -47,7 +87,7 @@
   --transition-theme: 250ms ease;
 
   /* Shadow */
-  --shadow-soft: 0 8px 30px rgba(36, 49, 43, 0.08);
+  --shadow-soft: 0 8px 30px rgba(34, 28, 28, 0.08);
 
   /* Typography */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -57,7 +97,33 @@
   --font-size-xl: 2.25rem;
 }
 
-/* Dark "neon city at night" theme: toggled by the 💡 switch (data-theme on <html>). */
+/* Vaporwave "pastel sunset" theme: 2nd stop of the lamp switch cycle. */
+:root[data-theme='vaporwave'] {
+  color-scheme: light;
+  --color-bg: #f9f8fc; /* faint cool white: pink lives in the model + card shadow */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f3f8;
+  --color-primary: #1b2a4a; /* navy titles */
+  --color-primary-soft: #dde9f8;
+  --color-accent: #2563b0; /* ocean deep: links, back-link */
+  --color-accent-soft: #dde9f8;
+  --color-text: #1b2a4a;
+  --color-text-muted: #5a5470;
+  --color-border: #e2e6ef;
+  --color-error: #b23a48;
+  --color-warning: #9a6200;
+  --color-label-bg: #ffffff;
+  --card-border-color: #2e76cb; /* ocean blue border */
+  --card-shadow-color: #fe88c5; /* sunset pink offset shadow */
+  --color-focus: #2563b0;
+  --shadow-soft: 0 8px 30px rgba(27, 42, 74, 0.08);
+  /* Viewer panel: deep twilight navy, lighter at the center */
+  --viewer-bg: radial-gradient(circle at 50% 45%, #2a3d66 0%, #141f38 75%);
+  --viewer-border: 3px solid #2e76cb;
+  --viewer-text: #c9d6ee;
+}
+
+/* Dark "neon city at night" theme (data-theme on <html>, picked in the Switcher). */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --color-bg: #070a14;
@@ -74,10 +140,38 @@
   --card-border-color: #22e6ff; /* neon cyan border */
   --card-shadow-color: #ff2bd6; /* neon magenta offset shadow */
   --color-focus: var(--color-accent); /* keeps dark focus ring as before */
+  /* Viewer: no panel, the dark page already shows the halo (unchanged look) */
+  --viewer-bg: transparent;
+  --viewer-border: 0 none;
+  --viewer-text: var(--color-text-muted);
+}
+
+/* Toxic theme: lime + violet on violet-black (hues: --toxic-lime / --toxic-violet in :root). */
+:root[data-theme='toxic'] {
+  color-scheme: dark;
+  --color-bg: #08060c; /* violet-black (green-tinted black clashed with violet) */
+  --color-surface: #110d18;
+  --color-surface-muted: #0c0912;
+  --color-primary: var(--toxic-lime); /* titles */
+  --color-primary-soft: #1c2a05; /* dark lime */
+  --color-accent: #b77bff; /* violet lightened for text: #a855f7 is only 3.84:1 on primary-soft */
+  --color-accent-soft: #1f1030; /* dark violet */
+  --color-text: #f0eef5;
+  --color-text-muted: #a49cb5; /* violet-grey */
+  --color-border: #2e2640;
+  --color-label-bg: #110d18;
+  --card-border-color: var(--toxic-lime);
+  --card-shadow-color: var(--toxic-violet);
+  --color-focus: var(--toxic-violet);
+  /* Viewer: no panel, like dark (halo spreads over the page) */
+  --viewer-bg: transparent;
+  --viewer-border: 0 none;
+  --viewer-text: var(--color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transition-theme: 0ms;
+    --switcher-motion: 0ms;
   }
 }
