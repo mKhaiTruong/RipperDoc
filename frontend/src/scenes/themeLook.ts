@@ -129,7 +129,8 @@ export const TOXIC_LOOK: SceneLook = {
   bloom: { luminanceThreshold: 0.6, intensity: 0.8 },
 }
 
-const LOOKS: Record<Theme, SceneLook> = {
+/** Look per theme (exported for tests). */
+export const LOOKS: Record<Theme, SceneLook> = {
   light: LIGHT_LOOK,
   vaporwave: VAPORWAVE_LOOK,
   dark: DARK_LOOK,

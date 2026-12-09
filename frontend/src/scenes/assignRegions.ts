@@ -1,5 +1,5 @@
 import { Box3, BufferAttribute, Vector3, type Color, type Mesh, type Object3D } from 'three'
-import type { NormPoint, RegionRule } from '../data/regions'
+import { findRegionIndex, type NormPoint, type RegionRule } from '../data/regions'
 
 /** Region index of every vertex, per mesh. */
 export type RegionMap = Map<Mesh, Uint8Array>
@@ -37,8 +37,7 @@ export function assignRegions(root: Object3D, rules: RegionRule[]): RegionMap {
       p.x = (v.x - center.x) / (size.x || 1)
       p.y = (v.y - center.y) / (size.y || 1)
       p.z = (v.z - center.z) / (size.z || 1)
-      const index = rules.findIndex((rule) => rule.test(p))
-      region[i] = index < 0 ? rules.length - 1 : index
+      region[i] = findRegionIndex(rules, p)
     }
     mesh.geometry.setAttribute('color', new BufferAttribute(new Float32Array(pos.count * 3), 3))
     map.set(mesh, region)

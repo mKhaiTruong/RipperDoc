@@ -75,6 +75,21 @@ const HAND: RegionRule[] = [
   { id: 'palm', name: 'Palm', test: ALWAYS },
 ]
 
+/**
+ * Find the region a normalized point belongs to.
+ *
+ * Args:
+ *     rules: Ordered rules; first match wins.
+ *     p: Point normalized to the model's bounding box.
+ *
+ * Returns:
+ *     Index of the first matching rule; the last rule (fallback) if none match.
+ */
+export function findRegionIndex(rules: RegionRule[], p: NormPoint): number {
+  const index = rules.findIndex((rule) => rule.test(p))
+  return index < 0 ? rules.length - 1 : index
+}
+
 /** Region rules by organ id. */
 export const REGIONS: Record<string, RegionRule[]> = {
   brain: BRAIN,
