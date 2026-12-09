@@ -11,7 +11,7 @@ Stack: Vite + React + TypeScript + React Three Fiber (three.js, @react-three/dre
     - dùng Edit thay vài dòng, KHÔNG viết lại cả file khi chỉ đổi một phần
     - không đọc lại file vừa sửa, không đọc `node_modules/`, `dist/`
 - Component nhỏ: mỗi file 1 component, mục tiêu < ~150 dòng; quá thì tách
-- Kiểm tra cuối việc (1 lần): `npx tsc --noEmit`
+- Kiểm tra cuối việc (1 lần): `npx tsc --noEmit -p tsconfig.app.json`
 
 ## Cấu trúc
 

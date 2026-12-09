@@ -13,6 +13,7 @@
   --color-border: #dfe5dc;
   --color-error: #c46a5e;
   --color-warning: #d4a84f;
+  --color-ink: #000000;
 
   /* Spacing scale */
   --space-1: 4px;
@@ -30,6 +31,14 @@
   --radius-lg: 24px;
   --radius-xl: 32px;
   --radius-pill: 999px;
+
+  /* Card "thick" style (tweak by hand) */
+  --card-border-width: 3px;
+  --card-shadow-offset: 6px;
+  --card-radius: 24px;
+  --card-shadow-offset-hover: 10px;
+  --card-lift: -4px;
+  --transition-fast: 160ms ease;
 
   /* Shadow */
   --shadow-soft: 0 8px 30px rgba(36, 49, 43, 0.08);

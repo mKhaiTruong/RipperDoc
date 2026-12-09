@@ -1,16 +1,18 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import NotFound from './components/NotFound'
+import GalleryPage from './pages/GalleryPage'
+import OrganPage from './pages/OrganPage'
+
+/** Define the app routes: gallery, organ detail, not found. */
 function App() {
   return (
-    <main className="app">
-      <section className="card">
-        <header>
-          <h1 className="card__title">RipperDoc</h1>
-          <p className="card__subtitle">Gallery giải phẫu 3D — đang dựng</p>
-        </header>
-        <div className="viewer-placeholder" aria-label="Khu vực 3D viewer">
-          3D viewer sẽ hiển thị ở đây
-        </div>
-      </section>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<GalleryPage />} />
+        <Route path="/organs/:id" element={<OrganPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
