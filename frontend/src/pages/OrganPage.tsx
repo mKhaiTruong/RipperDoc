@@ -29,7 +29,7 @@ function OrganPage() {
             🔒 Customize (sắp có)
           </button>
         </header>
-        <div className="viewer" aria-label={`Mô hình 3D ${organ.name}`}>
+        <div className="viewer" aria-label={`3D model of ${organ.name}`}>
           <Suspense fallback={<p className="viewer__loading viewer__fallback">Đang tải mô hình…</p>}>
             <OrganScene key={organ.id} organ={{ ...organ, modelUrl }} />
           </Suspense>

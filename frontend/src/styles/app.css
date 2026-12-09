@@ -117,12 +117,6 @@ body {
   color: var(--color-primary);
 }
 
-.page__subtitle {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-lg);
-}
-
 .back-link {
   align-self: flex-start;
   color: var(--color-accent);
