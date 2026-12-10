@@ -2,7 +2,8 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { findOrgan, ORGANS } from './organs'
+import { THEMES } from '../theme/themeContext'
+import { findOrgan, ORGANS, thumbUrl } from './organs'
 
 /** Absolute path of a public URL like '/models/brain.glb' (frontend/public is the web root). */
 function publicPath(url: string): string {
@@ -37,6 +38,28 @@ describe('ORGANS', () => {
 
   it.each(locked.map((o) => o.id))('locked organ %s has no model to load', (id) => {
     expect(findOrgan(id)?.modelUrl).toBeUndefined()
+  })
+})
+
+describe('thumbUrl', () => {
+  it('builds /thumbs/<id>-<theme>.webp', () => {
+    expect(thumbUrl('brain', 'toxic')).toBe('/thumbs/brain-toxic.webp')
+  })
+
+  it.each([...THEMES])('matches the name rule the dev save endpoint accepts (%s)', (theme) => {
+    // Same regex as the thumb-saver plugin in vite.config.ts.
+    const name = thumbUrl('lungs', theme).replace('/thumbs/', '')
+
+    expect(name).toMatch(/^[a-z-]+-(light|vaporwave|dark|toxic)\.webp$/)
+  })
+})
+
+/** Every available organ needs a thumbnail per theme (re-capture with /dev/thumbs in dev). */
+describe('gallery thumbnails', () => {
+  const cases = available.flatMap((o) => THEMES.map((theme) => thumbUrl(o.id, theme)))
+
+  it.each(cases)('%s exists in public/', (url) => {
+    expect(existsSync(publicPath(url))).toBe(true)
   })
 })
 

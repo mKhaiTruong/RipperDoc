@@ -154,6 +154,17 @@ body {
   line-height: 1;
 }
 
+/* Gallery thumbnail (transparent WebP captured per theme) sitting on the card surface. */
+.organ-card__thumb {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
 .organ-card__name {
   margin: var(--space-2) 0 0;
   font-size: var(--font-size-lg);

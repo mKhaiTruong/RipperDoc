@@ -1,17 +1,41 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import type { Organ } from '../data/organs'
+import { thumbUrl, type Organ } from '../data/organs'
+import { useTheme } from '../theme/themeContext'
+
+/** Displayed thumbnail size in px (files are 512px, so it stays sharp on 2x screens). */
+const THUMB_DISPLAY_PX = 160
 
 interface OrganCardProps {
   organ: Organ
 }
 
-/** Render one gallery card; available organs link to their detail page. */
+/** Render one gallery card; available organs show their thumbnail for the current theme and link to their page. */
 function OrganCard({ organ }: OrganCardProps) {
+  const { theme } = useTheme()
+  const src = thumbUrl(organ.id, theme)
+  // Remember which URL failed, so switching theme retries with the new thumbnail.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const showThumb = organ.available && failedSrc !== src
+
   const body = (
     <>
-      <span className="organ-card__icon" aria-hidden="true">
-        {organ.icon}
-      </span>
+      {showThumb ? (
+        <img
+          className="organ-card__thumb"
+          src={src}
+          alt="" // the name is right below
+          width={THUMB_DISPLAY_PX}
+          height={THUMB_DISPLAY_PX}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailedSrc(src)}
+        />
+      ) : (
+        <span className="organ-card__icon" aria-hidden="true">
+          {organ.icon}
+        </span>
+      )}
       <h2 className="organ-card__name">{organ.name}</h2>
       {!organ.available && <span className="badge">🔒 Sắp có</span>}
     </>

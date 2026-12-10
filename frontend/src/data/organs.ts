@@ -1,3 +1,5 @@
+import type { Theme } from '../theme/themeContext'
+
 /** Attribution data for a 3D model (rendered by ModelCredit). */
 export interface ModelCreditInfo {
   title: string
@@ -96,6 +98,18 @@ export const ORGANS: Organ[] = [
   },
   { id: 'leg', name: 'Leg', icon: '🦵', available: false },
 ]
+
+/**
+ * Build the public URL of an organ's gallery thumbnail for one theme.
+ *
+ * Files are captured once with the dev page /dev/thumbs (see src/dev/ThumbCapture.tsx).
+ *
+ * Returns:
+ *     e.g. thumbUrl('brain', 'toxic') → '/thumbs/brain-toxic.webp'.
+ */
+export function thumbUrl(id: string, theme: Theme): string {
+  return `/thumbs/${id}-${theme}.webp`
+}
 
 /** Find an organ by id, or undefined if it does not exist. */
 export function findOrgan(id: string | undefined): Organ | undefined {
