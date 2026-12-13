@@ -1,0 +1,4 @@
+- [RipperDoc status / handoff](ripperdoc-status.md) — READ FIRST: what's on main, experiment history, what's waiting on the user (2026-12-11)
+- [Manager role, no code](manager-role-no-code.md) — main session = Manager only; FE/BE/Asset work goes to separate agents
+- [Cyber v1 shader overlay failed](cyber-v1-shader-overlay-failed.md) — overlay on organic mesh = "sticker"; use separate mech model, no hover
+- [Auto-delete rejected worktrees](auto-delete-rejected-worktrees.md) — rejected/failed agent results: delete worktree+branch without asking

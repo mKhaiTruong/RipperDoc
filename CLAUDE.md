@@ -22,3 +22,11 @@ Lấy cảm hứng từ thể loại cyberpunk; tên, art, thương hiệu là c
 
 - Model CC BY-SA → bản đã chỉnh sửa cũng giữ CC BY-SA
 - Mọi model phải có dòng trong `assets-pipeline/CREDITS.md`
+
+## 🧠 Memory (trên SSD ngoài, KHÔNG ở ~/.claude)
+Memory của project ở `.claude/memory/` (sống sót khi cài lại Windows). Memory mới → ghi vào đây + cập nhật `MEMORY.md` và thêm dòng `@` bên dưới.
+
+@.claude/memory/ripperdoc-status.md
+@.claude/memory/manager-role-no-code.md
+@.claude/memory/cyber-v1-shader-overlay-failed.md
+@.claude/memory/auto-delete-rejected-worktrees.md
