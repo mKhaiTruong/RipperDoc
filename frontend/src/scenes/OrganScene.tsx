@@ -4,9 +4,10 @@ import { Html, OrbitControls } from '@react-three/drei'
 import type { Organ } from '../data/organs'
 import { REGIONS, type RegionRule } from '../data/regions'
 import { useTheme } from '../theme/themeContext'
+import CyberModel from './CyberModel'
 import OrganModel from './OrganModel'
 import { DEFAULT_CAMERA, DEFAULT_COLOR } from './sceneDefaults'
-import { SceneLights } from './sceneSetup'
+import { CyberLights, SceneLights } from './sceneSetup'
 import { getLook } from './themeLook'
 
 /** Bloom (postprocessing lib) is only downloaded the first time a look with bloom is shown. */
@@ -16,6 +17,8 @@ interface OrganSceneProps {
   organ: Organ & { modelUrl: string }
   /** Called with each newly hovered region (never with "none", so the page can keep the last one). */
   onRegionHover?: (rule: RegionRule) => void
+  /** Render the model as cyberware (own materials, no hover regions / look overrides). */
+  cyber?: boolean
 }
 
 function Loading() {
@@ -27,7 +30,7 @@ function Loading() {
 }
 
 /** Render one organ model with orbit controls, auto-rotate and hover regions. */
-function OrganScene({ organ, onRegionHover }: OrganSceneProps) {
+function OrganScene({ organ, onRegionHover, cyber = false }: OrganSceneProps) {
   const [active, setActive] = useState(-1)
   const { theme } = useTheme()
   const look = useMemo(() => getLook(theme, organ.id), [theme, organ.id])
@@ -52,18 +55,22 @@ function OrganScene({ organ, onRegionHover }: OrganSceneProps) {
       gl={{ alpha: true, antialias: true }}
       dpr={[1, 2]}
     >
-      <SceneLights look={look} />
+      {cyber ? <CyberLights /> : <SceneLights look={look} />}
       <Suspense fallback={<Loading />}>
-        <OrganModel
-          url={organ.modelUrl}
-          color={organ.color ?? DEFAULT_COLOR}
-          rules={rules}
-          rotation={organ.rotation}
-          look={look}
-          onActiveChange={setActive}
-        />
+        {cyber ? (
+          <CyberModel url={organ.modelUrl} rotation={organ.rotation} />
+        ) : (
+          <OrganModel
+            url={organ.modelUrl}
+            color={organ.color ?? DEFAULT_COLOR}
+            rules={rules}
+            rotation={organ.rotation}
+            look={look}
+            onActiveChange={setActive}
+          />
+        )}
       </Suspense>
-      {look.bloom && (
+      {!cyber && look.bloom && (
         <Suspense fallback={null}>
           <NeonBloom {...look.bloom} />
         </Suspense>

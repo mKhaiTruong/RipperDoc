@@ -23,6 +23,23 @@ export function GoldStudio() {
   )
 }
 
+/** Neutral studio reflections + soft lights for cyberware PBR metal (same in every theme). */
+export function CyberLights() {
+  return (
+    <>
+      <hemisphereLight args={['#ffffff', '#6b6f78', 0.5]} />
+      <directionalLight position={[2, 3, 2]} intensity={0.8} />
+      <directionalLight position={[-2, 1, -2]} intensity={0.3} />
+      <Environment resolution={256} frames={1}>
+        <color attach="background" args={['#9a9ea6']} />
+        <Lightformer form="rect" color="#ffffff" intensity={1.2} position={[0, 4, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
+        <Lightformer form="rect" color="#ffffff" intensity={1} position={[-4, 0.5, 0]} rotation-y={Math.PI / 2} scale={[1.2, 6, 1]} />
+        <Lightformer form="rect" color="#ffffff" intensity={1} position={[4, 0.5, 0]} rotation-y={-Math.PI / 2} scale={[1.2, 6, 1]} />
+      </Environment>
+    </>
+  )
+}
+
 /** Light rig of a look: hemisphere + key + fill + colored rims, plus the gold studio when enabled. */
 export function SceneLights({ look }: { look: SceneLook }) {
   return (

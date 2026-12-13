@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { THEMES } from '../theme/themeContext'
-import { findOrgan, ORGANS, thumbUrl } from './organs'
+import { findOrgan, ORGANS, pickVariant, thumbUrl } from './organs'
 
 /** Absolute path of a public URL like '/models/brain.glb' (frontend/public is the web root). */
 function publicPath(url: string): string {
@@ -67,5 +67,25 @@ describe('findOrgan', () => {
   it('returns undefined for an unknown or missing id', () => {
     expect(findOrgan('spleen')).toBeUndefined()
     expect(findOrgan(undefined)).toBeUndefined()
+  })
+})
+
+describe('organ variants', () => {
+  const hand = findOrgan('hand')!
+
+  it('hand has organic (default) and hexline cyber variants whose models exist', () => {
+    expect(hand.variants?.map((v) => v.id)).toEqual(['organic', 'hexline'])
+    for (const v of hand.variants!) expect(existsSync(publicPath(v.modelUrl))).toBe(true)
+    expect(hand.variants![1].cyber).toBe(true)
+  })
+
+  it('pickVariant falls back to the first variant', () => {
+    expect(pickVariant(hand, 'hexline')?.id).toBe('hexline')
+    expect(pickVariant(hand, 'nope')?.id).toBe('organic')
+    expect(pickVariant(hand, null)?.id).toBe('organic')
+  })
+
+  it('other organs have no variants', () => {
+    expect(pickVariant(findOrgan('brain')!, 'hexline')).toBeUndefined()
   })
 })

@@ -13,6 +13,15 @@ export interface ModelCreditInfo {
 /** (x, y, z) tuple: position or Euler rotation in radians. */
 export type Vec3 = [number, number, number]
 
+/** A selectable model version of an organ (e.g. organic vs cyberware). */
+export interface OrganVariant {
+  id: string
+  label: string
+  modelUrl: string
+  /** Cyberware: own PBR materials, no hover regions / organic look overrides. */
+  cyber?: boolean
+}
+
 /** One organ shown in the gallery. */
 export interface Organ {
   id: string
@@ -28,6 +37,8 @@ export interface Organ {
   /** Optional camera start position; default is in OrganScene.tsx. */
   cameraPosition?: Vec3
   credit?: ModelCreditInfo
+  /** Optional model versions; the first is the default. Absent = single model. */
+  variants?: OrganVariant[]
 }
 
 const CC_BY_3 = { license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/' }
@@ -88,6 +99,10 @@ export const ORGANS: Organ[] = [
     modelUrl: '/models/hand.glb',
     color: '#f5b88f', // warm skin
     rotation: [-Math.PI / 2, 0, 0], // model lies flat (fingers +Z) → stand it up, fingers pointing up
+    variants: [
+      { id: 'organic', label: 'Organic', modelUrl: '/models/hand.glb' },
+      { id: 'hexline', label: 'RD-H3 Hexline Grip', modelUrl: '/models/cyber-hand-mk3.glb', cyber: true },
+    ],
     credit: {
       title: 'Hand',
       author: 'Poly by Google',
@@ -114,4 +129,11 @@ export function thumbUrl(id: string, theme: Theme): string {
 /** Find an organ by id, or undefined if it does not exist. */
 export function findOrgan(id: string | undefined): Organ | undefined {
   return ORGANS.find((organ) => organ.id === id)
+}
+
+/** Pick a variant by id (e.g. from ?variant=); unknown / missing id falls back to the first. */
+export function pickVariant(organ: Organ, variantId: string | null | undefined): OrganVariant | undefined {
+  const list = organ.variants
+  if (!list?.length) return undefined
+  return list.find((v) => v.id === variantId) ?? list[0]
 }
