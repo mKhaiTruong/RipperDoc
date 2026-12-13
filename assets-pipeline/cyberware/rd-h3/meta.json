@@ -9,7 +9,7 @@
     "docs/design-refs/hand/hand_ver1_1.png"
   ],
   "glb": "frontend/public/models/cyber-hand-mk3.glb",
-  "script": "assets-pipeline/blender/cyber_hand_mk3.py",
+  "script": "assets-pipeline/blender/build_cyberware.py",
   "renders": [
     "assets-pipeline/renders/rd-h3/compare_dorsal.png",
     "assets-pipeline/renders/rd-h3/compare_palm.png",
@@ -43,175 +43,7 @@
   },
   "params": {
     "units": "mm before export; export scale = 0.001995",
-    "fingers": {
-      "index": {
-        "phalanx_lengths": [
-          40.0,
-          24.0,
-          19.0
-        ],
-        "width": 18.5,
-        "thickness": 16.0,
-        "splay_deg": 7.0,
-        "mcp": [
-          27.0,
-          90.0,
-          3.0
-        ]
-      },
-      "middle": {
-        "phalanx_lengths": [
-          44.0,
-          28.0,
-          20.0
-        ],
-        "width": 19.5,
-        "thickness": 16.5,
-        "splay_deg": 1.0,
-        "mcp": [
-          9.0,
-          94.0,
-          4.0
-        ]
-      },
-      "ring": {
-        "phalanx_lengths": [
-          41.0,
-          27.0,
-          20.0
-        ],
-        "width": 18.5,
-        "thickness": 16.0,
-        "splay_deg": -5.0,
-        "mcp": [
-          -9.5,
-          91.0,
-          3.0
-        ]
-      },
-      "little": {
-        "phalanx_lengths": [
-          33.0,
-          20.0,
-          17.0
-        ],
-        "width": 16.0,
-        "thickness": 14.0,
-        "splay_deg": -12.0,
-        "mcp": [
-          -27.0,
-          83.0,
-          1.0
-        ]
-      }
-    },
-    "thumb": {
-      "phalanx_lengths_meta_prox_dist": [
-        44.0,
-        32.0,
-        26.0
-      ],
-      "width": 20.0,
-      "thickness": 17.5,
-      "cmc": [
-        30.0,
-        8.0,
-        -3.0
-      ],
-      "splay_deg": 30.0,
-      "palmar_tilt_deg": 18.0,
-      "roll_deg": 40.0
-    },
-    "taper_width_factors_mcp_pip_dip_tip": [
-      1.0,
-      0.93,
-      0.87,
-      0.68
-    ],
-    "shell_bevel_ratio": 0.34,
-    "shell_bevel_segments": 4,
-    "joint_band": {
-      "length": 9.0,
-      "pad": 3.0,
-      "bevel": 1.4,
-      "segments": 3
-    },
-    "cables": {
-      "count": 5,
-      "radius": 4.6,
-      "spacing": 9.0,
-      "radial_segments": 14,
-      "step": 1.8,
-      "strands": 3,
-      "pitch": 11.0,
-      "groove_depth": 0.13,
-      "z_wrist": 20.0,
-      "z_palm": 16.5
-    },
-    "palm": {
-      "outline": [
-        [
-          -26,
-          -3
-        ],
-        [
-          26,
-          -3
-        ],
-        [
-          37,
-          22
-        ],
-        [
-          42,
-          62
-        ],
-        [
-          39,
-          88
-        ],
-        [
-          22,
-          97
-        ],
-        [
-          0,
-          100
-        ],
-        [
-          -20,
-          96
-        ],
-        [
-          -36,
-          86
-        ],
-        [
-          -41,
-          56
-        ],
-        [
-          -36,
-          20
-        ]
-      ],
-      "z0": -13.0,
-      "z1": 13.0,
-      "bevel": 7.0
-    },
-    "connector": {
-      "rx": 31.0,
-      "rz": 27.0,
-      "y0": -88.0,
-      "y1": -50.0,
-      "pins": 4,
-      "pin_r": 2.2,
-      "pin_len": 9.0
-    },
-    "palm_plates": {
-      "count": 7,
-      "gap": 1.4
-    }
+    "file": "assets-pipeline/cyberware/rd-h3/params.json"
   },
   "tags": [
     "cyberware",
@@ -288,5 +120,6 @@
       "anatomy": "wrist / forearm interface (neural + power link)"
     }
   ],
-  "rating": null
+  "rating": null,
+  "params_file": "assets-pipeline/cyberware/rd-h3/params.json"
 }
