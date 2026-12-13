@@ -12,3 +12,9 @@ __pycache__/
 # Misc
 *.log
 .DS_Store
+
+# Agent worktrees
+.claude/worktrees/
+
+# Large side-by-side render comparisons (regenerate with --render)
+assets-pipeline/renders/**/compare_*.png
