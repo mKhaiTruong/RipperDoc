@@ -102,6 +102,7 @@ export const ORGANS: Organ[] = [
     variants: [
       { id: 'organic', label: 'Organic', modelUrl: '/models/hand.glb' },
       { id: 'hexline', label: 'RD-H3 Hexline Grip', modelUrl: '/models/cyber-hand-mk3.glb', cyber: true },
+      { id: 'hexline-b', label: 'RD-H3b Panel', modelUrl: '/models/cyber-hand-mk3b.glb', cyber: true },
     ],
     credit: {
       title: 'Hand',

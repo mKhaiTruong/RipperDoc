@@ -1,0 +1,366 @@
+{
+  "id": "rd-h3b",
+  "name": "Hexline Grip B",
+  "organ": "hand",
+  "version": "1.0.0",
+  "handedness": "left (matches frontend/public/models/hand.glb)",
+  "refs": [
+    "docs/design-refs/hand/hand_ver2_1.png",
+    "docs/design-refs/hand/hand_ver1_1.png"
+  ],
+  "spec": "assets-pipeline/cyberware/rd-h3b/spec/design_spec.json",
+  "glb": "frontend/public/models/cyber-hand-mk3b.glb",
+  "script": "assets-pipeline/blender/build_cyberware.py",
+  "params_file": "assets-pipeline/cyberware/rd-h3b/params.json",
+  "params": {
+    "units": "mm before export; export scale = 0.002332",
+    "file": "assets-pipeline/cyberware/rd-h3b/params.json"
+  },
+  "rig": {
+    "nodes": [
+      "palm",
+      "index_prox",
+      "index_mid",
+      "index_dist",
+      "middle_prox",
+      "middle_mid",
+      "middle_dist",
+      "ring_prox",
+      "ring_mid",
+      "ring_dist",
+      "little_prox",
+      "little_mid",
+      "little_dist",
+      "thumb_meta",
+      "thumb_prox",
+      "thumb_dist"
+    ],
+    "curl": "rotate a finger node about its local X axis; positive = flex toward the palm",
+    "limits_deg": {
+      "finger_MCP": [
+        -10,
+        80
+      ],
+      "finger_PIP": [
+        0,
+        95
+      ],
+      "little_PIP": [
+        0,
+        90
+      ],
+      "finger_DIP": [
+        0,
+        65
+      ],
+      "little_DIP": [
+        0,
+        60
+      ],
+      "thumb_CMC": [
+        0,
+        40
+      ],
+      "thumb_MCP": [
+        0,
+        55
+      ],
+      "thumb_IP": [
+        0,
+        65
+      ]
+    }
+  },
+  "tags": [
+    "cyberware",
+    "hard-surface",
+    "industrial",
+    "armored",
+    "faceted",
+    "grey-black-yellow",
+    "red-light-strips",
+    "braided-cables",
+    "hex-plates",
+    "procedural",
+    "no-textures",
+    "vertex-colors"
+  ],
+  "stats": {
+    "triangles": 22028,
+    "primitives": 34,
+    "nodes": 16,
+    "materials": 5,
+    "textures": 0,
+    "bytes": 578048,
+    "bbox_gltf": {
+      "x": 0.2541,
+      "y": 0.1598,
+      "z": 0.57
+    }
+  },
+  "replaces": [
+    {
+      "part": "finger_tip_cap",
+      "anatomy": "distal phalanx + nail bed + fingertip pulp skin"
+    },
+    {
+      "part": "finger_mid_shell",
+      "anatomy": "middle phalanx dorsum skin + central slip"
+    },
+    {
+      "part": "finger_prox_shell",
+      "anatomy": "proximal phalanx dorsum skin + extensor hood"
+    },
+    {
+      "part": "finger_palmar_shell",
+      "anatomy": "palmar finger pad fat, skin, flexor sheath"
+    },
+    {
+      "part": "finger_joint_band",
+      "anatomy": "joint capsule + collateral ligaments + volar plate"
+    },
+    {
+      "part": "joint_light_strip",
+      "anatomy": "no structure; decorative skin crease"
+    },
+    {
+      "part": "finger_frame_spine",
+      "anatomy": "phalangeal bones + tendon sheath"
+    },
+    {
+      "part": "dorsal_hub_plate",
+      "anatomy": "dorsal fascia + extensor tendons over MC2-4"
+    },
+    {
+      "part": "metacarpal_finger_plate",
+      "anatomy": "metacarpal shafts 2/4/5 + interossei + dorsal skin"
+    },
+    {
+      "part": "thenar_shell",
+      "anatomy": "thenar muscles + MC1 + trapezium"
+    },
+    {
+      "part": "hypothenar_edge_shell",
+      "anatomy": "hypothenar muscles + MC5"
+    },
+    {
+      "part": "palm_hex_plates",
+      "anatomy": "palmar aponeurosis + palm fat pad + glabrous skin"
+    },
+    {
+      "part": "palm_knuckle_pads",
+      "anatomy": "MCP volar plate + A1 pulley + digital pads"
+    },
+    {
+      "part": "cable_runs_yellow",
+      "anatomy": "extensor digitorum tendons + dorsal veins/nerves"
+    },
+    {
+      "part": "cable_sockets",
+      "anatomy": "tendon/nerve entry points"
+    },
+    {
+      "part": "palm_cable_stubs",
+      "anatomy": "flexor tendons + median nerve (carpal tunnel)"
+    },
+    {
+      "part": "wrist_clamp",
+      "anatomy": "flexor/extensor retinaculum"
+    },
+    {
+      "part": "wrist_side_shells",
+      "anatomy": "styloid region ligaments, APL/EPB/ECU tendons"
+    },
+    {
+      "part": "wrist_frame",
+      "anatomy": "carpal bones + intercarpal ligaments + palm skeleton"
+    },
+    {
+      "part": "cuff_collar",
+      "anatomy": "distal radius/ulna + forearm skin socket interface"
+    },
+    {
+      "part": "cuff_armor_tabs",
+      "anatomy": "distal forearm fascia/skin"
+    },
+    {
+      "part": "connector_ring",
+      "anatomy": "forearm stump interface + neurovascular exit"
+    },
+    {
+      "part": "connector_pins",
+      "anatomy": "median/ulnar/radial nerve contacts"
+    },
+    {
+      "part": "rivets_bolts",
+      "anatomy": "retinacular fixation points"
+    },
+    {
+      "part": "lateral_pivot_pins",
+      "anatomy": "collateral ligament origins / bone condyles"
+    },
+    {
+      "part": "red_accent_panel",
+      "anatomy": "anatomical snuffbox / radial artery pulse"
+    }
+  ],
+  "feasibility": [
+    {
+      "part": "finger_tip_cap",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "finger_mid_shell",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "finger_prox_shell",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "finger_palmar_shell",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "finger_joint_band",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "joint_light_strip",
+      "bio": "fiction",
+      "mech": "fiction",
+      "final": "fiction"
+    },
+    {
+      "part": "finger_frame_spine",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "dorsal_hub_plate",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "metacarpal_finger_plate",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "thenar_shell",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "hypothenar_edge_shell",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "palm_hex_plates",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "palm_knuckle_pads",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "cable_runs_yellow",
+      "bio": "fiction",
+      "mech": "stretch",
+      "final": "fiction"
+    },
+    {
+      "part": "cable_sockets",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "palm_cable_stubs",
+      "bio": "real",
+      "mech": "fiction",
+      "final": "fiction"
+    },
+    {
+      "part": "wrist_clamp",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "wrist_side_shells",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "wrist_frame",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "cuff_collar",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "cuff_armor_tabs",
+      "bio": "fiction",
+      "mech": "real",
+      "final": "fiction"
+    },
+    {
+      "part": "connector_ring",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "connector_pins",
+      "bio": "stretch",
+      "mech": "real",
+      "final": "stretch"
+    },
+    {
+      "part": "rivets_bolts",
+      "bio": "fiction",
+      "mech": "real",
+      "final": "fiction"
+    },
+    {
+      "part": "lateral_pivot_pins",
+      "bio": "real",
+      "mech": "real",
+      "final": "real"
+    },
+    {
+      "part": "red_accent_panel",
+      "bio": "fiction",
+      "mech": "fiction",
+      "final": "fiction"
+    }
+  ],
+  "rating": null
+}

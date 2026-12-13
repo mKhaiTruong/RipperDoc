@@ -1,0 +1,133 @@
+{
+  "reviewer": "Mechanic",
+  "realism_dial": 2,
+  "feasibility": [
+    {"part_id": "overall", "label": "stretch", "reason": "Five-finger hands with 6+ DOF exist (Ability Hand, i-Limb, Shadow Hand), but a slim 0.30 L wrist with remote forearm motors driving all tendons at human grip strength is not achieved at this size."},
+    {"part_id": "finger_tip_cap", "label": "real", "reason": "Rigid fingertip covers over a chassis are standard on i-Limb and bebionic hands."},
+    {"part_id": "finger_mid_shell", "label": "real", "reason": "Rigid phalanx cover plates screwed to a finger chassis, as on i-Limb/Ability Hand."},
+    {"part_id": "finger_prox_shell", "label": "real", "reason": "Same as mid shell; proximal phalanx covers are common on prosthetic hands."},
+    {"part_id": "finger_palmar_shell", "label": "real", "reason": "Palmar pad/cover segments with grip surfaces are on every prosthetic hand (i-Limb palmar pads)."},
+    {"part_id": "finger_joint_band", "label": "real", "reason": "Pin-hinge housings with pivot collars exist on bebionic and industrial grippers; a short drum around the pin is normal."},
+    {"part_id": "joint_light_strip", "label": "fiction", "reason": "Status LEDs exist on hands, but a glowing strip per joint reporting tendon load has no real analogue; pure style."},
+    {"part_id": "finger_frame_spine", "label": "real", "reason": "Internal finger chassis/link carrying the hinges is how Shadow Hand and i-Limb fingers are built."},
+    {"part_id": "dorsal_hub_plate", "label": "real", "reason": "Dorsal hand cover plate hiding electronics, like the back-of-hand cover on bebionic/Ability Hand."},
+    {"part_id": "metacarpal_finger_plate", "label": "real", "reason": "Dorsal covers over metacarpal frame rails, analogous to robot-hand back plates."},
+    {"part_id": "thenar_shell", "label": "real", "reason": "Thumb-base housing for the CMC drive, as on i-Limb and Shadow Hand (the thumb rotator housing)."},
+    {"part_id": "hypothenar_edge_shell", "label": "real", "reason": "Ulnar edge cover, a plain structural side cover on any prosthetic hand."},
+    {"part_id": "palm_hex_plates", "label": "real", "reason": "Palm armor tiles on a frame are just segmented palm covers; hex tiling is cosmetic but buildable (cf. Ability Hand palm shell)."},
+    {"part_id": "palm_knuckle_pads", "label": "real", "reason": "Palmar knuckle pads/covers at finger bases exist on prosthetic and gripper hands."},
+    {"part_id": "cable_runs_yellow", "label": "stretch", "reason": "Bowden tendon drives are real (Shadow Hand, soft exo-gloves), but fat 0.045 L external braided trunks carrying enough tendons and power for five fingers is not demonstrated at this size and strength."},
+    {"part_id": "palm_cable_stubs", "label": "fiction", "reason": "Yellow braided stubs entering the cuff from the palm side have no function; real hands route wiring internally."},
+    {"part_id": "wrist_clamp", "label": "real", "reason": "A strain-relief cable clamp/bracket is standard industrial hardware."},
+    {"part_id": "wrist_side_shells", "label": "real", "reason": "Side covers on a wrist frame, as on any robot wrist/prosthetic socket."},
+    {"part_id": "wrist_frame", "label": "real", "reason": "Palm and wrist chassis carrying all covers is how robot/prosthetic hands are structured."},
+    {"part_id": "cuff_collar", "label": "real", "reason": "Quick-disconnect wrist coupler collars (Ottobock quick-disconnect wrist, ISO 9409 robot tool flange)."},
+    {"part_id": "cuff_armor_tabs", "label": "real", "reason": "Cover tabs on a coupler collar; cosmetic but trivially buildable."},
+    {"part_id": "connector_ring", "label": "real", "reason": "Circular multi-pin connectors (M12/M23, Amphenol) and prosthetic wrist plugs exist."},
+    {"part_id": "connector_pins", "label": "real", "reason": "Pogo/pin contacts in a circular connector, standard (power, ground, data, ID)."},
+    {"part_id": "rivets_bolts", "label": "real", "reason": "Fasteners; visible screw heads on covers are normal."},
+    {"part_id": "lateral_pivot_pins", "label": "real", "reason": "Lateral hinge pins/caps seen on bebionic and Shadow Hand finger joints."},
+    {"part_id": "red_accent_panel", "label": "fiction", "reason": "A translucent red lens slot on the thumb base has no mechanical function; pure style."}
+  ],
+  "note": "Advisory. L = hand length (inventory units). Rig = one node per phalanx, local-X hinge. Angles are the range the geometry must tolerate without visible interpenetration; clamp the rig to them.",
+  "kinematics": {
+    "convention": "flex +X toward palm. Pivot height = fraction of local segment thickness measured from the PALMAR face (0 = palm side, 1 = dorsal). Pivot is on the lateral pin axis (lateral_pivot_pins) and at the joint_band centre along the finger axis.",
+    "index":  {"MCP": {"type": "pin hinge (flex only, no abduction in rig)", "pivot_from_palm": 0.55, "range_deg": [-10, 80]}, "PIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 95]}, "DIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 65]}},
+    "middle": {"MCP": {"type": "pin hinge", "pivot_from_palm": 0.55, "range_deg": [-10, 80]}, "PIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 95]}, "DIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 65]}},
+    "ring":   {"MCP": {"type": "pin hinge", "pivot_from_palm": 0.55, "range_deg": [-10, 80]}, "PIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 95]}, "DIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 65]}},
+    "pinky":  {"MCP": {"type": "pin hinge", "pivot_from_palm": 0.55, "range_deg": [-10, 80]}, "PIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 90]}, "DIP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 60]}},
+    "thumb":  {
+      "CMC": {"type": "saddle (2-DOF in reality; in the rig use ONE hinge on an axis tilted ~35-40 deg from hand X, so flexion also brings the tip across the palm = fake opposition)", "pivot_from_palm": 0.45, "range_deg": [0, 40]},
+      "MCP": {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 55]},
+      "IP":  {"type": "pin hinge", "pivot_from_palm": 0.50, "range_deg": [0, 65]}
+    },
+    "notes": [
+      "No ball joints needed at dial 2; fingers have no abduction in the rig. The +/-6..12 deg fan is a static rest offset, not a DOF.",
+      "Do not exceed the ranges above unless the clearance rules below are met; past them palmar shells/bands start to interpenetrate.",
+      "Hyperextension -10 deg at MCP only (dorsal shells and cables slacken on that side, nothing compresses); PIP/DIP stop at 0."
+    ]
+  },
+  "clearances": {
+    "finger_budget": "Inventory does not close: prox 0.12 + mid 0.085 + tip 0.11 + bands 0.085 = 0.40 L vs finger length 0.35 L. It only closes if bands overlap shells, which is exactly what interpenetrates when a joint rotates. Re-split so segments are disjoint: prox shell ~0.105, mid ~0.075, tip ~0.10, MCP band ~0.035, PIP/DIP bands ~0.025 each = ~0.36 L (trim the tip cap to 0.095 if it must be 0.35).",
+    "band_ownership": "A joint_band is ONE rigid piece owned by ONE node: the DISTAL segment of that joint (it rotates with the finger; the pivot pin and light strips go with it). Bands must not 'wrap the end of both neighbouring shells'. The proximal shell stops short of the band; the band's own proximal edge overlaps nothing.",
+    "gap_between_shells": "Neutral gap shell-end to band-end = 0.006 L dorsal and palmar. Gap grows to ~r*theta on the dorsal side when flexing (r ~0.03 L: ~0.05 L open at 90 deg) - the black frame_spine and the band must be seen filling this gap, so spine must be continuous through the joint (no hole in the model).",
+    "shell_overhang_over_joint": "0 for the proximal shell (ends before the band). The distal shell may overhang the joint by at most 0.005 L, and only on its dorsal side. Never let any shell cross the pivot plane.",
+    "end_chamfer": "Palmar side compresses when flexing. Palmar shell ends facing a joint: 45 deg chamfer of 0.02 L (about 0.6x the pivot-to-palmar-face distance of ~0.032 L). With that chamfer and a band length >= 0.025 L, contact begins around 80-90 deg at PIP; MCP/DIP stay clear inside the listed ranges. Dorsal shell ends: 0.008 L chamfer is enough (they only separate).",
+    "band_profile": "In side view make the band an octagon/near-round drum with radius ~0.036 L about the pivot (half thickness + 0.004). Rotating it in place then sweeps nothing outside that radius, so neighbouring shell ends beyond (0.036 L) along the axis, or chamfered, never get hit. A hard rectangular band sweeps its corners (~0.037 L) and slices into neighbours.",
+    "lateral_clearance": "Finger pitch at knuckles is 0.45/4 = 0.1125 L but band width (0.095) + two pins 0.01 L each = ~0.115 L: neighbouring pivot housings touch or overlap. Use band width = finger width + 0.006 and pin height 0.006 L (total ~0.101 L; pinky narrower). Keep 0.008 L between adjacent fingers.",
+    "band_placement": "Band centre sits exactly on the pivot axis along the finger axis; pin disc centre on the same axis; light strips centred on the band (they move with it). Light strip on palmar face will be pinched at flex: keep it recessed 0.002 L.",
+    "cable_routing": "Yellow cables sit in dorsal valleys with no rotating node inside them. If a cable must cross a joint that flexes (any wrist movement, or a decorative tendon over a band): length = 1.12-1.2x straight distance, a gentle S or arch with min bend radius 3x cable diameter (0.045 L -> R >= 0.14 L), and anchored both ends in sockets on the SAME side of the pivot plane as the nearest solid. Cables stretch on dorsal flex; never route them across the palmar side of a hinge.",
+    "cable_vs_plates": "Cable diameter 0.045 L but hub plate is 0.02 L thick and 'cables pass beneath its lower edge': the plate must stand off the frame >= 0.05 L on side walls/posts or the frame needs a recessed channel >= 0.03 L deep. Otherwise cables poke through the plate.",
+    "palm_vs_finger_base_at_fist": "At MCP 80 deg the palmar face of the proximal phalanx lies over the palm. Palm is 0.25 L thick at MCP but fingers only ~0.064 L: with the pivot ~0.032 L above the finger's palmar face, the palm bed beyond the hex-plate area must (a) taper to <= 0.10 L thick over the last 0.07 L before the MCP axis and (b) have palm_knuckle_pads chamfered 45 deg on the finger side. Keep palm_hex_plates ending >= 0.05 L before the MCP axis (inventory says 0.55 L vs MCP at ~0.62 L: ok, keep that margin). Thumb fold: thumb must stay on the radial side of the palm_hex plates it crosses at CMC 40 deg; give those two thenar-edge hex plates a 0.01 L reveal."
+  },
+  "structure": {
+    "wall_thickness": "At this scale, believable metal shell = 0.008-0.012 L wall; dorsal shells (height 0.03 L) read as hollow plates over a spine. Plates/shells < 0.006 L look like paper. Hub/hex plates (0.02 L) are fine as solid slabs.",
+    "finger_thickness_check": "Finger thickness 0.75 x 0.085 = 0.064 L but spine 0.035 + dorsal shell 0.03 + palmar shell 0.025 = 0.09 L. Either reduce shells to 0.02/0.018 L or let the spine be 0.03 tall, or raise finger thickness to ~0.085 L (then fingers are almost square, still ok for a heavy gauntlet). Otherwise shells hover over/clip the spine.",
+    "parents": {
+      "wrist_frame": "ROOT (palm_root)",
+      "cuff_collar": "wrist_frame (rigid; wrist has no DOF at dial 2)",
+      "cuff_armor_tabs": "cuff_collar",
+      "connector_ring": "cuff_collar",
+      "connector_pins": "connector_ring",
+      "wrist_clamp": "wrist_frame (bolts into the frame rails)",
+      "wrist_side_shells": "wrist_frame (partly under clamp ends)",
+      "cable_runs_yellow": "wrist_frame (end sockets fixed to the metacarpal frame ~0.03 L BEFORE the MCP band; they must not enter a rotating band)",
+      "palm_cable_stubs": "wrist_frame",
+      "dorsal_hub_plate": "wrist_frame (via standoffs/posts, see clearance)",
+      "metacarpal_finger_plate": "wrist_frame",
+      "hypothenar_edge_shell": "wrist_frame",
+      "palm_hex_plates": "wrist_frame",
+      "palm_knuckle_pads": "wrist_frame",
+      "red_accent_panel": "wrist_frame (inset between thenar and hub)",
+      "thenar_shell": "shells 1 and 2 -> wrist_frame (fixed, armor scales); shell 3 -> thumb_meta node (rotates with CMC). Alternatively all three on thumb_meta if the whole thumb base is meant to move.",
+      "finger_frame_spine": "one per phalanx: prox spine -> finger_prox node, mid spine -> finger_mid node, distal spine -> finger_dist node; thumb: thumb_prox, thumb_dist (+ thumb_meta uses the thenar frame). 14 spines = 4x3 + 2",
+      "finger_prox_shell": "finger_prox node (thumb: thumb_prox)",
+      "finger_mid_shell": "finger_mid node",
+      "finger_tip_cap": "finger_dist node (thumb: thumb_dist)",
+      "finger_palmar_shell": "same node as the dorsal shell of that phalanx; thumb has 2",
+      "finger_joint_band": "distal segment of that joint: MCP band -> finger_prox, PIP band -> finger_mid, DIP band -> finger_dist; thumb MCP band -> thumb_prox, IP band -> thumb_dist",
+      "joint_light_strip": "same node as its band",
+      "lateral_pivot_pins": "same node as its band",
+      "rivets_bolts": "the plate/shell they sit on (13 finger rivets: each on its shell's node)"
+    },
+    "float_flags": [
+      "Joint bands: if left as children of the root or of a single neighbour while spanning both shells, one of the two shells will pass through them.",
+      "cable_runs_yellow ends: 'disappear into sockets' - sockets must actually exist as small black boxes on the frame, else the ends float or cut through plates.",
+      "wrist_clamp 'corner brackets grip the side shells': bracket feet need a seat on wrist_frame, not on the shells (shells are separate loose plates).",
+      "Hub plate and metacarpal plates float above cables unless standoffs/posts exist (see cable_vs_plates).",
+      "red_accent_panel 'lens' needs a recessed pocket in the frame, not a quad on top of it.",
+      "Thumb tip cap 1.2x larger with 0.09 L width exceeds thumb_prox shell width: add a step/collar or fingers' band logic leaves a visible hang."
+    ]
+  },
+  "actuation": {
+    "story": "Cable-tendon drive, motors remote. Each finger is pulled by a pair of Bowden-style tendons (flexor/extensor) that run inside the frame spine and exit through the palm bed; the yellow braided ropes on the back of the hand are the armored tendon-and-power trunk bundles that carry them from the forearm, fan out in the metacarpal valleys and dive into sockets just before each MCP housing. Joint bands house small pulley drums and the red strips are status/travel LEDs: red = tendon tension/active, orange on the palmar side = contact/grip-load. Motors, battery and controller live in the forearm sleeve behind the connector plug; the round 4-pin connector (power, ground, data, safety/ID) is how the hand docks to the arm. Thumb has its own larger pulley in the thenar shell to explain its bigger shells.",
+    "yellow_cables_function": "Armored tendon sheaths + power trunk (visible, braided, flex-tolerant).",
+    "red_light_strips_function": "Joint-load / status indicators, flashing or brightening with tension; amber palmar strips signal grip/contact.",
+    "mechanical_constraints": "Tendons enter at socket fixed to the frame, so they never cross a hinge in view; the spine and the band hide the pulleys. Wrist: rigid at dial 2, but leave a plausible 'sleeve' joint line at the cuff top so it reads as a modular forearm dock."
+  },
+  "objections": [
+    {"part_id": "finger_joint_band", "issue": "Band 'over the ends of both neighbouring shells' and 'axis passes through its centre'.", "why": "A single rigid ring that overlaps shells of two nodes must interpenetrate one of them as soon as the joint rotates; rectangular corners at radius ~0.037 L slice the neighbour shell.", "suggestion": "Parent band to the distal segment, make it an octagon/near-round drum of radius ~0.036 L about the pivot, and stop the proximal shell short of it with a 0.006 L gap.", "severity": "major"},
+    {"part_id": "finger_palmar_shell", "issue": "Palmar shells are same footprint as dorsal and have square-ish ends; palmar side compresses when flexing.", "why": "With pivot ~0.032 L above the palmar face, palmar shell ends collide at ~35-45 deg unless chamfered or separated by a long band.", "suggestion": "45 deg x 0.02 L end chamfers on palmar shell ends facing a joint, and keep gap >= 0.006 L. Clamp ranges as in kinematics.", "severity": "major"},
+    {"part_id": "overall", "issue": "Finger length budget exceeds 0.35 L (~0.40 L when summed).", "why": "Only fits if bands overlap shells; that is the interpenetration cause.", "suggestion": "Use the re-split in clearances.finger_budget (prox ~0.105, mid ~0.075, tip ~0.10, bands 0.035/0.025/0.025).", "severity": "major"},
+    {"part_id": "finger_frame_spine", "issue": "Layer stack 0.035 + 0.03 + 0.025 = 0.09 L > finger thickness 0.064 L.", "why": "Shells would clip the spine or inflate the fingers past the stated section.", "suggestion": "Make spine 0.03 L, dorsal shell 0.02, palmar 0.015, thickness ~0.065-0.07; or raise finger thickness to ~0.085.", "severity": "minor"},
+    {"part_id": "lateral_pivot_pins", "issue": "Band 0.095 L wide plus pins 0.01 L each side = ~0.115 L against finger pitch 0.1125 L.", "why": "Adjacent fingers' pivot housings touch/overlap, and the fan (index -6, ring +5, pinky +12 deg) makes it worse at the tips.", "suggestion": "Band = finger width + 0.006 L, pin proud 0.006 L, 0.008 L minimum between neighbours.", "severity": "major"},
+    {"part_id": "palm_hex_plates", "issue": "Palm 0.25 L thick at MCP vs 0.064 L fingers; fist wants proximal phalanx to lie over the palm.", "why": "A deep palm bed in front of the MCP axis blocks proximal phalanx flex beyond ~30 deg.", "suggestion": "Taper bed to <= 0.10 L over the last 0.07 L before MCP, keep hex plates >= 0.05 L before the MCP axis, chamfer knuckle pads 45 deg.", "severity": "major"},
+    {"part_id": "cable_runs_yellow", "issue": "Cable diameter 0.045 L vs hub plate thickness 0.02 L, cables 'pass under the plate'.", "why": "Plate sits on the frame bed, so cable volume must penetrate it.", "suggestion": "Standoff posts >= 0.05 L or a recessed channel ~0.03 L deep in the frame; socket boxes at cable ends.", "severity": "minor"},
+    {"part_id": "cable_runs_yellow", "issue": "Visible cable ends 'under plates' with no stated sockets and routes may cross the wrist.", "why": "Dorsal cables stretch on flex and kink at R < 3x diameter.", "suggestion": "S curves with slack (1.12-1.2x length), min bend radius 0.14 L, fixed socket ends before the MCP, never into a rotating band.", "severity": "minor"},
+    {"part_id": "thenar_shell", "issue": "Three overlapping 'armor scale' shells on the thumb base, but thumb CMC is a saddle (2 DOF) and rig has 1 hinge.", "why": "Overlapping scales on a moving base interpenetrate as the thumb base rotates.", "suggestion": "Make shells 1-2 fixed to the frame, shell 3 on thumb_meta with the CMC axis tilted 35-40 deg; keep 0.008 L gap between scales.", "severity": "minor"},
+    {"part_id": "finger_tip_cap", "issue": "Thumb tip 0.09 L wide / 1.2x vs thumb proximal shell ~0.085.", "why": "Visible step at the IP joint; band width cannot cover a larger distal piece.", "suggestion": "Make the thumb IP band width = tip width + 0.006 L and let the thumb proximal taper up to meet it.", "severity": "minor"},
+    {"part_id": "joint_light_strip", "issue": "Count 14 vs 'dorsal and palmar face of each band' = 28 strips.", "why": "Ambiguous; palmar strips sit on the compressing side and get pinched.", "suggestion": "Dorsal strips only (14, red); palmar orange strips optional, recessed 0.002 L, drop if they clip.", "severity": "minor"},
+    {"part_id": "metacarpal_finger_plate", "issue": "Plates 0.17 L long ending at MCP and hub plate spanning 0.40-0.55 L overlap in z.", "why": "Two coplanar plates over the same metacarpal footprint z-fight / interpenetrate.", "suggestion": "Stop metacarpal plates at 0.57 L or offset them 0.004 L lower and keep a 0.008 L black gutter.", "severity": "minor"},
+    {"part_id": "wrist_clamp", "issue": "X-shaped clamp over 5-6 ropes of 0.045 L diameter with a bar and 4 rivets at 0.34 L width.", "why": "Bar must clear ropes' top (0.045 L) or it intersects; arms crossing the cables at the waist have no seat.", "suggestion": "Clamp bar inner height >= cable diameter + 0.004 L; give the arm ends feet that land on the wrist_frame rails.", "severity": "minor"}
+  ],
+  "keep": [
+    "Fixed rigid wrist/cuff/connector at dial 2 (no wrist DOF = no cable tearing there).",
+    "Fan angles as static rest offsets; rig remains single-axis per phalanx.",
+    "Black spine + grey shells: the spine reads as the real bending core and hides the hinge gaps.",
+    "Pivot housings with lateral pins (reads as a believable hinge) once width is trimmed.",
+    "Bevelled/chamfered shell ends (dorsal 0.008 L, palmar 0.02 L) - already in style_rules.",
+    "Yellow armored cable bundle fanning in the metacarpal valleys and ending in sockets (strong tendon story).",
+    "Palm plates as a separate mosaic on a black bed with gutters; the bed taper adds mechanical logic.",
+    "Thumb angled 30-35 deg outward with oversized tip cap: good silhouette and plausible stronger grip."
+  ]
+}

@@ -1,0 +1,2788 @@
+{
+ "schema_version": 1,
+ "id": "rd-h3b",
+ "name": "Hexline Grip B",
+ "organ": "hand",
+ "version": "1.0.0",
+ "units": "mm, deg (design frame: X thumb side, Y fingers, Z dorsal; see SCHEMA.md). Generated from rd-h3b/spec/design_spec.json with L (cuff top -> middle fingertip) = 200 mm: design = (-x, z, y) * L.",
+ "export": {
+  "glb": "frontend/public/models/cyber-hand-mk3b.glb",
+  "fit_longest": 0.57,
+  "rotate_z_deg": 180,
+  "handedness": "left",
+  "weighted_normal": {
+   "weight": 50,
+   "thresh": 0.01
+  }
+ },
+ "render": {
+  "samples": 24,
+  "compare": {
+   "dorsal": [
+    "docs/design-refs/hand/hand_ver2_1.png",
+    20
+   ],
+   "side": [
+    "docs/design-refs/hand/hand_ver2_1.png",
+    495
+   ],
+   "palm": [
+    "docs/design-refs/hand/hand_ver2_1.png",
+    966
+   ],
+   "three_quarter": [
+    "docs/design-refs/hand/hand_ver1_1.png",
+    976
+   ]
+  }
+ },
+ "materials": {
+  "armor": {
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.6,
+   "roughness": 0.52,
+   "vertex_color": true
+  },
+  "metal_dark": {
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0.87,
+   "roughness": 0.4,
+   "vertex_color": true
+  },
+  "rope_yellow": {
+   "color": [
+    0.807,
+    0.4793,
+    0.0116,
+    1
+   ],
+   "metallic": 0.0,
+   "roughness": 0.85
+  },
+  "glow": {
+   "color": [
+    1.0,
+    0.0232,
+    0.0103,
+    1
+   ],
+   "metallic": 0.0,
+   "roughness": 0.4,
+   "emission": [
+    1.0,
+    0.0232,
+    0.0103,
+    1
+   ],
+   "emission_strength": 2
+  },
+  "pin_copper": {
+   "color": [
+    0.6939,
+    0.2542,
+    0.0137,
+    1
+   ],
+   "metallic": 1.0,
+   "roughness": 0.25
+  },
+  "shell_grey": {
+   "base": "armor",
+   "vc": [
+    0.3231,
+    0.305,
+    0.2623
+   ]
+  },
+  "frame_black": {
+   "base": "armor",
+   "vc": [
+    0.008,
+    0.008,
+    0.008
+   ]
+  },
+  "palm_black": {
+   "base": "armor",
+   "vc": [
+    0.013,
+    0.013,
+    0.013
+   ]
+  },
+  "cuff_gunmetal": {
+   "base": "metal_dark",
+   "vc": [
+    0.1559,
+    0.1441,
+    0.1274
+   ]
+  },
+  "connector_dark": {
+   "base": "metal_dark",
+   "vc": [
+    0.0467,
+    0.0437,
+    0.0395
+   ]
+  },
+  "cuff_black": {
+   "base": "metal_dark",
+   "vc": [
+    0.008,
+    0.008,
+    0.008
+   ]
+  },
+  "lens_red": {
+   "base": "glow",
+   "vc": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "anatomy": {
+  "_note": "rd-h3b uses finger_rig / thumb_rig (own keys), not anatomy.fingers"
+ },
+ "style": {},
+ "parts": [
+  {
+   "type": "facet_plate",
+   "_what": "wrist_frame bed, dorsal layer (palm_outline_xz_frame_bed, top edge = knuckle arc)",
+   "mat": "frame_black",
+   "poly": [
+    [
+     32.0,
+     -4.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     40.0,
+     24.0
+    ],
+    [
+     44.0,
+     60.0
+    ],
+    [
+     43.2,
+     100.0
+    ],
+    [
+     38.0,
+     105.0
+    ],
+    [
+     32.6,
+     106.0
+    ],
+    [
+     9.4,
+     108.0
+    ],
+    [
+     -13.4,
+     102.0
+    ],
+    [
+     -34.2,
+     94.0
+    ],
+    [
+     -42.4,
+     89.0
+    ],
+    [
+     -40.0,
+     60.0
+    ],
+    [
+     -34.0,
+     24.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     -32.0,
+     -4.0
+    ]
+   ],
+   "z": [
+    0.0,
+    6.0
+   ],
+   "chamfer": 0.8
+  },
+  {
+   "type": "facet_plate",
+   "_what": "wrist_frame bed, palmar layer: ends 0.05 before the MCP axis (MCP flex clearance) and stays ulnar of the thumb (thumb notch)",
+   "mat": "frame_black",
+   "poly": [
+    [
+     32.0,
+     -4.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     34.0,
+     16.0
+    ],
+    [
+     4.0,
+     26.0
+    ],
+    [
+     16.0,
+     60.0
+    ],
+    [
+     30.0,
+     90.0
+    ],
+    [
+     34.0,
+     98.0
+    ],
+    [
+     9.4,
+     100.0
+    ],
+    [
+     -13.4,
+     94.0
+    ],
+    [
+     -34.2,
+     86.0
+    ],
+    [
+     -42.4,
+     80.0
+    ],
+    [
+     -40.0,
+     60.0
+    ],
+    [
+     -34.0,
+     24.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     -32.0,
+     -4.0
+    ]
+   ],
+   "z": [
+    -9.0,
+    0.0
+   ],
+   "chamfer": 0.8
+  },
+  {
+   "type": "strip",
+   "_what": "wrist_frame side rails (radial)",
+   "mat": "frame_black",
+   "w": 2.8,
+   "points": [
+    [
+     31.0,
+     0.0
+    ],
+    [
+     39.0,
+     24.0
+    ],
+    [
+     42.8,
+     60.0
+    ],
+    [
+     42.0,
+     94.0
+    ]
+   ],
+   "z": [
+    5.0,
+    10.0
+   ],
+   "chamfer": 0.6
+  },
+  {
+   "type": "strip",
+   "_what": "wrist_frame side rails (ulnar)",
+   "mat": "frame_black",
+   "w": 2.8,
+   "points": [
+    [
+     -31.0,
+     0.0
+    ],
+    [
+     -33.0,
+     24.0
+    ],
+    [
+     -38.8,
+     60.0
+    ],
+    [
+     -41.0,
+     86.0
+    ]
+   ],
+   "z": [
+    5.0,
+    10.0
+   ],
+   "chamfer": 0.6
+  },
+  {
+   "type": "facet_box",
+   "_what": "wrist core (palmar depth of the wrist bundle)",
+   "mat": "frame_black",
+   "size": [
+    52.0,
+    34.0,
+    12.0
+   ],
+   "chamfer": 1.2,
+   "xf": [
+    [
+     "T",
+     0,
+     12.0,
+     -12.0
+    ]
+   ]
+  },
+  {
+   "type": "ball",
+   "_what": "thumb CMC pivot ball (visible between thenar shells 2 and 3)",
+   "mat": "frame_black",
+   "r": 7.0,
+   "subdiv": 2,
+   "xf": [
+    [
+     "T",
+     16.0,
+     32.0,
+     -4.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_ring",
+   "_what": "cuff upper band (gunmetal) with 3 black cut-outs per side",
+   "mat": "cuff_gunmetal",
+   "n": 8,
+   "rx": 34.0,
+   "rz": 30.0,
+   "rot": 22.5,
+   "y": [
+    -10.0,
+    0.0
+   ],
+   "chamfer": 0.8,
+   "windows": {
+    "faces": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ],
+    "per_face": 1,
+    "size": [
+     7.0,
+     6.0
+    ],
+    "depth": 0.8,
+    "proud": 0.3,
+    "y": -5.0,
+    "mat": "cuff_black",
+    "chamfer": 0.4
+   }
+  },
+  {
+   "type": "facet_ring",
+   "_what": "cuff black lip",
+   "mat": "cuff_black",
+   "n": 8,
+   "rx": 35.2,
+   "rz": 31.2,
+   "rot": 22.5,
+   "y": [
+    -12.0,
+    -10.0
+   ],
+   "chamfer": 0.4
+  },
+  {
+   "type": "facet_ring",
+   "_what": "cuff lower band (darker)",
+   "mat": "connector_dark",
+   "n": 8,
+   "rx": 33.2,
+   "rz": 29.2,
+   "rot": 22.5,
+   "y": [
+    -22.0,
+    -12.0
+   ],
+   "chamfer": 0.8
+  },
+  {
+   "type": "facet_ring",
+   "_what": "dock line at cuff top",
+   "mat": "cuff_black",
+   "n": 8,
+   "rx": 31.6,
+   "rz": 27.6,
+   "rot": 22.5,
+   "y": [
+    -0.4,
+    0.8
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "_what": "cuff_armor_tabs (dorsal + palmar)",
+   "mat": "cuff_gunmetal",
+   "poly": [
+    [
+     -17.0,
+     6.0
+    ],
+    [
+     17.0,
+     6.0
+    ],
+    [
+     17.0,
+     0.0
+    ],
+    [
+     12.0,
+     -6.0
+    ],
+    [
+     -12.0,
+     -6.0
+    ],
+    [
+     -17.0,
+     0.0
+    ]
+   ],
+   "z": [
+    0,
+    2.4
+   ],
+   "chamfer": 0.6,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.4
+   },
+   "rivets": [
+    [
+     0,
+     2.4
+    ]
+   ],
+   "rivet": {
+    "mat": "cuff_black",
+    "r": 1.4,
+    "h": 1.4
+   },
+   "xf": [
+    [
+     "T",
+     0,
+     -6.0,
+     27.716
+    ]
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "mat": "cuff_gunmetal",
+   "poly": [
+    [
+     -17.0,
+     6.0
+    ],
+    [
+     17.0,
+     6.0
+    ],
+    [
+     17.0,
+     0.0
+    ],
+    [
+     12.0,
+     -6.0
+    ],
+    [
+     -12.0,
+     -6.0
+    ],
+    [
+     -17.0,
+     0.0
+    ]
+   ],
+   "z": [
+    0,
+    2.4
+   ],
+   "chamfer": 0.6,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.4
+   },
+   "rivets": [
+    [
+     0,
+     2.4
+    ]
+   ],
+   "rivet": {
+    "mat": "cuff_black",
+    "r": 1.4,
+    "h": 1.4
+   },
+   "xf": [
+    [
+     "T",
+     0,
+     -6.0,
+     -27.716
+    ],
+    [
+     "R",
+     180,
+     "Y"
+    ]
+   ]
+  },
+  {
+   "type": "elliptic_cylinder",
+   "_what": "connector body",
+   "mat": "connector_dark",
+   "rx": 28.0,
+   "rz": 28.0,
+   "y": [
+    -38.0,
+    -22.0
+   ],
+   "segs": 32,
+   "bevel": 0.8,
+   "bevel_segs": 1
+  },
+  {
+   "type": "tube",
+   "_what": "connector flared rim (recess 0.02)",
+   "mat": "connector_dark",
+   "r_out": 30.0,
+   "r_in": 25.0,
+   "y": [
+    -42.0,
+    -37.0
+   ],
+   "segs": 32,
+   "chamfer": 1.0
+  },
+  {
+   "type": "elliptic_cylinder",
+   "_what": "connector inner boss",
+   "mat": "cuff_black",
+   "rx": 19.0,
+   "rz": 19.0,
+   "y": [
+    -39.2,
+    -37.8
+   ],
+   "segs": 24,
+   "bevel": 0.4,
+   "bevel_segs": 1
+  },
+  {
+   "type": "elliptic_cylinder",
+   "_what": "connector pin",
+   "mat": "pin_copper",
+   "rx": 1.5,
+   "rz": 1.5,
+   "y": [
+    -44.4,
+    -38.0
+   ],
+   "segs": 10,
+   "bevel": 0.6,
+   "bevel_segs": 2,
+   "xf": [
+    [
+     "T",
+     -10.5,
+     0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "elliptic_cylinder",
+   "mat": "pin_copper",
+   "rx": 1.5,
+   "rz": 1.5,
+   "y": [
+    -44.4,
+    -38.0
+   ],
+   "segs": 10,
+   "bevel": 0.6,
+   "bevel_segs": 2,
+   "xf": [
+    [
+     "T",
+     -3.5,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "type": "elliptic_cylinder",
+   "mat": "pin_copper",
+   "rx": 1.5,
+   "rz": 1.5,
+   "y": [
+    -44.4,
+    -38.0
+   ],
+   "segs": 10,
+   "bevel": 0.6,
+   "bevel_segs": 2,
+   "xf": [
+    [
+     "T",
+     3.5,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "type": "elliptic_cylinder",
+   "mat": "pin_copper",
+   "rx": 1.5,
+   "rz": 1.5,
+   "y": [
+    -44.4,
+    -38.0
+   ],
+   "segs": 10,
+   "bevel": 0.6,
+   "bevel_segs": 2,
+   "xf": [
+    [
+     "T",
+     10.5,
+     0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "ropes",
+   "_what": "cable_runs_yellow (5)",
+   "mat": "rope_yellow",
+   "paths": [
+    [
+     [
+      22.0,
+      -14.0,
+      5.0
+     ],
+     [
+      22.0,
+      0.0,
+      5.0
+     ],
+     [
+      21.56,
+      20.0,
+      5.6
+     ],
+     [
+      26.8,
+      38.0,
+      7.0
+     ],
+     [
+      37.2,
+      52.0,
+      7.0
+     ],
+     [
+      38.0,
+      60.0,
+      7.0
+     ]
+    ],
+    [
+     [
+      11.0,
+      -14.0,
+      5.0
+     ],
+     [
+      11.0,
+      0.0,
+      5.0
+     ],
+     [
+      10.78,
+      20.0,
+      5.6
+     ],
+     [
+      17.9,
+      52.85,
+      7.0
+     ],
+     [
+      17.9,
+      78.4,
+      7.0
+     ],
+     [
+      21.0,
+      93.0,
+      7.0
+     ]
+    ],
+    [
+     [
+      -0.0,
+      -14.0,
+      5.0
+     ],
+     [
+      -0.0,
+      0.0,
+      5.0
+     ],
+     [
+      -0.0,
+      20.0,
+      5.6
+     ],
+     [
+      1.83,
+      51.05,
+      7.0
+     ],
+     [
+      9.59,
+      75.2,
+      7.0
+     ],
+     [
+      9.4,
+      89.0,
+      7.0
+     ]
+    ],
+    [
+     [
+      -11.0,
+      -14.0,
+      5.0
+     ],
+     [
+      -11.0,
+      0.0,
+      5.0
+     ],
+     [
+      -10.78,
+      20.0,
+      5.6
+     ],
+     [
+      -4.55,
+      51.05,
+      7.0
+     ],
+     [
+      -4.95,
+      75.2,
+      7.0
+     ],
+     [
+      -2.0,
+      89.0,
+      7.0
+     ]
+    ],
+    [
+     [
+      -22.0,
+      -14.0,
+      5.0
+     ],
+     [
+      -22.0,
+      0.0,
+      5.0
+     ],
+     [
+      -21.56,
+      20.0,
+      5.6
+     ],
+     [
+      -24.85,
+      47.45,
+      7.0
+     ],
+     [
+      -21.25,
+      68.8,
+      7.0
+     ],
+     [
+      -23.0,
+      81.0,
+      7.0
+     ]
+    ]
+   ],
+   "radius": 4.5,
+   "radial_segments": 10,
+   "step": 2.3,
+   "strands": 3,
+   "pitch": 10.0,
+   "groove_depth": 0.14
+  },
+  {
+   "type": "facet_box",
+   "_what": "cable_socket",
+   "mat": "frame_black",
+   "size": [
+    12.0,
+    10.0,
+    8.0
+   ],
+   "chamfer": 1.0,
+   "xf": [
+    [
+     "T",
+     38.0,
+     59.0,
+     7.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "cable_socket",
+   "mat": "frame_black",
+   "size": [
+    12.0,
+    10.0,
+    8.0
+   ],
+   "chamfer": 1.0,
+   "xf": [
+    [
+     "T",
+     21.0,
+     93.0,
+     7.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "cable_socket",
+   "mat": "frame_black",
+   "size": [
+    12.0,
+    10.0,
+    8.0
+   ],
+   "chamfer": 1.0,
+   "xf": [
+    [
+     "T",
+     9.4,
+     89.0,
+     7.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "cable_socket",
+   "mat": "frame_black",
+   "size": [
+    12.0,
+    10.0,
+    8.0
+   ],
+   "chamfer": 1.0,
+   "xf": [
+    [
+     "T",
+     -2.0,
+     89.0,
+     7.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "cable_socket",
+   "mat": "frame_black",
+   "size": [
+    12.0,
+    10.0,
+    8.0
+   ],
+   "chamfer": 1.0,
+   "xf": [
+    [
+     "T",
+     -23.0,
+     81.0,
+     7.0
+    ]
+   ]
+  },
+  {
+   "type": "ropes",
+   "_what": "palm_cable_stubs (3)",
+   "mat": "rope_yellow",
+   "paths": [
+    [
+     [
+      12.0,
+      -14.0,
+      -16.0
+     ],
+     [
+      12.0,
+      0.0,
+      -16.0
+     ],
+     [
+      13.2,
+      20.0,
+      -16.0
+     ]
+    ],
+    [
+     [
+      -0.0,
+      -14.0,
+      -16.0
+     ],
+     [
+      -0.0,
+      0.0,
+      -16.0
+     ],
+     [
+      -0.0,
+      20.0,
+      -16.0
+     ]
+    ],
+    [
+     [
+      -12.0,
+      -14.0,
+      -16.0
+     ],
+     [
+      -12.0,
+      0.0,
+      -16.0
+     ],
+     [
+      -13.2,
+      20.0,
+      -16.0
+     ]
+    ]
+   ],
+   "radius": 4.0,
+   "radial_segments": 10,
+   "step": 2.3,
+   "strands": 3,
+   "pitch": 10.0,
+   "groove_depth": 0.14
+  },
+  {
+   "type": "facet_box",
+   "_what": "stub socket",
+   "mat": "frame_black",
+   "size": [
+    11.0,
+    7.0,
+    8.0
+   ],
+   "chamfer": 0.8,
+   "xf": [
+    [
+     "T",
+     13.2,
+     23.0,
+     -16.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "stub socket",
+   "mat": "frame_black",
+   "size": [
+    11.0,
+    7.0,
+    8.0
+   ],
+   "chamfer": 0.8,
+   "xf": [
+    [
+     "T",
+     -0.0,
+     23.0,
+     -16.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "stub socket",
+   "mat": "frame_black",
+   "size": [
+    11.0,
+    7.0,
+    8.0
+   ],
+   "chamfer": 0.8,
+   "xf": [
+    [
+     "T",
+     -13.2,
+     23.0,
+     -16.0
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "wrist_clamp bar (inner clearance >= 0.049 above the bed)",
+   "mat": "frame_black",
+   "size": [
+    60.0,
+    4.8,
+    3.2
+   ],
+   "chamfer": 0.6,
+   "xf": [
+    [
+     "T",
+     0,
+     24.0,
+     17.6
+    ]
+   ],
+   "rivets": [
+    [
+     -24.0,
+     0
+    ],
+    [
+     -8.0,
+     0
+    ],
+    [
+     8.0,
+     0
+    ],
+    [
+     24.0,
+     0
+    ]
+   ],
+   "rivet": {
+    "mat": "shell_grey",
+    "r": 1.2,
+    "h": 1.2
+   }
+  },
+  {
+   "type": "facet_box",
+   "_what": "wrist_clamp diagonal arm",
+   "mat": "frame_black",
+   "size": [
+    62.0,
+    3.6,
+    2.4
+   ],
+   "chamfer": 0.6,
+   "xf": [
+    [
+     "T",
+     0,
+     24.0,
+     15.2
+    ],
+    [
+     "R",
+     14.931417178137554,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "wrist_clamp diagonal arm",
+   "mat": "frame_black",
+   "size": [
+    62.0,
+    3.6,
+    2.4
+   ],
+   "chamfer": 0.6,
+   "xf": [
+    [
+     "T",
+     0,
+     24.0,
+     15.2
+    ],
+    [
+     "R",
+     -14.931417178137554,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "wrist_clamp corner brackets + feet on the rails",
+   "mat": "frame_black",
+   "size": [
+    6.0,
+    6.0,
+    12.0
+   ],
+   "chamfer": 0.8,
+   "xf": [
+    [
+     "T",
+     31.0,
+     16.0,
+     11.0
+    ]
+   ],
+   "mirror_x": true
+  },
+  {
+   "type": "facet_box",
+   "mat": "frame_black",
+   "size": [
+    6.0,
+    6.0,
+    12.0
+   ],
+   "chamfer": 0.8,
+   "xf": [
+    [
+     "T",
+     31.0,
+     32.0,
+     11.0
+    ]
+   ],
+   "mirror_x": true
+  },
+  {
+   "type": "facet_plate",
+   "_what": "wrist_side_shells",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -7.0,
+     -10.0
+    ],
+    [
+     7.0,
+     -10.0
+    ],
+    [
+     7.0,
+     6.0
+    ],
+    [
+     0.0,
+     10.0
+    ],
+    [
+     -7.0,
+     6.0
+    ]
+   ],
+   "z": [
+    0,
+    3.2
+   ],
+   "chamfer": 0.8,
+   "rivets": [
+    [
+     0,
+     0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     33.0,
+     12.0,
+     9.0
+    ],
+    [
+     "R",
+     -10,
+     "Z"
+    ],
+    [
+     "R",
+     45,
+     "Y"
+    ]
+   ],
+   "mirror_x": true
+  },
+  {
+   "type": "facet_plate",
+   "_what": "wrist_side_shells",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -7.0,
+     -10.0
+    ],
+    [
+     7.0,
+     -10.0
+    ],
+    [
+     7.0,
+     6.0
+    ],
+    [
+     0.0,
+     10.0
+    ],
+    [
+     -7.0,
+     6.0
+    ]
+   ],
+   "z": [
+    0,
+    3.2
+   ],
+   "chamfer": 0.8,
+   "rivets": [
+    [
+     0,
+     0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     33.0,
+     12.0,
+     -10.0
+    ],
+    [
+     "R",
+     -10,
+     "Z"
+    ],
+    [
+     "R",
+     135,
+     "Y"
+    ]
+   ],
+   "mirror_x": true
+  },
+  {
+   "type": "facet_plate",
+   "_what": "dorsal_hub_plate (RIPPERDOC / RD-H3)",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     26.0,
+     100.0
+    ],
+    [
+     -6.0,
+     100.0
+    ],
+    [
+     -14.0,
+     92.0
+    ],
+    [
+     -14.0,
+     70.0
+    ],
+    [
+     -10.0,
+     66.0
+    ],
+    [
+     -8.0,
+     62.0
+    ],
+    [
+     18.0,
+     62.0
+    ],
+    [
+     22.0,
+     72.0
+    ],
+    [
+     34.0,
+     80.0
+    ],
+    [
+     34.0,
+     92.0
+    ]
+   ],
+   "z": [
+    13.0,
+    17.0
+   ],
+   "chamfer": 0.8,
+   "panel": {
+    "inset": 2.0,
+    "depth": 0.4
+   },
+   "rivets": [
+    [
+     25.0,
+     96.0
+    ],
+    [
+     -5.0,
+     96.0
+    ],
+    [
+     -10.4,
+     88.0
+    ],
+    [
+     30.0,
+     88.0
+    ],
+    [
+     14.0,
+     65.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.2
+   },
+   "posts": {
+    "pts": [
+     [
+      30.0,
+      92.0
+     ],
+     [
+      -10.0,
+      92.0
+     ],
+     [
+      14.0,
+      66.0
+     ]
+    ],
+    "r": 2.4,
+    "z0": 5.0,
+    "mat": "frame_black"
+   },
+   "text": {
+    "body": "RIPPERDOC\nRD-H3",
+    "size": 4.8,
+    "space_line": 0.95,
+    "resolution": 2,
+    "extrude": 0.3,
+    "offset": [
+     4.0,
+     71.0,
+     0.0
+    ],
+    "mat": "frame_black"
+   }
+  },
+  {
+   "type": "facet_plate",
+   "_what": "metacarpal_finger_plate index",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -7.0,
+     15.0
+    ],
+    [
+     7.0,
+     15.0
+    ],
+    [
+     7.0,
+     -7.0
+    ],
+    [
+     2.8,
+     -15.0
+    ],
+    [
+     -2.8,
+     -15.0
+    ],
+    [
+     -7.0,
+     -7.0
+    ]
+   ],
+   "z": [
+    9.4,
+    12.6
+   ],
+   "chamfer": 0.8,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.3
+   },
+   "rivets": [
+    [
+     0,
+     0.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     34.0,
+     89.0,
+     0
+    ],
+    [
+     "R",
+     -6,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "_what": "metacarpal_finger_plate ring",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -7.0,
+     15.0
+    ],
+    [
+     7.0,
+     15.0
+    ],
+    [
+     7.0,
+     -7.0
+    ],
+    [
+     2.8,
+     -15.0
+    ],
+    [
+     -2.8,
+     -15.0
+    ],
+    [
+     -7.0,
+     -7.0
+    ]
+   ],
+   "z": [
+    9.4,
+    12.6
+   ],
+   "chamfer": 0.8,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.3
+   },
+   "rivets": [
+    [
+     0,
+     0.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     -14.0,
+     85.0,
+     0
+    ],
+    [
+     "R",
+     5,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "_what": "metacarpal_finger_plate little",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -6.5,
+     15.0
+    ],
+    [
+     6.5,
+     15.0
+    ],
+    [
+     6.5,
+     -7.0
+    ],
+    [
+     2.6,
+     -15.0
+    ],
+    [
+     -2.6,
+     -15.0
+    ],
+    [
+     -6.5,
+     -7.0
+    ]
+   ],
+   "z": [
+    9.4,
+    12.6
+   ],
+   "chamfer": 0.8,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.3
+   },
+   "rivets": [
+    [
+     0,
+     0.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     -34.0,
+     77.0,
+     0
+    ],
+    [
+     "R",
+     15,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "_what": "thenar_shell (fixed)",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -4.0,
+     14.0
+    ],
+    [
+     4.0,
+     14.0
+    ],
+    [
+     11.0,
+     2.0
+    ],
+    [
+     6.0,
+     -14.0
+    ],
+    [
+     -6.0,
+     -14.0
+    ],
+    [
+     -11.0,
+     4.0
+    ]
+   ],
+   "z": [
+    -2.0,
+    2.0
+   ],
+   "chamfer": 0.8,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.3
+   },
+   "rivets": [
+    [
+     0,
+     3.0
+    ],
+    [
+     0,
+     -7.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     35.0,
+     38.0,
+     9.0
+    ],
+    [
+     "R",
+     -30,
+     "Z"
+    ],
+    [
+     "R",
+     25,
+     "Y"
+    ]
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "_what": "thenar_shell (fixed)",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -4.0,
+     14.0
+    ],
+    [
+     4.0,
+     14.0
+    ],
+    [
+     11.0,
+     2.0
+    ],
+    [
+     6.0,
+     -14.0
+    ],
+    [
+     -6.0,
+     -14.0
+    ],
+    [
+     -11.0,
+     4.0
+    ]
+   ],
+   "z": [
+    -2.0,
+    2.0
+   ],
+   "chamfer": 0.8,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.3
+   },
+   "rivets": [
+    [
+     0,
+     3.0
+    ],
+    [
+     0,
+     -7.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     41.0,
+     61.0,
+     4.0
+    ],
+    [
+     "R",
+     -30,
+     "Z"
+    ],
+    [
+     "R",
+     55,
+     "Y"
+    ]
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "_what": "hypothenar_edge_shell",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -6.0,
+     14.0
+    ],
+    [
+     0.0,
+     17.0
+    ],
+    [
+     6.0,
+     14.0
+    ],
+    [
+     6.0,
+     -14.0
+    ],
+    [
+     0.0,
+     -17.0
+    ],
+    [
+     -6.0,
+     -14.0
+    ]
+   ],
+   "z": [
+    -2.0,
+    2.0
+   ],
+   "chamfer": 0.8,
+   "rivets": [
+    [
+     0,
+     0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     -38.0,
+     44.0,
+     -1.0
+    ],
+    [
+     "R",
+     12,
+     "Z"
+    ],
+    [
+     "R",
+     -70,
+     "Y"
+    ]
+   ]
+  },
+  {
+   "type": "facet_plate",
+   "_what": "hypothenar_edge_shell",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -6.0,
+     14.0
+    ],
+    [
+     0.0,
+     17.0
+    ],
+    [
+     6.0,
+     14.0
+    ],
+    [
+     6.0,
+     -14.0
+    ],
+    [
+     0.0,
+     -17.0
+    ],
+    [
+     -6.0,
+     -14.0
+    ]
+   ],
+   "z": [
+    -2.0,
+    2.0
+   ],
+   "chamfer": 0.8,
+   "rivets": [
+    [
+     0,
+     0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "T",
+     -41.0,
+     72.0,
+     3.0
+    ],
+    [
+     "R",
+     12,
+     "Z"
+    ],
+    [
+     "R",
+     -45,
+     "Y"
+    ]
+   ]
+  },
+  {
+   "type": "voronoi_plates",
+   "_what": "palm_hex_plates (7), wider gutters = flex lines",
+   "mat": "palm_black",
+   "outline": [
+    [
+     10.0,
+     60.0
+    ],
+    [
+     22.0,
+     86.0
+    ],
+    [
+     9.4,
+     89.0
+    ],
+    [
+     -13.4,
+     83.0
+    ],
+    [
+     -34.2,
+     75.0
+    ],
+    [
+     -38.0,
+     72.0
+    ],
+    [
+     -40.0,
+     60.0
+    ],
+    [
+     -34.0,
+     24.0
+    ],
+    [
+     -6.0,
+     24.0
+    ]
+   ],
+   "seeds": [
+    [
+     -12.0,
+     34.0
+    ],
+    [
+     -30.0,
+     42.0
+    ],
+    [
+     2.0,
+     56.0
+    ],
+    [
+     -16.0,
+     56.0
+    ],
+    [
+     -33.0,
+     62.0
+    ],
+    [
+     12.0,
+     76.0
+    ],
+    [
+     -10.0,
+     76.0
+    ]
+   ],
+   "gap": 2.0,
+   "wide": [
+    [
+     2,
+     3,
+     3.2
+    ],
+    [
+     2,
+     0,
+     3.2
+    ],
+    [
+     5,
+     6,
+     3.2
+    ],
+    [
+     3,
+     6,
+     3.2
+    ],
+    [
+     4,
+     6,
+     3.2
+    ],
+    [
+     3,
+     5,
+     3.2
+    ]
+   ],
+   "cell_inset": 0.0,
+   "z": [
+    -13.0,
+    -9.0
+   ],
+   "chamfer": 1.2,
+   "dome": 0.0,
+   "outward": -1,
+   "rivets": [
+    [
+     -6.0,
+     27.0
+    ],
+    [
+     -31.0,
+     28.0
+    ],
+    [
+     -37.0,
+     60.0
+    ],
+    [
+     8.0,
+     62.0
+    ],
+    [
+     18.0,
+     84.0
+    ],
+    [
+     -24.0,
+     78.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   }
+  },
+  {
+   "type": "facet_box",
+   "_what": "palm_knuckle_pad",
+   "mat": "frame_black",
+   "size": [
+    11.0,
+    10.0,
+    4.0
+   ],
+   "chamfer": 1.2,
+   "xf": [
+    [
+     "T",
+     29.0,
+     93.6,
+     -10.0
+    ],
+    [
+     "R",
+     -6,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "palm_knuckle_pad",
+   "mat": "frame_black",
+   "size": [
+    14.0,
+    10.0,
+    4.0
+   ],
+   "chamfer": 1.2,
+   "xf": [
+    [
+     "T",
+     9.4,
+     95.6,
+     -10.0
+    ],
+    [
+     "R",
+     0,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "palm_knuckle_pad",
+   "mat": "frame_black",
+   "size": [
+    14.0,
+    10.0,
+    4.0
+   ],
+   "chamfer": 1.2,
+   "xf": [
+    [
+     "T",
+     -13.4,
+     89.6,
+     -10.0
+    ],
+    [
+     "R",
+     5,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "palm_knuckle_pad",
+   "mat": "frame_black",
+   "size": [
+    14.0,
+    10.0,
+    4.0
+   ],
+   "chamfer": 1.2,
+   "xf": [
+    [
+     "T",
+     -34.2,
+     81.6,
+     -10.0
+    ],
+    [
+     "R",
+     12,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "red_accent_panel pocket",
+   "mat": "frame_black",
+   "size": [
+    14.0,
+    7.0,
+    2.8
+   ],
+   "chamfer": 0.6,
+   "xf": [
+    [
+     "T",
+     28.0,
+     53.0,
+     9.6
+    ],
+    [
+     "R",
+     -35,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "facet_box",
+   "_what": "red_accent_panel lens",
+   "mat": "lens_red",
+   "size": [
+    10.0,
+    4.0,
+    0.8
+   ],
+   "chamfer": 0.3,
+   "xf": [
+    [
+     "T",
+     28.0,
+     53.0,
+     11.2
+    ],
+    [
+     "R",
+     -35,
+     "Z"
+    ]
+   ]
+  },
+  {
+   "type": "finger_rig",
+   "_what": "index/middle/ring/little: faceted shells, octagonal drum bands owned by the distal node, continuous black spine",
+   "section": {
+    "_from": "proportions.finger_section + clearance_rules (spine 0.030 core 60% w, dorsal 0.022, palmar 0.016)",
+    "t": 14.0,
+    "dorsal_z": [
+     2.6,
+     7.0
+    ],
+    "palmar_z": [
+     -7.0,
+     -3.8
+    ],
+    "spine_z": [
+     -3.7,
+     2.7
+    ],
+    "spine_w": 0.6,
+    "spine_bevel": 0.6,
+    "knuckle_r": 2.4,
+    "top": 0.7,
+    "bottom": 0.8,
+    "palmar_w": 0.92,
+    "end_chamfer": 1.6,
+    "palmar_chamfer": 4.0,
+    "palmar_short": 1.2,
+    "palmar_short_start": 2.4,
+    "palmar_end_scale": 0.15,
+    "edge_bevel": 0.4,
+    "shell_mat": "shell_grey",
+    "palmar_mat": "palm_black",
+    "frame_mat": "frame_black",
+    "band": {
+     "r": 7.8,
+     "chamfer": 0.6,
+     "pin": {
+      "r": 2.2,
+      "proud": 1.2,
+      "segs": 10,
+      "bevel": 0.3
+     },
+     "light": {
+      "mat": "glow",
+      "inset": 2.4,
+      "thick": 1.0,
+      "h": 0.8,
+      "proud": 0.25,
+      "sep": 2.8
+     }
+    },
+    "rivet": {
+     "mat": "frame_black",
+     "r": 1.2,
+     "h": 1.0,
+     "proud": 0.25,
+     "segs": 8
+    },
+    "tip": {
+     "slope_start": 0.55,
+     "nose": 1.6,
+     "nose_t": 0.62,
+     "nose_w": 0.9,
+     "face_t": 0.42,
+     "face_w": 0.72,
+     "droop": 0.8
+    }
+   },
+   "rest_flex": [
+    0,
+    0,
+    0
+   ],
+   "fingers": {
+    "index": {
+     "mcp": [
+      32.6,
+      108.0,
+      0.0
+     ],
+     "fan": -6,
+     "piv": [
+      37.0,
+      62.0,
+      84.0
+     ],
+     "w": [
+      18.4,
+      15.2
+     ],
+     "bands": [
+      {
+       "length": 7.0,
+       "width": 19.2,
+       "lines": 2
+      },
+      {
+       "length": 5.0,
+       "width": 19.2,
+       "lines": 1,
+       "palmar_clip": 4.2
+      },
+      {
+       "length": 5.0,
+       "width": 19.2,
+       "lines": 1,
+       "palmar_clip": 4.2
+      }
+     ],
+     "shells": [
+      [
+       3.5,
+       29.8
+      ],
+      [
+       39.5,
+       18.8
+      ]
+     ],
+     "cap": [
+      64.5,
+      19.5
+     ],
+     "spine": [
+      [
+       -3.0,
+       37.0
+      ],
+      [
+       37.0,
+       62.0
+      ],
+      [
+       62.0,
+       70.5
+      ]
+     ]
+    },
+    "middle": {
+     "mcp": [
+      9.4,
+      110.0,
+      0.0
+     ],
+     "fan": 0,
+     "piv": [
+      39.0,
+      66.0,
+      90.0
+     ],
+     "w": [
+      19.2,
+      16.0
+     ],
+     "bands": [
+      {
+       "length": 7.0,
+       "width": 20.0,
+       "lines": 2
+      },
+      {
+       "length": 5.0,
+       "width": 20.0,
+       "lines": 1,
+       "palmar_clip": 4.2
+      },
+      {
+       "length": 5.0,
+       "width": 20.0,
+       "lines": 1,
+       "palmar_clip": 4.2
+      }
+     ],
+     "shells": [
+      [
+       3.5,
+       31.8
+      ],
+      [
+       41.5,
+       20.8
+      ]
+     ],
+     "cap": [
+      68.5,
+      21.5
+     ],
+     "spine": [
+      [
+       -3.0,
+       39.0
+      ],
+      [
+       39.0,
+       66.0
+      ],
+      [
+       66.0,
+       74.5
+      ]
+     ]
+    },
+    "ring": {
+     "mcp": [
+      -13.4,
+      104.0,
+      0.0
+     ],
+     "fan": 5,
+     "piv": [
+      37.0,
+      63.0,
+      86.0
+     ],
+     "w": [
+      17.6,
+      14.4
+     ],
+     "bands": [
+      {
+       "length": 7.0,
+       "width": 18.4,
+       "lines": 2
+      },
+      {
+       "length": 5.0,
+       "width": 18.4,
+       "lines": 1,
+       "palmar_clip": 4.2
+      },
+      {
+       "length": 5.0,
+       "width": 18.4,
+       "lines": 1,
+       "palmar_clip": 4.2
+      }
+     ],
+     "shells": [
+      [
+       3.5,
+       29.8
+      ],
+      [
+       39.5,
+       19.8
+      ]
+     ],
+     "cap": [
+      65.5,
+      20.5
+     ],
+     "spine": [
+      [
+       -3.0,
+       37.0
+      ],
+      [
+       37.0,
+       63.0
+      ],
+      [
+       63.0,
+       71.5
+      ]
+     ]
+    },
+    "little": {
+     "mcp": [
+      -34.2,
+      96.0,
+      0.0
+     ],
+     "fan": 12,
+     "piv": [
+      30.0,
+      50.0,
+      72.0
+     ],
+     "w": [
+      15.2,
+      12.8
+     ],
+     "bands": [
+      {
+       "length": 7.0,
+       "width": 16.0,
+       "lines": 2
+      },
+      {
+       "length": 5.0,
+       "width": 16.0,
+       "lines": 1,
+       "palmar_clip": 4.2
+      },
+      {
+       "length": 5.0,
+       "width": 16.0,
+       "lines": 1,
+       "palmar_clip": 4.2
+      }
+     ],
+     "shells": [
+      [
+       3.5,
+       22.8
+      ],
+      [
+       32.5,
+       13.8
+      ]
+     ],
+     "cap": [
+      52.5,
+      19.5
+     ],
+     "spine": [
+      [
+       -3.0,
+       30.0
+      ],
+      [
+       30.0,
+       50.0
+      ],
+      [
+       50.0,
+       58.5
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "type": "thumb_rig",
+   "_what": "thumb: CMC hinge tilted, 60 deg axial roll at MCP/IP",
+   "cmc": [
+    16.0,
+    32.0,
+    -4.0
+   ],
+   "dir": [
+    0.4141,
+    0.8862,
+    -0.208
+   ],
+   "roll_meta": 22.0,
+   "roll_prox": 38.0,
+   "L": [
+    46.0,
+    29.0,
+    23.0
+   ],
+   "w": [
+    [
+     0.0,
+     23.0
+    ],
+    [
+     46.0,
+     21.0
+    ],
+    [
+     75.0,
+     19.4
+    ],
+    [
+     98.0,
+     19.0
+    ]
+   ],
+   "rest_flex": [
+    0.0,
+    10,
+    5
+   ],
+   "bands": [
+    {
+     "length": 7.0,
+     "width": 21.8,
+     "lines": 2
+    },
+    {
+     "length": 5.0,
+     "width": 20.2,
+     "lines": 1,
+     "palmar_clip": 4.5
+    }
+   ],
+   "shells": [
+    [
+     49.5,
+     21.0
+    ]
+   ],
+   "cap": [
+    77.5,
+    21.0
+   ],
+   "spine": [
+    [
+     -6.0,
+     46.0
+    ],
+    [
+     46.0,
+     75.0
+    ],
+    [
+     75.0,
+     83.0
+    ]
+   ],
+   "meta": {
+    "spine": [
+     0.0,
+     46.0
+    ],
+    "palmar": [
+     12.0,
+     25.0
+    ]
+   },
+   "section": {
+    "_from": "proportions.finger_section + clearance_rules (spine 0.030 core 60% w, dorsal 0.022, palmar 0.016)",
+    "t": 15.0,
+    "dorsal_z": [
+     2.786,
+     7.5
+    ],
+    "palmar_z": [
+     -7.5,
+     -4.071
+    ],
+    "spine_z": [
+     -3.964,
+     2.893
+    ],
+    "spine_w": 0.6,
+    "spine_bevel": 0.6,
+    "knuckle_r": 2.4,
+    "top": 0.7,
+    "bottom": 0.8,
+    "palmar_w": 0.92,
+    "end_chamfer": 1.6,
+    "palmar_chamfer": 4.0,
+    "palmar_short": 1.2,
+    "palmar_short_start": 2.4,
+    "palmar_end_scale": 0.15,
+    "edge_bevel": 0.4,
+    "shell_mat": "shell_grey",
+    "palmar_mat": "palm_black",
+    "frame_mat": "frame_black",
+    "band": {
+     "r": 8.2,
+     "chamfer": 0.6,
+     "pin": {
+      "r": 2.2,
+      "proud": 1.2,
+      "segs": 10,
+      "bevel": 0.3
+     },
+     "light": {
+      "mat": "glow",
+      "inset": 2.4,
+      "thick": 1.0,
+      "h": 0.8,
+      "proud": 0.25,
+      "sep": 2.8
+     }
+    },
+    "rivet": {
+     "mat": "frame_black",
+     "r": 1.2,
+     "h": 1.0,
+     "proud": 0.25,
+     "segs": 8
+    },
+    "tip": {
+     "slope_start": 0.55,
+     "nose": 1.6,
+     "nose_t": 0.62,
+     "nose_w": 0.9,
+     "face_t": 0.42,
+     "face_w": 0.72,
+     "droop": 0.8
+    }
+   }
+  },
+  {
+   "type": "facet_plate",
+   "_what": "thenar_shell 3 (on thumb_meta)",
+   "node": "thumb_meta",
+   "mat": "shell_grey",
+   "poly": [
+    [
+     -3.2,
+     11.9
+    ],
+    [
+     3.2,
+     11.9
+    ],
+    [
+     8.8,
+     1.7
+    ],
+    [
+     4.800000000000001,
+     -11.9
+    ],
+    [
+     -4.800000000000001,
+     -11.9
+    ],
+    [
+     -8.8,
+     3.4
+    ]
+   ],
+   "z": [
+    -2.0,
+    2.0
+   ],
+   "chamfer": 0.8,
+   "panel": {
+    "inset": 1.6,
+    "depth": 0.3
+   },
+   "rivets": [
+    [
+     0,
+     2.0
+    ]
+   ],
+   "rivet": {
+    "mat": "frame_black",
+    "r": 1.2,
+    "h": 1.0
+   },
+   "xf": [
+    [
+     "R",
+     70,
+     "Y"
+    ],
+    [
+     "T",
+     0,
+     26.0,
+     8.4
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,930 @@
+{
+ "version": "1.0",
+ "title": "RD-H3b final build spec (merged Designer + Bio + Mechanic)",
+ "realism_dial": "2/5: cool first, nothing obviously broken",
+ "conventions": {
+  "units": "all lengths are ratios of L. L = wrist base (top of cuff ring, z=0) to middle fingertip (z=1.0).",
+  "hand": "LEFT hand, built open (fingers straight, rest-fan only). Rig/curl is applied afterwards.",
+  "frame": "+Y = dorsal (back of hand), +Z = toward fingers, wrist/cuff/connector toward -Z. Right-handed, so +X is the ULNAR (pinky) side and -X is the RADIAL (thumb) side for this left hand viewed palm-down. z=0 at cuff top; cuff z[-0.11,0]; connector z[-0.21,-0.11]. Frame mid-plane y=0.",
+  "concept_images": "docs/design-refs/hand/hand_ver2_1.png + hand_ver1_1.png show a right hand; mirror it. Look/style authority; where this spec differs numerically from the art, this spec wins (anatomy corrections).",
+  "budget": {
+   "triangles_max": 50000,
+   "tri_target": 42000,
+   "primitives_max": 40,
+   "primitives_plan": "34: static palm_root = 4 (metal with vertex colours grey/black/gunmetal, yellow rope, glow emissive, copper); 15 moving nodes x 2 (metal vertex-coloured, glow). Vertex colours + materials only, no textures.",
+   "textures": "none"
+  }
+ },
+ "materials": {
+  "shell_grey": {
+   "color": "#9a968c",
+   "metallic": 0.7,
+   "roughness": 0.55,
+   "note": "warm taupe painted metal; edge wear = slightly lighter vertex colour on bevels"
+  },
+  "frame_black": {
+   "color": "#161616",
+   "metallic": 0.5,
+   "roughness": 0.6
+  },
+  "palm_black": {
+   "color": "#1e1e1e",
+   "metallic": 0.5,
+   "roughness": 0.5
+  },
+  "cuff_gunmetal": {
+   "color": "#6e6a64",
+   "metallic": 0.85,
+   "roughness": 0.45
+  },
+  "connector_dark": {
+   "color": "#3d3b38",
+   "metallic": 0.9,
+   "roughness": 0.35
+  },
+  "rope_yellow": {
+   "color": "#e8b81c",
+   "metallic": 0,
+   "roughness": 0.85,
+   "note": "braid = real geometry twist or a simple helical bump ring pattern, no texture"
+  },
+  "glow_red": {
+   "color": "#ff2a1a",
+   "emissive": "#ff2a1a",
+   "emissive_strength": 2
+  },
+  "glow_amber": {
+   "color": "#ff8a1a",
+   "emissive": "#ff8a1a",
+   "emissive_strength": 1.5,
+   "note": "merge into the glow primitive via vertex colour if primitive budget is tight"
+  },
+  "pin_copper": {
+   "color": "#d98a1f",
+   "metallic": 1,
+   "roughness": 0.25
+  },
+  "lens_red": {
+   "color": "#e02a20",
+   "emissive": "#e02a20",
+   "emissive_strength": 1.2
+  }
+ },
+ "proportions": {
+  "hand_width_at_knuckles": 0.46,
+  "hand_width_with_thumb": 0.58,
+  "palm_wrist_to_middle_MCP": 0.55,
+  "middle_finger_from_MCP": 0.45,
+  "wrist_bundle": {
+   "width": 0.3,
+   "depth_AP": 0.2,
+   "length_z": [
+    0,
+    0.15
+   ]
+  },
+  "palm_outline_xz_frame_bed": [
+   [
+    -0.16,
+    0
+   ],
+   [
+    -0.2,
+    0.12
+   ],
+   [
+    -0.22,
+    0.3
+   ],
+   [
+    -0.216,
+    0.5
+   ],
+   [
+    -0.216,
+    0.54
+   ],
+   [
+    0.216,
+    0.54
+   ],
+   [
+    0.216,
+    0.5
+   ],
+   [
+    0.2,
+    0.3
+   ],
+   [
+    0.17,
+    0.12
+   ],
+   [
+    0.16,
+    0
+   ]
+  ],
+  "thickness_y": {
+   "wrist_bundle_AP": 0.2,
+   "palm_mid": "palmar face y=-0.065 (hex plate outer face), dorsal top y=+0.085 (hub plate top) => 0.15",
+   "thenar_peak_AP": 0.2,
+   "bed_taper_before_MCP": "for z in [0.48,0.55] the frame bed thins to y in [-0.040,+0.050] (<=0.10 total); hex plates end at z=0.50; knuckle pads chamfered 45deg on finger side",
+   "dorsal_knuckle_arch": "MCP bands sit 0.02 above the metacarpal shaft line (shallow transverse arch)"
+  },
+  "knuckle_arc": "MCP z: index 0.54, middle 0.55, ring 0.52, little 0.48 (little ~0.07 below middle). Fingertip z: index ~0.96, middle 1.00, ring ~0.95, little ~0.84.",
+  "fingers": {
+   "index": {
+    "mcp_centre_xz": [
+     -0.163,
+     0.54
+    ],
+    "yaw_fan_deg_about_Y": -6,
+    "fan_note": "positive = toward +X (ulnar); index negative = toward thumb side (-X). Static rest offset, not a DOF.",
+    "length_from_MCP_centre": 0.42,
+    "tip_z_nominal": 0.96,
+    "joint_to_joint": {
+     "proximal": 0.185,
+     "middle": 0.125,
+     "distal_to_tip": 0.11
+    },
+    "pivot_offsets_along_finger_axis": {
+     "MCP": 0,
+     "PIP": 0.185,
+     "DIP": 0.31,
+     "tip": 0.42
+    },
+    "width_base": 0.092,
+    "width_tip": 0.076,
+    "thickness": 0.07,
+    "taper": "linear in width from base to tip; thickness constant 0.07 (tip cap bevels down to 0.05 at the very tip)",
+    "band_width": 0.096,
+    "band_lengths": {
+     "mcp": 0.035,
+     "pip": 0.025,
+     "dip": 0.025
+    },
+    "shell_lengths": {
+     "proximal_dorsal": 0.149,
+     "middle_dorsal": 0.094,
+     "tip_cap": 0.0975
+    },
+    "shell_start_offsets_along_axis": {
+     "proximal": 0.0175,
+     "middle": 0.1975,
+     "tip_cap": 0.3225
+    },
+    "palmar_shell_rule": "same start/end as dorsal shell but each end facing a joint is shortened by an extra 0.006 and gets a 45deg x 0.02 chamfer"
+   },
+   "middle": {
+    "mcp_centre_xz": [
+     -0.047,
+     0.55
+    ],
+    "yaw_fan_deg_about_Y": 0,
+    "fan_note": "positive = toward +X (ulnar); index negative = toward thumb side (-X). Static rest offset, not a DOF.",
+    "length_from_MCP_centre": 0.45,
+    "tip_z_nominal": 1,
+    "joint_to_joint": {
+     "proximal": 0.195,
+     "middle": 0.135,
+     "distal_to_tip": 0.12
+    },
+    "pivot_offsets_along_finger_axis": {
+     "MCP": 0,
+     "PIP": 0.195,
+     "DIP": 0.33,
+     "tip": 0.45
+    },
+    "width_base": 0.096,
+    "width_tip": 0.08,
+    "thickness": 0.07,
+    "taper": "linear in width from base to tip; thickness constant 0.07 (tip cap bevels down to 0.05 at the very tip)",
+    "band_width": 0.1,
+    "band_lengths": {
+     "mcp": 0.035,
+     "pip": 0.025,
+     "dip": 0.025
+    },
+    "shell_lengths": {
+     "proximal_dorsal": 0.159,
+     "middle_dorsal": 0.104,
+     "tip_cap": 0.1075
+    },
+    "shell_start_offsets_along_axis": {
+     "proximal": 0.0175,
+     "middle": 0.2075,
+     "tip_cap": 0.3425
+    },
+    "palmar_shell_rule": "same start/end as dorsal shell but each end facing a joint is shortened by an extra 0.006 and gets a 45deg x 0.02 chamfer"
+   },
+   "ring": {
+    "mcp_centre_xz": [
+     0.067,
+     0.52
+    ],
+    "yaw_fan_deg_about_Y": 5,
+    "fan_note": "positive = toward +X (ulnar); index negative = toward thumb side (-X). Static rest offset, not a DOF.",
+    "length_from_MCP_centre": 0.43,
+    "tip_z_nominal": 0.95,
+    "joint_to_joint": {
+     "proximal": 0.185,
+     "middle": 0.13,
+     "distal_to_tip": 0.115
+    },
+    "pivot_offsets_along_finger_axis": {
+     "MCP": 0,
+     "PIP": 0.185,
+     "DIP": 0.315,
+     "tip": 0.43
+    },
+    "width_base": 0.088,
+    "width_tip": 0.072,
+    "thickness": 0.07,
+    "taper": "linear in width from base to tip; thickness constant 0.07 (tip cap bevels down to 0.05 at the very tip)",
+    "band_width": 0.092,
+    "band_lengths": {
+     "mcp": 0.035,
+     "pip": 0.025,
+     "dip": 0.025
+    },
+    "shell_lengths": {
+     "proximal_dorsal": 0.149,
+     "middle_dorsal": 0.099,
+     "tip_cap": 0.1025
+    },
+    "shell_start_offsets_along_axis": {
+     "proximal": 0.0175,
+     "middle": 0.1975,
+     "tip_cap": 0.3275
+    },
+    "palmar_shell_rule": "same start/end as dorsal shell but each end facing a joint is shortened by an extra 0.006 and gets a 45deg x 0.02 chamfer"
+   },
+   "little": {
+    "mcp_centre_xz": [
+     0.171,
+     0.48
+    ],
+    "yaw_fan_deg_about_Y": 12,
+    "fan_note": "positive = toward +X (ulnar); index negative = toward thumb side (-X). Static rest offset, not a DOF.",
+    "length_from_MCP_centre": 0.36,
+    "tip_z_nominal": 0.84,
+    "joint_to_joint": {
+     "proximal": 0.15,
+     "middle": 0.1,
+     "distal_to_tip": 0.11
+    },
+    "pivot_offsets_along_finger_axis": {
+     "MCP": 0,
+     "PIP": 0.15,
+     "DIP": 0.25,
+     "tip": 0.36
+    },
+    "width_base": 0.076,
+    "width_tip": 0.064,
+    "thickness": 0.07,
+    "taper": "linear in width from base to tip; thickness constant 0.07 (tip cap bevels down to 0.05 at the very tip)",
+    "band_width": 0.08,
+    "band_lengths": {
+     "mcp": 0.035,
+     "pip": 0.025,
+     "dip": 0.025
+    },
+    "shell_lengths": {
+     "proximal_dorsal": 0.114,
+     "middle_dorsal": 0.069,
+     "tip_cap": 0.0975
+    },
+    "shell_start_offsets_along_axis": {
+     "proximal": 0.0175,
+     "middle": 0.1625,
+     "tip_cap": 0.2625
+    },
+    "palmar_shell_rule": "same start/end as dorsal shell but each end facing a joint is shortened by an extra 0.006 and gets a 45deg x 0.02 chamfer"
+   }
+  },
+  "finger_section": "flat-topped trapezoid: dorsal face flat 70% of width, 45deg chamfered sides. Layer stack along Y: spine 0.030 (core, 60% width) + dorsal shell 0.022 + palmar shell 0.016 = 0.068 (finger thickness 0.07, centred y=0; palmar face y=-0.035, dorsal face +0.035).",
+  "knuckle_row_layout": "band outer width incl pins: index 0.106, middle 0.110, ring 0.102, little 0.090; min gap 0.008 between neighbours; side rails of frame 0.014 each => 0.46.",
+  "thumb": {
+   "handedness_note": "thumb is on -X side",
+   "CMC_xyz": [
+    -0.08,
+    -0.02,
+    0.16
+   ],
+   "metacarpal_length": 0.23,
+   "proximal_phalanx": 0.145,
+   "distal_phalanx_to_tip": 0.115,
+   "rest_direction_unit": "radial abduction 25deg from +Z toward -X, palmar abduction 12deg toward -Y => dir ~(-0.414,-0.208,0.886)",
+   "MCP_xyz": [
+    -0.175,
+    -0.068,
+    0.364
+   ],
+   "tip_xyz_nominal": [
+    -0.283,
+    -0.122,
+    0.594
+   ],
+   "tip_z_note": "about 0.6, level with the index middle phalanx",
+   "axial_roll_deg": "60 about the thumb axis: thumb 'dorsal' shells + nail-side face toward radial-dorsal (-X,+Y). Hinges therefore axis roughly parallel to the palm long axis.",
+   "rest_flex_deg": {
+    "MCP": 10,
+    "IP": 5
+   },
+   "width": {
+    "metacarpal": 0.115,
+    "proximal": 0.105,
+    "tip": 0.095
+   },
+   "thickness": 0.075,
+   "bands": "2 (MCP on thumb_prox node, IP on thumb_dist node), same drum rules as fingers (octagonal drum, radius 0.041); IP band width = tip width + 0.006 and thumb prox shell tapers up to meet it to avoid a step",
+   "shell_lengths": {
+    "proximal_dorsal": 0.105,
+    "tip_cap": 0.105
+   }
+  }
+ },
+ "joints": {
+  "convention": "one node per phalanx; hinge axis = local X of the node, passing through the lateral pivot pin axis, band centred on the pivot. Flex + is toward the palm (-Y rotation). Clamp the rig to these ranges; geometry guarantees no interpenetration inside them.",
+  "pivot_y_from_palmar_face": {
+   "MCP": 0.55,
+   "PIP": 0.5,
+   "DIP": 0.5,
+   "thumb_CMC": 0.45,
+   "thumb_MCP": 0.5,
+   "thumb_IP": 0.5
+  },
+  "finger_MCP": {
+   "deg": [
+    -10,
+    80
+   ],
+   "type": "pin hinge (fan is static)"
+  },
+  "finger_PIP": {
+   "deg": [
+    0,
+    95
+   ],
+   "little": [
+    0,
+    90
+   ]
+  },
+  "finger_DIP": {
+   "deg": [
+    0,
+    65
+   ],
+   "little": [
+    0,
+    60
+   ]
+  },
+  "thumb_CMC": {
+   "deg": [
+    0,
+    40
+   ],
+   "type": "single hinge on an axis tilted 35-40deg from hand X so flexion also brings the tip across the palm (fake opposition); node = thumb_meta carrying thenar shell 3 + metacarpal frame"
+  },
+  "thumb_MCP": {
+   "deg": [
+    0,
+    55
+   ]
+  },
+  "thumb_IP": {
+   "deg": [
+    0,
+    65
+   ]
+  },
+  "wrist": "rigid, no DOF (dial 2). Cuff top shows a thin dock line so it reads as a modular forearm dock.",
+  "rest_curl_note": "model open; the app may add the relaxed cascade (MCP 20-40/PIP 25-40/DIP 10-15) at rig time",
+  "nodes": [
+   "palm_root",
+   "index_prox",
+   "index_mid",
+   "index_dist",
+   "middle_prox",
+   "middle_mid",
+   "middle_dist",
+   "ring_prox",
+   "ring_mid",
+   "ring_dist",
+   "little_prox",
+   "little_mid",
+   "little_dist",
+   "thumb_meta",
+   "thumb_prox",
+   "thumb_dist"
+  ],
+  "band_ownership": "every joint_band (+pin discs, +light strips) belongs to the DISTAL node of its joint: MCP band->xxx_prox, PIP->xxx_mid, DIP->xxx_dist, thumb MCP->thumb_prox, IP->thumb_dist. Proximal shell stops short of the band by 0.006."
+ },
+ "clearance_rules": [
+  "Joint band side profile = octagon/near-round drum, radius 0.039 (half thickness 0.035 + 0.004) about the pivot. No sharp rectangular corners.",
+  "Neutral gap between a shell end and the next band = 0.006 (dorsal and palmar). No shell may cross a pivot plane. Distal shell may overhang its own band by <=0.005, dorsal side only.",
+  "Palmar shell ends facing a joint: 45deg x 0.02 chamfer; dorsal shell ends: 0.008 chamfer.",
+  "frame_spine must be continuous through every joint (no hole); it fills the dorsal gap that opens when flexing.",
+  "Pin discs proud 0.006 only; min 0.008 between adjacent fingers' bands incl. pins (use the band_width table).",
+  "Palm bed tapers (see thickness_y); hex plates end at z=0.50; thumb stays radial of the 2 thenar-edge hex plates with a 0.01 reveal at CMC 40deg.",
+  "Cable ends terminate in black socket boxes fixed to wrist_frame at z=0.50 (>=0.03 before the MCP band); no cable enters a rotating node; cables never cross the palmar side of a hinge.",
+  "Hub plate + metacarpal plates stand on posts (height 0.05) or over a recessed channel 0.03 deep in the frame so 0.045 cables pass beneath without poking through. Metacarpal plates stop at z=0.52 (offset 0.004 lower than hub, 0.008 black gutter).",
+  "Wrist clamp bar inner height >= 0.049 (cable dia + 0.004); arm feet seat on wrist_frame rails, not on shells.",
+  "Light strips recessed 0.002; palmar amber strips optional and dropped if they clip.",
+  "Min wall: shells hollow-looking plates 0.008-0.012 thick; hub/hex plates solid 0.02. Nothing thinner than 0.006."
+ ],
+ "style_rules": [
+  "Shells are multi-faceted and chamfered (flat faces, ~45deg bevels, stepped panel lines), never rounded boxes or capsules.",
+  "A black frame is visible as a thin gap/outline around EVERY shell and plate; light-grey armour reads as separate pieces on a black skeleton.",
+  "Palette: warm grey-taupe dorsal shells vs matte black palmar/frame/bands; yellow braided rope and red/amber glow lines are the only saturated colours (~85% grey/black, <10% yellow, <3% glow).",
+  "Finger rhythm: tip cap, band, shell, band, shell, band(MCP); every joint has a black drum collar with a thin red dorsal glow line.",
+  "One black round rivet dot at the centre of each finger shell; 3-5 tiny corner bolts on big plates.",
+  "Cables are fat yellow braided ropes in the metacarpal valleys that always end in sockets or under plates, never floating.",
+  "Dorsal = busy grey shell armour; palmar = calm black hexagonal turtle-shell tiling, grey only on fingertips and thenar edge.",
+  "Wrist = industrial junction: X-shaped black clamp over rope bundle, three-tier faceted cuff, round connector plug with 4 copper pins.",
+  "Bevel every hard edge ~0.004 (weighted normals); wear only on edges.",
+  "Engraved/embossed 'RIPPERDOC / RD-H3' on the hub plate lower tab (geometry-only emboss 0.003, single branding mark)."
+ ],
+ "parts": [
+  {
+   "id": "finger_tip_cap",
+   "type": "shell",
+   "count": 5,
+   "node": "xxx_dist / thumb_dist",
+   "parent": "finger distal node",
+   "shape": "chamfered wedge: flat dorsal face, 25deg sloped front planes meeting in a blunt angled tip, trapezoid section, small notch line near proximal end. Length per fingers[name].shell_lengths.tip_cap, thumb 0.105 and 1.15x wide.",
+   "size": "width = finger tip width .. base width (tapered), height 0.022 dorsal layer",
+   "place": "starts at DIP band distal edge, on the dist spine",
+   "material": "shell_grey",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "distal phalanx + nail bed + fingertip pulp skin",
+   "importance": 3,
+   "tris": "~450 each => 2.3k"
+  },
+  {
+   "id": "finger_mid_shell",
+   "type": "shell",
+   "count": 4,
+   "parent": "xxx_mid node",
+   "shape": "flat chamfered slab, 45deg long-edge bevels, 0.008 end chamfers (dorsal), centred rivet recess dia 0.012",
+   "size": "length = shell_lengths.middle_dorsal; width = finger width at that position; height 0.022",
+   "place": "dorsal face of the middle phalanx between PIP band and DIP band with 0.006 gap",
+   "material": "shell_grey (rivet black)",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "middle phalanx dorsum skin + central slip",
+   "importance": 3,
+   "tris": "~350 each => 1.4k"
+  },
+  {
+   "id": "finger_prox_shell",
+   "type": "shell",
+   "count": 5,
+   "parent": "xxx_prox node (thumb_prox)",
+   "shape": "slightly trapezoid slab (wider at MCP end), chamfered, rivet; thumb version has an angled leading corner",
+   "size": "length = shell_lengths.proximal_dorsal; height 0.022",
+   "place": "dorsal face between MCP band and PIP band",
+   "material": "shell_grey",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "proximal phalanx dorsum skin + extensor hood",
+   "importance": 3,
+   "tris": "~350 each => 1.8k"
+  },
+  {
+   "id": "finger_palmar_shell",
+   "type": "shell",
+   "count": 14,
+   "parent": "same node as the phalanx dorsal shell",
+   "shape": "near-black blocks, height 0.016, 45deg x 0.02 chamfer on each end facing a joint, thin cross groove for pad ridge, recessed panel line",
+   "size": "footprints = dorsal shells shortened 0.006 per joint end",
+   "place": "palmar face of each phalanx; fingertip palmar cap stays grey",
+   "material": "palm_black (tip palmar = shell_grey)",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "palmar finger pad fat, skin, flexor sheath",
+   "importance": 2,
+   "tris": "~250 each => 3.5k"
+  },
+  {
+   "id": "finger_joint_band",
+   "type": "joint_band",
+   "count": 14,
+   "parent": "DISTAL node of the joint",
+   "shape": "octagonal drum collar in side view, radius 0.039 about the pivot, black, 45deg chamfered edges; lateral pin discs",
+   "size": "length MCP .035 / PIP .025 / DIP .025 (thumb MCP .035, IP .025); width = band_width table (finger width + 0.004)",
+   "place": "centred exactly on the pivot axis; raised 0.002 above neighbouring shells' dorsal face",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "joint capsule + collateral ligaments + volar plate",
+   "importance": 3,
+   "tris": "~300 each => 4.2k"
+  },
+  {
+   "id": "joint_light_strip",
+   "type": "light_strip",
+   "count": 14,
+   "extra": "+8 optional palmar amber (PIP and DIP bands of 4 fingers)",
+   "parent": "same node as its band",
+   "shape": "1 inset line across the dorsal face of the band (2 parallel lines at MCP bands), thickness 0.004-0.006, flush; amber palmar optional recessed 0.002",
+   "size": "length ~ band width -0.012",
+   "place": "centred on band",
+   "material": "glow_red (dorsal) / glow_amber (palmar)",
+   "feasibility": {
+    "bio": "fiction",
+    "mech": "fiction",
+    "final": "fiction"
+   },
+   "replaces": "no structure; decorative skin crease",
+   "importance": 3,
+   "tris": "~24 each => 0.6k"
+  },
+  {
+   "id": "finger_frame_spine",
+   "type": "frame",
+   "count": 14,
+   "parent": "one per phalanx node",
+   "shape": "narrow box core (60% of finger width, height 0.030) with chamfers and hinge knuckles; CONTINUOUS through the joint to the next band; passes through the band drum",
+   "size": "width 0.6*finger width",
+   "place": "y centre 0, under shells",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "phalangeal bones + tendon sheath",
+   "importance": 2,
+   "tris": "~120 each => 1.7k"
+  },
+  {
+   "id": "dorsal_hub_plate",
+   "type": "plate",
+   "count": 1,
+   "parent": "palm_root (wrist_frame) via 4 posts height 0.05",
+   "shape": "irregular hexagon/pentagon: flat top with angled corners (upper lobe over MC3), chamfered notch tapering to a narrower lower body and a stepped lower-right tab; 45deg rim bevel + 2-3 panel steps; 4 corner rivets; emboss text 'RIPPERDOC' / 'RD-H3' on tab",
+   "size": "z 0.31..0.50, width 0.24 at top (x -0.17..0.07), 0.14 at bottom; thickness 0.02; top face y=+0.085",
+   "place": "dorsal, over MC2-4; cables run under its lower edge",
+   "material": "shell_grey",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "dorsal fascia + extensor tendons over MC2-4",
+   "importance": 3,
+   "tris": "~1.5k"
+  },
+  {
+   "id": "metacarpal_finger_plate",
+   "type": "plate",
+   "count": 3,
+   "parent": "palm_root",
+   "shape": "long tapered vertical hexagons, square end at MCP, chamfered taper at bottom, rivet each; pinky one leans outward 15deg",
+   "size": "length 0.15, widths 0.07 (index-side) 0.07 (ring-side) 0.065 (pinky); z end 0.52; 0.004 lower than hub; 0.008 gutter",
+   "place": "index-side x~-0.17, ring-side x~0.07, pinky-side x~0.17, over MC2, MC4, MC5",
+   "material": "shell_grey",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "metacarpal shafts 2/4/5 + interossei + dorsal skin",
+   "importance": 3,
+   "tris": "~500 each => 1.5k"
+  },
+  {
+   "id": "thenar_shell",
+   "type": "plate",
+   "count": 3,
+   "parent": "shells 1-2: palm_root (fixed); shell 3: thumb_meta",
+   "shape": "overlapping kite/rhombus armour scales angled ~30deg to the hand axis, chamfered, 1-2 rivets; 0.008 gap between scales; wrap round the radial edge so some bulk shows palmar-radial",
+   "size": "~0.14 x 0.11 each; shell 3 slightly smaller",
+   "place": "dorsal-radial + radial edge, z 0.12..0.38 around the CMC; CMC pivot visible as a ball/gap between shell 2 and shell 3",
+   "material": "shell_grey",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "thenar muscles + MC1 + trapezium",
+   "importance": 3,
+   "tris": "~700 each => 2.1k"
+  },
+  {
+   "id": "hypothenar_edge_shell",
+   "type": "plate",
+   "count": 2,
+   "parent": "palm_root",
+   "shape": "narrow elongated chamfered shells sloped 15deg outward, lower one wraps ulnar side",
+   "size": "0.17 x 0.06",
+   "place": "ulnar edge z 0.15..0.45",
+   "material": "shell_grey",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "hypothenar muscles + MC5",
+   "importance": 2,
+   "tris": "~500 each => 1k"
+  },
+  {
+   "id": "palm_hex_plates",
+   "type": "plate",
+   "count": 7,
+   "parent": "palm_root",
+   "shape": "irregular 5-6 sided flat panels, 0.012 chamfered rims, slight dome; 0.01 black gutters; 2 gutters deliberately wider (0.016) as flex lines: across the palm just below the MCP row and along the thenar crease; corner screws",
+   "size": "big ones 0.15-0.2 across, 0.02 thick; two small thenar-edge plates stay radial-clear",
+   "place": "palmar side z 0.12..0.50 (end >=0.05 before the MCP axis)",
+   "material": "palm_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "palmar aponeurosis + palm fat pad + glabrous skin",
+   "importance": 3,
+   "tris": "~600 each => 4.2k"
+  },
+  {
+   "id": "palm_knuckle_pads",
+   "type": "plate",
+   "count": 4,
+   "parent": "palm_root",
+   "shape": "small black pads, 45deg chamfer on the finger side, tiny rivets",
+   "size": "0.07 x 0.05",
+   "place": "just proximal of each MCP band, palmar",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "MCP volar plate + A1 pulley + digital pads",
+   "importance": 1,
+   "tris": "~120 each => 0.5k"
+  },
+  {
+   "id": "cable_runs_yellow",
+   "type": "cable",
+   "count": 5,
+   "parent": "palm_root (end sockets)",
+   "shape": "braided rope, round section dia 0.045; 5 runs in the wrist bundle at x=-0.11,-0.055,0,0.055,0.11 (y centre +0.015) fanning as gentle S curves (length 1.15x straight, min bend radius 0.14) over/along the metacarpals to sockets at z=0.50: x=(thenar side -0.19 at z=0.30),(-0.105),(-0.047 under hub),(0.01),(0.12); also converge at the wrist, not diverge",
+   "size": "dia 0.045; visible length ~0.25",
+   "place": "in recessed frame channels (0.03 deep) in dorsal valleys, under plates, never across a hinge",
+   "material": "rope_yellow (end caps frame_black)",
+   "feasibility": {
+    "bio": "fiction",
+    "mech": "stretch",
+    "final": "fiction"
+   },
+   "replaces": "extensor digitorum tendons + dorsal veins/nerves",
+   "importance": 3,
+   "tris": "~1.2k each => 6k (braid = 8-sided helical segments, ~8 rings per 0.1)"
+  },
+  {
+   "id": "cable_sockets",
+   "type": "frame",
+   "count": 5,
+   "parent": "palm_root",
+   "shape": "small black boxes with chamfers that swallow each cable end (new, from Mech)",
+   "size": "0.06 x 0.05 x 0.04",
+   "place": "at each cable end z=0.50 (+ thenar socket)",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "tendon/nerve entry points",
+   "importance": 2,
+   "tris": "~60 each => 0.3k"
+  },
+  {
+   "id": "palm_cable_stubs",
+   "type": "cable",
+   "count": 3,
+   "parent": "palm_root",
+   "shape": "short braided rope stubs dia 0.04 entering the cuff from palmar side, ends into sockets on the frame",
+   "size": "visible 0.08",
+   "place": "palmar wrist, z -0.02..0.10 between wrist frame and hex plates",
+   "material": "rope_yellow",
+   "feasibility": {
+    "bio": "real",
+    "mech": "fiction",
+    "final": "fiction"
+   },
+   "replaces": "flexor tendons + median nerve (carpal tunnel)",
+   "importance": 2,
+   "tris": "~0.6k each => 1.8k"
+  },
+  {
+   "id": "wrist_clamp",
+   "type": "strap",
+   "count": 1,
+   "parent": "palm_root (feet on wrist_frame rails)",
+   "shape": "black X/hourglass bracket: two diagonal crossing arms + horizontal bar (inner clearance 0.049) with 4 rivets; arm ends flare to corner brackets with feet",
+   "size": "0.34 wide x 0.08 tall",
+   "place": "z 0.08..0.16 over the cable bundle",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "flexor/extensor retinaculum",
+   "importance": 3,
+   "tris": "~1.5k"
+  },
+  {
+   "id": "wrist_side_shells",
+   "type": "plate",
+   "count": 4,
+   "parent": "palm_root",
+   "shape": "compact chamfered quads/pentagons, pointed upper corner, 10deg tilt, rivet",
+   "size": "0.07 x 0.10",
+   "place": "two per side flanking the bundle at z 0.0..0.12, partly under the clamp ends",
+   "material": "shell_grey",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "styloid region ligaments, APL/EPB/ECU tendons",
+   "importance": 2,
+   "tris": "~400 each => 1.6k"
+  },
+  {
+   "id": "wrist_frame",
+   "type": "frame",
+   "count": 1,
+   "parent": "ROOT palm_root",
+   "shape": "angular black chassis: polygonal outline bed (palm_outline_xz_frame_bed) with chamfered side rails, cross-braces, channels for cables, posts for plates, palm bed tapered before MCP; visible as thin outline around every plate",
+   "size": "full palm footprint; mid-plane y=0; bed y -0.045..+0.03",
+   "place": "z 0..0.55",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "carpal bones + intercarpal ligaments + palm skeleton",
+   "importance": 3,
+   "tris": "~4k"
+  },
+  {
+   "id": "cuff_collar",
+   "type": "frame",
+   "count": 1,
+   "parent": "palm_root (rigid)",
+   "shape": "short thick 8-flat ring, 3 tiers: gunmetal upper band with 3 rectangular cutouts per side (angled corners, filled black), black lip, darker lower band; faceted not smooth",
+   "size": "0.34 wide x 0.30 deep (near-round octagon), height 0.11, z -0.11..0",
+   "place": "below wrist frame",
+   "material": "cuff_gunmetal + frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "distal radius/ulna + forearm skin socket interface",
+   "importance": 3,
+   "tris": "~3k"
+  },
+  {
+   "id": "cuff_armor_tabs",
+   "type": "plate",
+   "count": 2,
+   "parent": "cuff_collar",
+   "shape": "trapezoid armour tab with angled wing corners, stepped panel line, bolt",
+   "size": "0.17 x 0.06",
+   "place": "dorsal and palmar faces of the cuff upper band",
+   "material": "cuff_gunmetal",
+   "feasibility": {
+    "bio": "fiction",
+    "mech": "real",
+    "final": "fiction"
+   },
+   "replaces": "distal forearm fascia/skin",
+   "importance": 2,
+   "tris": "~300 each => 0.6k"
+  },
+  {
+   "id": "connector_ring",
+   "type": "connector",
+   "count": 1,
+   "parent": "cuff_collar",
+   "shape": "round plug: chamfered flared rim, recessed face (0.02 deep) with black inner boss",
+   "size": "dia 0.30, length 0.10, z -0.21..-0.11",
+   "place": "bottom, axis along -Z",
+   "material": "connector_dark",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "forearm stump interface + neurovascular exit",
+   "importance": 2,
+   "tris": "~1.5k"
+  },
+  {
+   "id": "connector_pins",
+   "type": "connector",
+   "count": 4,
+   "parent": "connector_ring",
+   "shape": "cylinders dia 0.015, 0.03 tall, rounded tips; shallow arc/row",
+   "size": "0.015 x 0.03",
+   "place": "on recessed face",
+   "material": "pin_copper",
+   "feasibility": {
+    "bio": "stretch",
+    "mech": "real",
+    "final": "stretch"
+   },
+   "replaces": "median/ulnar/radial nerve contacts",
+   "importance": 2,
+   "tris": "~80 each => 0.3k"
+  },
+  {
+   "id": "rivets_bolts",
+   "type": "bolt",
+   "count": 45,
+   "parent": "the plate/shell they sit on",
+   "shape": "finger-shell rivets = black recessed dimple dia 0.012; plate bolts = tiny raised round heads, low (0.003). Use low poly (8 segs) or normals-only dimples via geometry",
+   "size": "0.012",
+   "place": "13 finger shells, 4-5 hub, 1-2 per other plates, 6 palm corners",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "fiction",
+    "mech": "real",
+    "final": "fiction"
+   },
+   "replaces": "retinacular fixation points",
+   "importance": 2,
+   "tris": "~30 each => 1.4k"
+  },
+  {
+   "id": "lateral_pivot_pins",
+   "type": "bolt",
+   "count": 14,
+   "parent": "same node as its band",
+   "shape": "round disc dia 0.022 with raised rim, proud 0.006 on the band side face, on the hinge axis",
+   "size": "0.022",
+   "place": "lateral faces of each band on the pivot axis (one side visible, both sides modelled)",
+   "material": "frame_black",
+   "feasibility": {
+    "bio": "real",
+    "mech": "real",
+    "final": "real"
+   },
+   "replaces": "collateral ligament origins / bone condyles",
+   "importance": 2,
+   "tris": "~40 each x2 => 1.1k"
+  },
+  {
+   "id": "red_accent_panel",
+   "type": "light_strip",
+   "count": 1,
+   "parent": "palm_root",
+   "shape": "slanted slot in a recessed frame pocket with translucent red lens",
+   "size": "0.05 x 0.02",
+   "place": "between thenar shell 1 and the hub plate",
+   "material": "lens_red",
+   "feasibility": {
+    "bio": "fiction",
+    "mech": "fiction",
+    "final": "fiction"
+   },
+   "replaces": "anatomical snuffbox / radial artery pulse",
+   "importance": 1,
+   "tris": "~100"
+  }
+ ],
+ "totals": {
+  "part_groups": 26,
+  "tri_estimate_sum": "~49k nominal if every estimate is hit; target <=42k - drop palmar amber strips, lower cable braid segments, 8-segment rivets first",
+  "primitive_plan": "34",
+  "fallback": "if vertex colours are not workable use 2 materials per node (grey, black) + share glow: ~48 primitives; ask Manager before exceeding 40"
+ },
+ "finger_note": "fingers table gives exact pivot offsets (along the finger axis from the MCP centre), width, taper, band and shell lengths per finger; compute everything else from it."
+}
