@@ -1,0 +1,40 @@
+# RipperDoc: Ideas
+
+Parking lot for ideas. Status: 💭 idea · 🔬 experimenting · ✅ done · 🅿️ parked · ❌ dropped
+
+## 🌍 Whole project
+
+- 💭 **Vision**: generative AI × medicine/biology. Fictional cyberware first (fun app), real use later. Example: the same pipeline retrieving and adapting open prosthetic-hand designs instead of fictional parts.
+- 💭 **RAG3D**: every cyberware is stored with ref images, params.json, glb, renders, tags, `replaces`, `feasibility` and user `rating` (in `meta.json`). When the library is big enough, retrieve similar parts with CLIP image/text embeddings, then vary their params. Keywords: CLIP embedding, Phidias reference-augmented 3D, part-based shape assembly, FAISS.
+- ✅ **Anatomy-grounded cyberware**: each mechanical part maps to the anatomical structure it replaces (`replaces` in meta.json). Use it later in the app hover ("replaces: extensor tendons").
+- 💭 **Realism dial (1–5)**: input to the design team. 1 = pure fiction, 2 = cool first but nothing obviously broken (V1), 5 = an engineer signs off. It sets how much Bio/Mechanic objections count.
+- 💭 **Feasibility labels per part**: 🟢 real (an analogue exists) / 🟡 stretch / 🔴 fiction, each with a one-line reason. No percentages. Show them in the app. Check them later in the lab.
+- ✅ **Process rule**: commit + push right after each accepted feature (lost RD-H2/H3 once because of unpushed commits).
+
+## 🧪 Subtopic: Lab (physics simulation, MuJoCo)
+
+- 💭 **Goal**: eval by observation. Plug the cyberware in and watch it: open/close, grasp, release, hold/lift, pinch, peace sign, throw, open a door, plug in a cable...
+- 💭 **One source → two outputs**: params.json builds both the glb (visual, Blender) and the MJCF (physics: bodies, hinge joints, limits, actuators, simplified collision shapes).
+- 💭 **Calibrate the lab with a real robot hand** from MuJoCo Menagerie: if the real hand passes and ours fails, the lab means something.
+- 🅿️ **Cable check** (later, user: too much for now): model yellow cables as MuJoCo tendons. Check the length change across the joint range (no over-stretch) and the minimum bend radius (a multiple of the diameter).
+- 💭 **Difficulty ladder**: poses (peace sign, fist) = easy scripted. Grasp/lift = scripted with simple control. Throw/door/plug = hard (needs careful control or RL). Start easy.
+- 💭 **Output**: video/GIF per skill + auto pass/fail where it's free (e.g. object height after lift).
+- 💭 Later: replay lab runs inside the app (three.js).
+
+## 🤖 Subtopic: Agents / pipeline
+
+- 🅿️ **Expert panel** (Designer + Bio + Mechanic → spec → Asset): slightly better (PS2 → PS2.5) at ~3× tokens. Draft PR #1, `EXPERIMENT.md`. Revisit after the lab exists.
+- 💭 Cost cuts if revived: anatomy/mechanics knowledge files written once and reused, one agent for all roles, direct Claude API calls (no subagent startup cost), Workbench check renders.
+- 🅿️ **Plausibility checklist scripts** (phalanx ratios, joint pivots, floating parts, 90° flex collision, fist closure, cable side of the joint axis). Superseded by the lab idea.
+- 💭 Real app later: the agents become Claude API / Agent SDK services; role prompts carry over.
+
+## 🎨 Subtopic: Assets
+
+- 💭 RD-H3 polish round 2: baked normal map (panel lines, cable braid), AO, roughness variation.
+- 💭 Blender MCP for interactive detail passes.
+- ✅ params.json + parts_lib + silhouette IoU scorer (cheap iteration).
+
+## 🖥️ Subtopic: App / UX
+
+- 💭 Shop menu restyle (open question: game-shop vs fashion-shop style). Capture thumbnails via `/dev/thumbs`.
+- 💭 Variant switch is a placeholder style; restyle later.
