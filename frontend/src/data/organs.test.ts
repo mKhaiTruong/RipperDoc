@@ -73,10 +73,11 @@ describe('findOrgan', () => {
 describe('organ variants', () => {
   const hand = findOrgan('hand')!
 
-  it('hand has organic (default) and hexline cyber variants whose models exist', () => {
-    expect(hand.variants?.map((v) => v.id)).toEqual(['organic', 'hexline'])
+  it('hand has organic (default) and hexline + hexline-b cyber variants whose models exist', () => {
+    expect(hand.variants?.map((v) => v.id)).toEqual(['organic', 'hexline', 'hexline-b'])
     for (const v of hand.variants!) expect(existsSync(publicPath(v.modelUrl))).toBe(true)
     expect(hand.variants![1].cyber).toBe(true)
+    expect(hand.variants![2].cyber).toBe(true)
   })
 
   it('pickVariant falls back to the first variant', () => {

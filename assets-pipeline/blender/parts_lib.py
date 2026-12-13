@@ -40,6 +40,36 @@ PART TYPES (geometry params; all lengths mm, angles deg):
                     Uses anatomy.fingers + style (taper, tip_thickness, shell, band, light_strip, bolt).
   thumb_chain       nodes thumb_meta/thumb_prox/thumb_dist. meta_y [start, end-offset], meta_taper
                     [f0,f1], taper [prox_base, ip, tip], tip_t, flex_scale (x rest_flex_deg).
+ -- faceted hard-surface types (rd-h3b+; flat faces + 1-segment chamfers) --
+  facet_plate       poly [[x,y]] (any simple polygon, plate XY, thickness +Z), z [z0,z1], chamfer,
+                    panel {inset, depth} (stepped panel line), dome + dome_rim, rivets [[x,y]] + rivet
+                    {mat,r,h,segs}, posts {pts[[x,y]], r, z0, mat}, skirt {offset, z, mat}, text {body,
+                    size, extrude, offset[3], mat, space_line, resolution}. mirror_x supported.
+  facet_box         size [x,y,z] centred + same keys as facet_plate (rivets, mirror_x ...).
+  strip             points [[x,y]] polyline rail, w, z [z0,z1], chamfer.
+  facet_ring        n flats on ellipse rx (X) / rz (Z), rot (deg), y [y0,y1] (axis Y), chamfer,
+                    windows {faces[], per_face, size[along,y], depth, proud, y, margin, chamfer, mat}.
+  tube              r_out, r_in, y [y0,y1], segs, chamfer (annulus along Y).
+  ropes             paths [[[x,y,z]..]..], radius, radial_segments, step, strands, pitch, groove_depth.
+  ball              r, subdiv (icosphere) at xf.
+  voronoi_plates    outline [[x,y]] (convex CCW, own key), seeds, gap, wide [[i,j,gap]] (flex-line
+                    gutters), cell_inset, z, chamfer, panel/dome, outward (-1 = faces -Z), rivets+rivet.
+  finger_rig        section {...} (see _digit) + fingers {name: {mcp, fan (deg about Z, + = ulnar/-X),
+                    piv [PIP,DIP,TIP], w [base,tip], bands [{length,width,lines,palmar_clip}] x3,
+                    shells [[start,len] prox, mid], cap [start,len], spine [[a0,a1] x3]}} (axis mm from
+                    MCP). Nodes <f>_prox/_mid/_dist; each joint band (octagonal drum, pins, red line)
+                    belongs to the DISTAL node; black spine ends in a round knuckle (knuckle_r).
+  thumb_rig         cmc, dir, roll_meta (sets the CMC hinge axis), roll_prox (rest of the axial roll),
+                    L [meta,prox,dist], w [[a,width]..], rest_flex [cmc,mcp,ip], bands [MCP,IP], shells,
+                    cap, spine, meta {spine, palmar}, section. Nodes thumb_meta/thumb_prox/thumb_dist.
+  section keys: t, dorsal_z, palmar_z, spine_z, spine_w, spine_bevel, knuckle_r, top, bottom,
+                palmar_w, end_chamfer, palmar_chamfer, palmar_short(_start), palmar_end_scale,
+                edge_bevel, shell_mat/palmar_mat/frame_mat, band {r, chamfer, pin{r,proud}, light{mat,
+                inset, thick, h, proud, sep}}, rivet {mat,r,h,proud}, tip {slope_start, nose, nose_t,
+                nose_w, face_t, face_w, droop}.
+VERTEX COLOURS: a material entry {"base": <real material>, "vc": [r,g,b]} is an alias: faces use the
+  base material and get COLOR_0 = vc (linear). Real materials with "vertex_color": true read COLOR_0.
+  Lets several finishes share one primitive per node. Without aliases nothing changes.
 
 LOW-LEVEL BUILDERS (return a bmesh, design frame, pure):
   tbox(y0,y1,w0,w1,t0,t1,zc0,zc1,bev,segs)   rbox(sx,sy,sz,bev,segs)   ecyl(rx,rz,h,segs,bev,bsegs)
@@ -271,12 +301,20 @@ class Build:
         self.A = P["anatomy"]
         self.ST = P["style"]
         self.mats, self.mat_order = {}, []
+        self.alias = {}   # vertex-colour aliases: name -> (base material, linear rgba)
         for name, d in P["materials"].items():
+            if "base" in d:
+                self.alias[name] = (d["base"], tuple(d["vc"]) + ((1.0,) if len(d["vc"]) == 3 else ()))
+                continue
             m = bpy.data.materials.new(name)
             m.use_nodes = True
             bsdf = m.node_tree.nodes.get("Principled BSDF")
             col = tuple(d["color"])
             bsdf.inputs["Base Color"].default_value = col
+            if d.get("vertex_color"):
+                ca = m.node_tree.nodes.new("ShaderNodeVertexColor")
+                ca.layer_name = "Col"
+                m.node_tree.links.new(ca.outputs["Color"], bsdf.inputs["Base Color"])
             bsdf.inputs["Metallic"].default_value = d["metallic"]
             bsdf.inputs["Roughness"].default_value = d["roughness"]
             if d.get("emission"):
@@ -304,6 +342,15 @@ class Build:
         if mtx is not None:
             bmesh.ops.transform(bm, matrix=mtx, verts=bm.verts)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if self.alias:
+            base, vc = self.alias.get(mat, (mat, (1.0, 1.0, 1.0, 1.0)))
+            if mat not in self.alias and "vc" in self.P["materials"][mat]:
+                vc = tuple(self.P["materials"][mat]["vc"]) + (1.0,)
+            lay = bm.loops.layers.float_color.get("Col") or bm.loops.layers.float_color.new("Col")
+            for f in bm.faces:
+                for lp in f.loops:
+                    lp[lay] = vc
+            mat = base
         for f in bm.faces:
             f.material_index = self.midx[mat]
         me = bpy.data.meshes.new("_tmp")
@@ -545,6 +592,466 @@ def part_thumb_chain(b, s):
     b.joint_band(tprox, L2, w * tp[1], t * tp[1])
     b.bolt(tprox, 0, L2 * 0.5, t * (tp[0] + tp[1]) / 4 - b.ST["bolt"]["inset"])
     b.phalanx_shell(tdist, L3, w * tp[1], w * tp[2], t * tp[1], t * s["tip_t"], tip=True)
+
+
+# ============================================================================ faceted parts (rd-h3b+)
+# Hard-surface helpers: flat faces + 1-segment chamfers (no rounded boxes). Added for rd-h3b; the
+# rd-h3 part types above are untouched.
+def loft(stations, cap=True):
+    """Loft along Y: stations [(y, [(x,z),...]), ...], every profile has the same point count."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new((x, y, z)) for x, z in pts] for y, pts in stations]
+    n = len(rings[0])
+    for a, c in zip(rings, rings[1:]):
+        for k in range(n):
+            k2 = (k + 1) % n
+            bm.faces.new((a[k], a[k2], c[k2], c[k]))
+    if cap:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def chamfer(bm, off, min_angle=25):
+    """Flat 45-degree chamfer (1 segment) on edges sharper than min_angle."""
+    return bevel(bm, off, 1, min_angle=min_angle)
+
+
+def poly_offset(poly, d):
+    """Mitred offset of a simple polygon (any winding); d > 0 grows it."""
+    n = len(poly)
+    area = sum(poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1] for i in range(n))
+    sgn = 1.0 if area > 0 else -1.0
+    out = []
+    for i in range(n):
+        p0, p1, p2 = Vector(poly[i - 1]), Vector(poly[i]), Vector(poly[(i + 1) % n])
+        e0, e1 = (p1 - p0).normalized(), (p2 - p1).normalized()
+        n0 = Vector((e0.y, -e0.x)) * sgn
+        n1 = Vector((e1.y, -e1.x)) * sgn
+        m = n0 + n1
+        m = m / max(0.2, m.length)
+        k = d / max(0.3, m.dot(n1))
+        out.append((p1.x + m.x * k, p1.y + m.y * k))
+    return out
+
+
+def facet_plate_bm(poly, z0, z1, cham=0.0, panel=None, dome=0.0, dome_rim=2.0):
+    """Chamfered plate: polygon prism (XY, any simple polygon) z0..z1; optional stepped panel
+    (panel {inset, depth}: inset the top face, sink it by depth) and dome (inset the top face by
+    dome_rim, raise the centre facet by dome)."""
+    bm = prism([tuple(p) for p in poly], z0, z1)
+    if cham > 0:
+        chamfer(bm, cham)
+    if panel or dome:
+        bm.normal_update()
+        top = max(bm.faces, key=lambda f: (f.normal.z > 0.99) * f.calc_area())
+        if panel:
+            bmesh.ops.inset_region(bm, faces=[top], thickness=panel["inset"], depth=-panel.get("depth", 0.0),
+                                   use_even_offset=True)
+        if dome:
+            bmesh.ops.inset_region(bm, faces=[top], thickness=dome_rim, depth=0.0, use_even_offset=True)
+            bmesh.ops.translate(bm, vec=(0, 0, dome), verts=list(top.verts))
+    return bm
+
+
+def drum_bm(length, r, width, cham=0.0, clip=None):
+    """Joint collar: side profile (Y-Z) = octagon inside a circle of radius r, |y| <= length/2;
+    extruded along X over width. Pivot at origin. clip: palmar half cut flat at z = -clip (a short
+    collar's palmar half would otherwise swing into the proximal shells when the joint flexes)."""
+    h = length / 2
+    pts = []
+    for y in (-h, -h / 3, h / 3, h):
+        pts.append((y, math.sqrt(max(0.0, r * r - y * y))))
+    if clip:
+        poly = pts + [(h, -clip), (-h, -clip)]
+    else:
+        poly = pts + [(y, -z) for y, z in reversed(pts)]
+    bm = prism(poly, -width / 2, width / 2)
+    bmesh.ops.transform(bm, matrix=Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))),
+                        verts=bm.verts)
+    return chamfer(bm, cham) if cham else bm
+
+
+def ngon_ring_pts(n, rx, rz, rot):
+    return [(rx * math.cos(math.radians(rot + 360 * k / n)), rz * math.sin(math.radians(rot + 360 * k / n)))
+            for k in range(n)]
+
+
+def _disc(b, nd, mat, r, h, segs, mtx, bev=0.0):
+    """Short cylinder along local +Z (rivet / dimple / pin), base at z=0."""
+    bm = ecyl(r, r, h, segs=segs, bev=bev, bsegs=1)
+    b.add(nd, mat, bm, mtx @ T(0, 0, h / 2) @ R(-90, 'X'))
+
+
+def _variants(s):
+    return ([mirror_ops(s.get("xf"))] if s.get("mirror_x") else []) + [s.get("xf")]
+
+
+def part_facet_plate(b, s):
+    """See docstring: polygon plate with chamfer, panel step, dome, rivets, posts, skirt, text."""
+    nd = s.get("node", "palm")
+    z0, z1 = s["z"]
+    rv = s.get("rivet", {})
+    for ops in _variants(s):
+        m = _place(b, s, ops)
+        b.add(nd, s["mat"], facet_plate_bm(s["poly"], z0, z1, s.get("chamfer", 0.0), s.get("panel"),
+                                           s.get("dome", 0.0), s.get("dome_rim", 2.0)), m)
+        top = z1 - (s.get("panel") or {}).get("depth", 0.0) + s.get("dome", 0.0)
+        for p in s.get("rivets", []):
+            _disc(b, nd, rv.get("mat", s["mat"]), rv.get("r", 1.2), rv.get("h", 1.0), rv.get("segs", 8),
+                  m @ T(p[0], p[1], top - rv.get("h", 1.0) * 0.4), rv.get("bevel", 0.2))
+        po = s.get("posts")
+        if po:
+            for p in po["pts"]:
+                bm = ecyl(po["r"], po["r"], z0 - po["z0"] + 0.5, segs=po.get("segs", 8), bev=0.0)
+                b.add(nd, po["mat"], bm, m @ T(p[0], p[1], (z0 + po["z0"]) / 2) @ R(-90, 'X'))
+        sk = s.get("skirt")
+        if sk:
+            b.add(nd, sk["mat"], facet_plate_bm(poly_offset(s["poly"], sk["offset"]), sk["z"][0], sk["z"][1],
+                                                sk.get("chamfer", 0.0)), m)
+        tx = s.get("text")
+        if tx:
+            b.add(nd, tx["mat"], _text_bm(tx), m @ T(tx["offset"][0], tx["offset"][1], top + tx["offset"][2]))
+
+
+def _text_bm(tx):
+    cu = bpy.data.curves.new("plate_text", 'FONT')
+    cu.body = tx["body"]
+    cu.align_x, cu.align_y = 'CENTER', 'CENTER'
+    cu.size = tx["size"]
+    cu.space_line = tx.get("space_line", 1.0)
+    cu.resolution_u = tx.get("resolution", 2)
+    cu.extrude = tx["extrude"]
+    tob = bpy.data.objects.new("plate_text", cu)
+    bpy.context.scene.collection.objects.link(tob)
+    bpy.context.view_layer.update()
+    tme = bpy.data.meshes.new_from_object(tob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    tbm = bmesh.new()
+    tbm.from_mesh(tme)
+    bpy.data.objects.remove(tob)
+    bpy.data.curves.remove(cu)
+    bpy.data.meshes.remove(tme)
+    bmesh.ops.translate(tbm, vec=(0, 0, tx["extrude"]), verts=tbm.verts)
+    return tbm
+
+
+def part_facet_box(b, s):
+    """Box size [x,y,z] centred, flat chamfer. (Like box, but 1-segment chamfer.)"""
+    sx, sy, sz = s["size"]
+    poly = [(-sx / 2, -sy / 2), (sx / 2, -sy / 2), (sx / 2, sy / 2), (-sx / 2, sy / 2)]
+    s2 = dict(s, poly=poly, z=[-sz / 2, sz / 2])
+    part_facet_plate(b, s2)
+
+
+def part_strip(b, s):
+    """Rail along a polyline (XY) of width w between z0..z1: one chamfered box per segment."""
+    pts = s["points"]
+    z0, z1 = s["z"]
+    for ops in _variants(s):
+        m = _place(b, s, ops)
+        for a, c in zip(pts, pts[1:]):
+            a, c = Vector(a), Vector(c)
+            d = c - a
+            ang = math.degrees(math.atan2(-d.x, d.y))
+            bm = facet_plate_bm([(-s["w"] / 2, -s["w"] / 2), (s["w"] / 2, -s["w"] / 2),
+                                 (s["w"] / 2, d.length + s["w"] / 2), (-s["w"] / 2, d.length + s["w"] / 2)],
+                                z0, z1, s.get("chamfer", 0.0))
+            b.add(s.get("node", "palm"), s["mat"], bm, m @ T(a.x, a.y, 0) @ R(ang, 'Z'))
+
+
+def part_facet_ring(b, s):
+    """Faceted ring/prism along Y: n flats on an ellipse (rx, rz), rot = angle of the first vertex.
+    windows {faces[], per_face, size[along, y], depth, y, gap, mat}: dark inset panels on flats."""
+    nd = s.get("node", "palm")
+    m = _place(b, s, s.get("xf"))
+    y0, y1 = s["y"]
+    pts = ngon_ring_pts(s["n"], s["rx"], s["rz"], s.get("rot", 0.0))   # (x, z) pairs
+    bm = prism(pts, y0, y1)                      # extrude along Z, then swap Y <-> Z
+    bmesh.ops.transform(bm, matrix=Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1))),
+                        verts=bm.verts)
+    if s.get("chamfer"):
+        chamfer(bm, s["chamfer"])
+    b.add(nd, s["mat"], bm, m)
+    wd = s.get("windows")
+    if wd:
+        n = s["n"]
+        for fi in wd["faces"]:
+            pa, pb = Vector(pts[fi % n]), Vector(pts[(fi + 1) % n])
+            e = pb - pa
+            ln = e.length
+            nrm = Vector((e.y, -e.x)).normalized()
+            if nrm.dot((pa + pb) / 2) < 0:
+                nrm = -nrm
+            k = wd.get("per_face", 1)
+            step = (ln - 2 * wd.get("margin", 0.0)) / k
+            tg = e.normalized()
+            # plate local: X along the flat, Y along the ring axis, Z = outward normal (design XZ plane)
+            rot = Matrix(((tg.x, 0, nrm.x, 0), (0, 1, 0, 0), (tg.y, 0, nrm.y, 0), (0, 0, 0, 1)))
+            if rot.determinant() < 0:
+                rot = rot @ S(-1, 1, 1)
+            sx, sy = wd["size"]
+            for j in range(k):
+                c = pa + tg * (wd.get("margin", 0.0) + step * (j + 0.5))
+                wb = facet_plate_bm([(-sx / 2, -sy / 2), (sx / 2, -sy / 2), (sx / 2, sy / 2), (-sx / 2, sy / 2)],
+                                    -wd["depth"], wd.get("proud", 0.3), wd.get("chamfer", 0.0))
+                b.add(nd, wd["mat"], wb, m @ T(c.x, wd["y"], c.y) @ rot)
+
+
+def part_tube(b, s):
+    """Annular cylinder along Y (r_out, r_in, y [y0,y1]), flat chamfer on rims."""
+    nd = s.get("node", "palm")
+    segs = s.get("segs", 32)
+    y0, y1 = s["y"]
+    bm = bmesh.new()
+    rings = []
+    for r_, y in ((s["r_out"], y0), (s["r_out"], y1), (s["r_in"], y1), (s["r_in"], y0)):
+        rings.append([bm.verts.new((r_ * math.cos(2 * math.pi * k / segs), y, r_ * math.sin(2 * math.pi * k / segs)))
+                      for k in range(segs)])
+    for a, c in zip(rings, rings[1:] + rings[:1]):
+        for k in range(segs):
+            k2 = (k + 1) % segs
+            bm.faces.new((a[k], a[k2], c[k2], c[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if s.get("chamfer"):
+        chamfer(bm, s["chamfer"], min_angle=50)
+    b.add(nd, s["mat"], bm, _place(b, s, s.get("xf")))
+
+
+def part_ropes(b, s):
+    """Braided ropes along explicit control-point paths [[x,y,z],...] (Catmull-Rom)."""
+    for pts in s["paths"]:
+        b.add(s.get("node", "palm"), s["mat"], rope(pts, s["radius"], s["radial_segments"], s["step"],
+                                                    s["strands"], s["pitch"], s["groove_depth"]),
+              _place(b, s, s.get("xf")))
+
+
+def part_ball(b, s):
+    """Icosphere (radius r, subdiv) at xf."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=s.get("subdiv", 2), radius=s["r"])
+    b.add(s.get("node", "palm"), s["mat"], bm, _place(b, s, s.get("xf")))
+
+
+def part_voronoi_plates(b, s):
+    """Palm tiling: Voronoi cells of seeds [[x,y]] inside a convex outline [[x,y]] (own key),
+    gap (mm) between cells, wide [[i,j,gap]] overrides (flex lines), cell_inset, z [z0,z1],
+    chamfer, panel/dome like facet_plate; outward -1 = the plate faces -Z (palm side)."""
+    outline = [tuple(v) for v in s["outline"]]
+    seeds = s["seeds"]
+    wide = {(min(i, j), max(i, j)): g for i, j, g in s.get("wide", [])}
+    z0, z1 = s["z"]
+    flip = s.get("outward", 1) < 0
+    for i, a in enumerate(seeds):
+        cell = outline
+        for j, c in enumerate(seeds):
+            if i == j:
+                continue
+            n = (c[0] - a[0], c[1] - a[1])
+            ln = math.hypot(*n)
+            mid = ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+            g = wide.get((min(i, j), max(i, j)), s["gap"])
+            cell = clip_poly(cell, n, n[0] * mid[0] + n[1] * mid[1] - g / 2 * ln)
+        cell = poly_offset_shrink(cell, s.get("cell_inset", 0.0))
+        if len(cell) < 3:
+            continue
+        if flip:   # build facing +Z then mirror Z so the panel/dome face points -Z
+            bm = facet_plate_bm(cell, -z1, -z0, s.get("chamfer", 0.0), s.get("panel"), s.get("dome", 0.0),
+                                s.get("dome_rim", 2.0))
+            bmesh.ops.transform(bm, matrix=S(1, 1, -1), verts=bm.verts)
+        else:
+            bm = facet_plate_bm(cell, z0, z1, s.get("chamfer", 0.0), s.get("panel"), s.get("dome", 0.0),
+                                s.get("dome_rim", 2.0))
+        b.add(s.get("node", "palm"), s["mat"], bm, _place(b, s, s.get("xf")))
+    rv = s.get("rivet")
+    if rv:
+        for p in s.get("rivets", []):
+            if flip:
+                _disc(b, s.get("node", "palm"), rv["mat"], rv["r"], rv["h"], rv.get("segs", 8),
+                      T(p[0], p[1], z0 + rv["h"] * 0.4) @ S(1, 1, -1))
+            else:
+                _disc(b, s.get("node", "palm"), rv["mat"], rv["r"], rv["h"], rv.get("segs", 8),
+                      T(p[0], p[1], z1 - rv["h"] * 0.4))
+
+
+# ---------------------------------------------------------------- faceted digits (fingers + thumb)
+def _prof_dorsal(w, z0, z1, top=0.7):
+    ch = min(w * (1 - top) / 2, (z1 - z0) * 0.75)
+    h = w / 2
+    return [(-h, z0), (h, z0), (h, z1 - ch), (h - ch, z1), (-(h - ch), z1), (-h, z1 - ch)]
+
+
+def _prof_palmar(w, z0, z1, bottom=0.8):
+    ch = min(w * (1 - bottom) / 2, (z1 - z0) * 0.6)
+    h = w / 2
+    return [(-(h - ch), z0), (h - ch, z0), (h, z0 + ch), (h, z1), (-h, z1), (-h, z0 + ch)]
+
+
+def _prof_full(w, zb, zt, top=0.7, bottom=0.8):
+    ct, cb, h = w * (1 - top) / 2, w * (1 - bottom) / 2, w / 2
+    return [(-(h - cb), zb), (h - cb, zb), (h, zb + cb), (h, zt - ct), (h - ct, zt), (-(h - ct), zt),
+            (-h, zt - ct), (-h, zb + cb)]
+
+
+def _shrink(pts, sx, sz, cx=0.0, cz=0.0):
+    return [(cx + (x - cx) * sx, cz + (z - cz) * sz) for x, z in pts]
+
+
+def _digit(b, D, nodes, piv, wf, sec):
+    """One digit. nodes[i] owns the joint at piv[i] (abs. position along the digit axis, MCP=0);
+    piv[-1] = tip. D: per-digit dict (bands, shells, cap). wf(a) = width at axis position a.
+    Geometry of node i is written in its local frame (origin at piv[i])."""
+    zt = sec["t"] / 2
+    dz0, dz1 = sec["dorsal_z"]
+    pz0, pz1 = sec["palmar_z"]
+    sz0, sz1 = sec["spine_z"]
+    ec, pch, psh = sec["end_chamfer"], sec["palmar_chamfer"], sec["palmar_short"]
+    bev = sec.get("edge_bevel", 0.0)
+    frame_m, shell_m, palm_m = sec["frame_mat"], sec["shell_mat"], sec["palmar_mat"]
+    bd = sec["band"]
+    rv = sec["rivet"]
+    for i, nd in enumerate(nodes):
+        p0 = piv[i]
+        p1 = piv[i + 1]
+        # ---- joint band owned by this node (distal side of the joint), centred on its pivot
+        jb = D["bands"][i]
+        if jb:
+            L, bw, r = jb["length"], jb["width"], jb.get("r", bd["r"])
+            b.add(nd, frame_m, drum_bm(L, r, bw, bd.get("chamfer", 0.0), jb.get("palmar_clip")))
+            pn = bd["pin"]
+            for sgn in (-1, 1):
+                bm = ecyl(pn["r"], pn["r"], pn["proud"] + 1.0, segs=pn.get("segs", 10), bev=pn.get("bevel", 0.3),
+                          bsegs=1)
+                b.add(nd, frame_m, bm, T(sgn * (bw / 2 + (pn["proud"] - 1.0) / 2), 0, 0) @ R(-90, 'Z'))
+            lt = bd["light"]
+            ztop = math.sqrt(max(0.0, r * r - (L / 6) ** 2))
+            ys = [0.0] if jb.get("lines", 1) == 1 else [-lt["sep"] / 2, lt["sep"] / 2]
+            for y in ys:
+                b.add(nd, lt["mat"], rbox(bw - lt["inset"], lt["thick"], lt["h"], 0.0, 1),
+                      T(0, y, ztop - lt["h"] / 2 + lt["proud"]))
+        # ---- spine (black core), continuous into the next band
+        sp = D["spine"][i]
+        a0, a1 = sp
+        kr = sec.get("knuckle_r", 0.0)
+        if kr and i + 1 < len(nodes) and abs(a1 - p1) < 1e-6:
+            # round hinge knuckle at the next pivot (rotation-invariant), box stops short of it
+            a1 = p1 - kr
+            bm = ecyl(kr, kr, wf(p1) * sec["spine_w"], segs=sec.get("knuckle_segs", 12), bev=0.0)
+            b.add(nd, frame_m, bm, T(0, p1 - p0, 0) @ R(-90, 'Z'))
+        b.add(nd, frame_m, tbox(a0 - p0, a1 - p0, wf(a0) * sec["spine_w"], wf(a1) * sec["spine_w"],
+                                sz1 - sz0, sz1 - sz0, (sz0 + sz1) / 2, (sz0 + sz1) / 2, sec["spine_bevel"], 1))
+        # ---- dorsal + palmar shells
+        sh = D["shells"][i]
+        if sh:
+            s0, s1 = sh[0], sh[0] + sh[1]
+            y0, y1 = s0 - p0, s1 - p0
+            st = []
+            for y, a, k in ((y0, s0, 1), (y0 + ec, s0 + ec, 0), (y1 - ec, s1 - ec, 0), (y1, s1, 1)):
+                pr = _prof_dorsal(wf(a), dz0, dz1, sec["top"])
+                st.append((y, _shrink(pr, 1 - 2 * ec / wf(a), 1 - ec / (dz1 - dz0), 0, dz0) if k else pr))
+            b.add(nd, shell_m, chamfer(loft(st), bev) if bev else loft(st))
+            q0, q1 = s0 + sec.get("palmar_short_start", psh), s1 - psh
+            pes = sec.get("palmar_end_scale", 0.2)
+            st = []
+            for y, a, k in ((q0 - p0, q0, 1), (q0 - p0 + pch, q0 + pch, 0), (q1 - p0 - pch, q1 - pch, 0),
+                            (q1 - p0, q1, 1)):
+                pr = _prof_palmar(wf(a) * sec["palmar_w"], pz0, pz1, sec["bottom"])
+                st.append((y, _shrink(pr, 0.94, pes, 0, pz1) if k else pr))
+            b.add(nd, palm_m, chamfer(loft(st), bev) if bev else loft(st))
+            if rv:
+                _disc(b, nd, rv["mat"], rv["r"], rv["h"], rv.get("segs", 8),
+                      T(0, (y0 + y1) / 2, dz1 - rv["h"] + rv.get("proud", 0.2)), rv.get("bevel", 0.0))
+    # ---- tip cap on the last node
+    cp = D["cap"]
+    nd = nodes[-1]
+    p0 = piv[len(nodes) - 1]
+    c0, Lc = cp[0], cp[1]
+    y0, y1 = c0 - p0, c0 + Lc - p0
+    tc = sec["tip"]
+    st = []
+    for f, zs, ws in ((0.0, None, None), (ec / Lc, 1.0, 1.0), (tc["slope_start"], 1.0, 1.0),
+                      (1 - tc["nose"] / Lc, tc["nose_t"], tc["nose_w"]), (1.0, tc["face_t"], tc["face_w"])):
+        a = c0 + f * Lc
+        w = wf(min(a, piv[-1]))
+        full = _prof_full(w, -zt, zt, sec["top"], sec["bottom"])
+        if zs is None:
+            pr = _shrink(full, 1 - 2 * ec / w, 1 - ec / zt)
+        else:
+            dr = tc.get("droop", 0.0) if zs < 1.0 else 0.0
+            pr = [(x * ws, z * zs - dr) for x, z in full]
+        st.append((y0 + f * (y1 - y0), pr))
+    b.add(nd, shell_m, chamfer(loft(st), bev) if bev else loft(st))
+
+
+def part_finger_rig(b, s):
+    """Faceted fingers (rd-h3b). Nodes <f>_prox/_mid/_dist with pivots at MCP/PIP/DIP.
+    fingers {name: {mcp [x,y,z], fan (deg about Z, + = toward -X/ulnar), piv [PIP, DIP, TIP] (mm along
+    the axis from MCP), w [base, tip] (linear taper), bands [{length, width, lines}] x3 (MCP, PIP, DIP;
+    each owned by the distal node), shells [[start, len] prox, [start, len] mid] (abs. axis pos.),
+    cap [start, len], spine [[a0,a1] x3]}}; rest_flex [mcp, pip, dip]; section = digit section."""
+    sec = s["section"]
+    rf = s.get("rest_flex", [0, 0, 0])
+    for key, D in s["fingers"].items():
+        P0, P1, P2, TIP = 0.0, D["piv"][0], D["piv"][1], D["piv"][2]
+        prox = b.node(f"{key}_prox", "palm", T(*D["mcp"]) @ R(D["fan"], 'Z') @ R(-rf[0], 'X'))
+        mid = b.node(f"{key}_mid", prox, T(0, P1, 0) @ R(-rf[1], 'X'))
+        dist = b.node(f"{key}_dist", mid, T(0, P2 - P1, 0) @ R(-rf[2], 'X'))
+        wb, wt = D["w"]
+        wf = (lambda wb_, wt_, L_: (lambda a: wb_ + (wt_ - wb_) * max(0.0, min(1.0, a / L_))))(wb, wt, TIP)
+        DD = {"bands": D["bands"], "spine": D["spine"], "shells": D["shells"] + [None], "cap": D["cap"]}
+        _digit(b, DD, [prox, mid, dist], [P0, P1, P2, TIP], wf, sec)
+
+
+def _thumb_basis(direction, roll):
+    """Rotation whose Y = direction, Z = world +Z made orthogonal, then rolled by `roll` deg about Y
+    (positive turns Z toward +X)."""
+    y = Vector(direction).normalized()
+    z0 = (Vector((0, 0, 1)) - y * y.z).normalized()
+    x0 = y.cross(z0)
+    c, s_ = math.cos(math.radians(roll)), math.sin(math.radians(roll))
+    z = z0 * c + x0 * s_
+    x = y.cross(z)
+    return Matrix((x, y, z)).transposed().to_4x4()
+
+
+def part_thumb_rig(b, s):
+    """Faceted thumb (rd-h3b). Nodes thumb_meta (CMC hinge), thumb_prox (MCP), thumb_dist (IP).
+    cmc [x,y,z], dir [x,y,z] (rest direction), roll_meta (deg, sets the CMC hinge axis), roll_prox
+    (extra roll at MCP so the MCP/IP hinges get the full axial roll), L [meta, prox, dist],
+    w [[a, width], ...] (piecewise-linear width along the axis from CMC), rest_flex [cmc, mcp, ip],
+    bands [MCP, IP], shells [[start,len] prox], cap [start,len], spine [[a0,a1] x3] (abs. from CMC),
+    meta {spine [a0,a1], palmar [start,len]}; section = digit section (thumb thickness)."""
+    sec = s["section"]
+    Lm, Lp, Ld = s["L"]
+    rf = s.get("rest_flex", [0, 0, 0])
+    meta = b.node("thumb_meta", "palm", T(*s["cmc"]) @ _thumb_basis(s["dir"], s["roll_meta"]) @ R(-rf[0], 'X'))
+    prox = b.node("thumb_prox", meta, T(0, Lm, 0) @ R(s["roll_prox"], 'Y') @ R(-rf[1], 'X'))
+    dist = b.node("thumb_dist", prox, T(0, Lp, 0) @ R(-rf[2], 'X'))
+    W = s["w"]
+
+    def wf(a):
+        for (a0, w0), (a1, w1) in zip(W, W[1:]):
+            if a <= a1:
+                return w0 + (w1 - w0) * max(0.0, (a - a0) / (a1 - a0))
+        return W[-1][1]
+    # metacarpal frame (black core) + palmar block on thumb_meta
+    mt = s["meta"]
+    a0, a1 = mt["spine"]
+    b.add(meta, sec["frame_mat"], tbox(a0, a1, wf(a0) * sec["spine_w"], wf(a1) * sec["spine_w"],
+                                       sec["spine_z"][1] - sec["spine_z"][0], sec["spine_z"][1] - sec["spine_z"][0],
+                                       sum(sec["spine_z"]) / 2, sum(sec["spine_z"]) / 2, sec["spine_bevel"], 1))
+    q0, q1 = mt["palmar"][0], mt["palmar"][0] + mt["palmar"][1]
+    st = []
+    for y, k in ((q0, 1), (q0 + sec["palmar_chamfer"], 0), (q1 - sec["palmar_chamfer"], 0), (q1, 1)):
+        pr = _prof_palmar(wf(y) * sec["palmar_w"], *sec["palmar_z"], sec["bottom"])
+        st.append((y, _shrink(pr, 0.94, sec.get("palmar_end_scale", 0.2), 0, sec["palmar_z"][1]) if k else pr))
+    b.add(meta, sec["palmar_mat"], loft(st))
+    # prox + dist: shift positions so the digit helper sees MCP = 0
+    sh = lambda v: v - Lm  # noqa: E731
+    DD = {"bands": s["bands"], "spine": [[sh(x) for x in s["spine"][1]], [sh(x) for x in s["spine"][2]]],
+          "shells": [[sh(s["shells"][0][0]), s["shells"][0][1]], None],
+          "cap": [sh(s["cap"][0]), s["cap"][1]]}
+    _digit(b, DD, [prox, dist], [0.0, Lp, Lp + Ld], lambda a: wf(a + Lm), sec)
 
 
 def build_parts(b):
