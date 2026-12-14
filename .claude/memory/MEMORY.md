@@ -1,6 +1,7 @@
-- [RipperDoc status / handoff](ripperdoc-status.md) — READ FIRST: what's on main, experiment history, what's waiting on the user (2026-12-11)
+- [RipperDoc status / handoff](ripperdoc-status.md) — READ FIRST: current state, active branch, waiting items, env gotchas (history → docs/cyberware/hand.md)
 - [Manager role, no code](manager-role-no-code.md) — main session = Manager only; FE/BE/Asset work goes to separate agents
-- [Cyber v1 shader overlay failed](cyber-v1-shader-overlay-failed.md) — overlay on organic mesh = "sticker"; use separate mech model, no hover
+- [Cyber v1 shader overlay failed](cyber-v1-shader-overlay-failed.md) — overlay on organic mesh = "sticker"; use separate mech model, no hover (not auto-loaded; covered by hand.md §7)
 - [Auto-delete rejected worktrees](auto-delete-rejected-worktrees.md) — rejected/failed agent results: delete worktree+branch without asking
 - [User robotics novice](user-robotics-novice-autonomy.md) — decide lab tech details autonomously, ask only for visual/priority calls
 - [View in MuJoCo, no renders](user-views-in-mujoco-no-renders.md) — give a viewer command instead of making/reading images
+- [Docs are for Claude](docs-are-for-claude.md) — restructure/trim docs + memory freely; keep @-loaded memory short

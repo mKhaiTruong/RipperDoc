@@ -55,6 +55,14 @@ OPTIONAL "KNUCKLE" STYLE KEYS (RD-H3 v2 mechanics; defaults = v1 boxes, old para
   thumb_chain       nodes thumb_meta/thumb_prox/thumb_dist. meta_y [start, end-offset], meta_taper
                     [f0,f1], taper [prox_base, ip, tip], tip_t, flex_scale (x rest_flex_deg).
 
+OPTIONAL EXTRA JOINT AXES (RD-H3 v3 thumb opposition; no geometry change, rest pose unchanged):
+  anatomy.thumb.dof [{joint, node, axis_palm [x,y,z] | axis [x,y,z]}, ...]: extra hinge DOF on an existing
+                    rig node (e.g. thumb_meta), applied in list order BEFORE the node's own flex hinge
+                    (local -X): node.local = rest @ R(q1,a1) @ R(q2,a2) @ ... @ R(flex,-X). axis_palm is given
+                    in the design frame at rest and converted to the node's rest-local frame; axis = local.
+                    Build.extra_dof() -> [(joint, node, local_axis)]. Used by lab/export_mjcf.py (extra
+                    <joint>s) and build_cyberware.py (meta.json rig.dof, design + glTF local axes).
+
 LOW-LEVEL BUILDERS (return a bmesh, design frame, pure):
   tbox(y0,y1,w0,w1,t0,t1,zc0,zc1,bev,segs)   rbox(sx,sy,sz,bev,segs)   ecyl(rx,rz,h,segs,bev,bsegs)
   pill(y0,y1,w0,w1,t0,t1,zc1,round_ratio,q,bev,segs)   ball(r,segs,rings)
@@ -356,6 +364,18 @@ class Build:
 
     def world(self, nd):
         return (self.world(nd.parent) if nd.parent else Matrix()) @ nd.local
+
+    def extra_dof(self):
+        """Optional anatomy.thumb.dof -> [(joint, node, unit axis in the node's rest-local frame)]."""
+        out = []
+        for d in self.A.get("thumb", {}).get("dof", []):
+            nd = self.by_name[d["node"]]
+            if "axis" in d:
+                a = Vector(d["axis"])
+            else:
+                a = self.world(nd).to_3x3().inverted() @ Vector(d["axis_palm"])
+            out.append((d["joint"], d["node"], a.normalized()))
+        return out
 
     def add(self, nd, mat, bm, mtx=None):
         """Append a finished bmesh part to rig node nd (Node or name) with material mat."""

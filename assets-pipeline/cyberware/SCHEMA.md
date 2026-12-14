@@ -26,6 +26,7 @@ Build: `build_cyberware.py -- <params.json>` (see `assets-pipeline/tools/README.
 
 - `fingers.<index|middle|ring|little>`: `mcp [x,y,z]` (MCP pivot), `splay` (deg about Z, + = toward the thumb), `w` width, `t` thickness, `L [prox, mid, dist]` phalanx lengths.
 - `thumb`: `cmc [x,y,z]`, `splay`, `palmar_tilt` (about X), `roll` (about Y), `w`, `t`, `L [meta, prox, dist]`.
+- Optional `thumb.dof` (RD-H3 v3): extra hinge DOF on an existing rig node, e.g. `[{"joint": "thumb_cmc_abd", "node": "thumb_meta", "axis_palm": [x,y,z]}, {"joint": "thumb_cmc_rot", "node": "thumb_meta", "axis": [0,1,0]}]`. `axis_palm` = design frame at rest (converted to the node's rest-local frame), `axis` = node-local. Applied in list order **before** the node's own flex hinge: `node.local = rest @ R(q1,a1) @ R(q2,a2) @ R(flex, -X)`. No geometry change and no new rig nodes (the 16 node names stay). The build writes the axes to `meta.json` `rig.dof` (`axis_design_local`, `axis_gltf_local`, `range_deg`). In glTF: `node.quaternion = rest_q * q(axis_gltf_local[0], q1) * q(axis_gltf_local[1], q2) * q(+X, curl)` (positive angles = right-hand rule). Ranges for the lab: `lab.joint_range_deg[<joint>]`.
 - `rest_flex_deg`: rest flexion of each finger PIP/DIP joint (the thumb uses × `flex_scale`).
 - `palm_outline`: convex-ish CCW polygon `[[x,y],...]` of the palm in XY (used by `palm_chassis` and `palm_plates`).
 
@@ -52,7 +53,7 @@ Required for a working hand: `finger_chains` and `thumb_chain` (they create the 
 
 ## lab (optional)
 
-`lab.joint_range_deg {mcp, pip, dip, thumb_cmc, thumb_mcp, thumb_ip: [lo, hi]}`: joint limits in degrees, relative to the rest pose, used by `assets-pipeline/lab/export_mjcf.py`. Without them the exporter uses default human ranges.
+`lab.joint_range_deg {mcp, pip, dip, thumb_cmc, thumb_mcp, thumb_ip: [lo, hi]}`: joint limits in degrees, relative to the rest pose, used by `assets-pipeline/lab/export_mjcf.py`. Without them the exporter uses default human ranges. Extra DOF from `anatomy.thumb.dof` use their joint name as key (e.g. `thumb_cmc_abd`; default `[0, 45]`).
 
 ## Output contract
 

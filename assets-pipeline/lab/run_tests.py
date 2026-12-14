@@ -15,9 +15,15 @@ PD torque (handlab.KP/KD) toward a target. Targets ramp linearly for 1 s, then h
   M3 range vs ref   : per finger, mean |max flex - ref max flex| over MCP/PIP/DIP. PASS if <= 15 deg
                       for index/middle/ring/little (the thumb is reported, not judged: its joints do
                       not map 1:1 to Shadow's 5-joint thumb).
+  M4 pinch          : thumb tip <-> index tip (M4a) and middle tip (M4b): pinch_ik (handlab) searches
+                      targets for the thumb hinges (flex + opposition/abduction) and the finger's flex
+                      hinges, then the same PD ramp/hold drives them in the sim. PASS if the final
+                      tip-to-tip distance <= 5 mm, no non-adjacent contact > 1 mm other than the
+                      two touching tips, and no parent/child hull pair > 1 mm deeper than at rest
+                      ("jam:", the sim ignores those contacts, a real build would not). Ring/little: distance reported as info. Also thumb ROM per joint.
   info clearance    : per joint, kinematic sweep 0 -> max with everything else still; first angle where
-                      the segment's collision hulls press >1 mm deeper into its parent's hulls than at
-                      rest (= where the shell would jam in a real build; sim ignores parent/child contact).
+                      any one of the segment's collision hulls presses >1 mm deeper into one of its
+                      parent's hulls than at rest (per pair, since v3) (= where the shell would jam in a real build; sim ignores parent/child contact).
 """
 import json
 import math
@@ -33,7 +39,7 @@ import handlab as hl  # noqa: E402
 
 DEFAULT_REF = os.path.join(HERE, "vendor", "menagerie", "shadow_hand", "left_hand.xml")
 RAMP, HOLD = 1.0, 1.0
-TOL_DEG, PEN_M, ROM_DEG = 5.0, 0.001, 15.0
+TOL_DEG, PEN_M, ROM_DEG, PINCH_MM = 5.0, 0.001, 15.0, 5.0
 deg = math.degrees
 
 
@@ -62,30 +68,28 @@ def simulate(m, prof, final, snaps=None):
 
 
 def clearance(m, prof):
+    """Per joint: sweep 0 -> max (everything else at hold); first angle where ANY single parent/child
+    hull pair presses > 1 mm deeper than at rest (strict per-pair check since v3; the v0 check used the
+    min distance over all pairs, so a deep harmless rest overlap could hide a new contact)."""
     d = mujoco.MjData(m)
     joints = hl.hinge_ids(m)
     hold = hl.hold_targets(m, joints)
-    col = lambda b: [g for g in range(m.ngeom) if m.geom_bodyid[g] == b  # noqa: E731
-                     and (m.geom_contype[g] or m.geom_conaffinity[g])]
     out = {}
-    for f, js in prof["ids"].items():
+    for f, js in list(prof["ids"].items()) + [("thumb_extra", prof["extra_thumb"])]:
         for j in js:
-            b = m.jnt_bodyid[j]
-            pairs = [(g1, g2) for g1 in col(b) for g2 in col(m.body_parentid[b])]
+            pairs = hl.parent_pairs(m, [m.jnt_bodyid[j]])
+            base = hl.rest_distances(m, pairs)
             lo, hi = hl.jrange(m, j)
-
-            def mind(q):
-                for jj, qq in hold.items():
-                    d.qpos[m.jnt_qposadr[jj]] = qq
-                d.qpos[m.jnt_qposadr[j]] = q
-                mujoco.mj_kinematics(m, d)
-                mujoco.mj_collision(m, d)  # updates geom frames for distance queries
-                return min((mujoco.mj_geomDistance(m, d, a, c, 0.05, None) for a, c in pairs), default=1.0)
             q0 = hold[j]
-            base = mind(q0)
             stop = None
             for a in np.arange(q0, hi + 1e-9, math.radians(1.0)):
-                if mind(a) < base - PEN_M:
+                for jj, qq in hold.items():
+                    d.qpos[m.jnt_qposadr[jj]] = qq
+                d.qpos[m.jnt_qposadr[j]] = a
+                mujoco.mj_kinematics(m, d)
+                mujoco.mj_collision(m, d)  # updates geom frames for distance queries
+                bad = hl.parent_overlap(m, d, pairs, base, PEN_M)
+                if bad:
                     stop = round(deg(a), 1)
                     break
             out[m.joint(j).name] = {"max_deg": round(deg(hi), 1), "jam_deg": stop}
@@ -188,6 +192,33 @@ def main():
     rep["M3_rom_vs_ref"] = {"pass": ok3, "ref": os.path.basename(os.path.dirname(ref_xml)), "tol_deg": ROM_DEG,
                             "fingers": per}
 
+    # M4 pinch
+    m4 = {}
+    for f in ("index", "middle", "ring", "little"):
+        tgt, info = hl.pinch_ik(m, prof, f)
+        pens, dp = simulate(m, prof, tgt)
+        mujoco.mj_forward(m, dp)
+        tp = hl.tips(m, prof)
+        dist = float(np.linalg.norm(hl.world_pt(dp, *tp["thumb"]) - hl.world_pt(dp, *tp[f])))
+        pens = {k: v for k, v in pens.items() if list(k) != info["pinch_pair"]}
+        # parent/child hulls (ignored by the sim) must not press > 1 mm deeper than at rest
+        pp = hl.parent_pairs(m, sorted({m.jnt_bodyid[j] for j in tgt}))
+        mujoco.mj_collision(m, dp)
+        for depth, g1, g2 in hl.parent_overlap(m, dp, pp, hl.rest_distances(m, pp), PEN_M):
+            k = ("jam:" + hl.body_of_geom(m, g1), hl.body_of_geom(m, g2))
+            pens[k] = max(pens.get(k, 0.0), depth)
+        judged = f in ("index", "middle")
+        m4[f] = {"judged": judged, "tip_dist_mm": round(dist * 1000, 2),
+                 "pass": bool(dist * 1000 <= PINCH_MM and not pens) if judged else None,
+                 "collisions": fmt(pens), **info,
+                 "targets_deg": {m.joint(j).name: round(deg(q), 1) for j, q in tgt.items()},
+                 "final_deg": {m.joint(j).name: round(deg(dp.qpos[m.jnt_qposadr[j]]), 1) for j in tgt}}
+    thumb_rom = {m.joint(j).name: [round(deg(x), 1) for x in hl.jrange(m, j)]
+                 for j in list(prof["ids"]["thumb"]) + list(prof["extra_thumb"])}
+    rep["M4_pinch"] = {"pass_a_index": m4["index"]["pass"], "pass_b_middle": m4["middle"]["pass"],
+                       "tol_mm": PINCH_MM, "fingers": m4, "thumb_rom_deg": thumb_rom,
+                       "protocol": "pinch_ik targets (thumb flex+extra, finger flex), PD ramp 1 s + hold 1 s"}
+
     rep["info_joint_clearance"] = clearance(m, prof)
 
     if "--no-render" not in args:
@@ -211,6 +242,10 @@ def main():
         for e in rep["M2_self_collision"][k][:6]:
             print(f"    [{k}] {e['bodies'][0]} x {e['bodies'][1]}: {e['max_depth_mm']} mm")
     print(f"M3 ROM vs ref   : {P(ok3)}  " + "  ".join(f"{f}={v['mean_abs_diff_deg']}" for f, v in per.items()))
+    print("M4 pinch       : " + "  ".join(
+        f"{f}={v['tip_dist_mm']}mm" + (f"[{P(v['pass'])}]" if v["judged"] else "(info)")
+        + (f" coll={len(v['collisions'])}" if v["collisions"] else "") for f, v in m4.items()))
+    print("    thumb ROM deg:", thumb_rom)
     jam = {k: v["jam_deg"] for k, v in rep["info_joint_clearance"].items() if v["jam_deg"] is not None}
     print("clearance (jam angle deg):", jam if jam else "none within range")
     if rep["rest_penetrations"]:

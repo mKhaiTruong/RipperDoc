@@ -60,6 +60,7 @@ Eevee crashes on the Vega iGPU → **Cycles CPU** only.
 | **M1 fist closure** | `run_tests.py` | every flexion joint reaches 90 % of max within 5° |
 | **M2 self-collision** | same | no non-adjacent contact > 1 mm (during fist + 90° MCP pose) |
 | M3 ROM vs Shadow | same | ≤ 15° per finger (needs joint limits in params) |
+| **M4 pinch** (since v3) | same | thumb tip ↔ index (a) / middle (b) tip ≤ 5 mm after IK + PD sim, no collision/jam > 1 mm; ring/little info |
 | Clearance jam angle (info) | same | angle where a segment would jam into its parent; want ≥ max flex |
 | Web budget | build stats | ≤ 50k tris, ≤ 40 primitives |
 | Cost | agent report | tokens + wall time per run |
@@ -90,6 +91,7 @@ for fictional parts → the lab (physics) is the plausibility proof instead.
 | 8 | 12-13 | RD-H3b | expert panel (Designer + Bio + Mechanic → spec → Asset) | PS2 → PS2.5, IoU 0.600 | 🅿️ draft PR #1 (`exp/panel-rd-h3b`) | ~491k tok / 45 min |
 | 9 | 12-14 | lab v0 | MuJoCo fist test, RD-H3 vs Shadow Hand | Shadow PASS all; RD-H3 FAIL M1 (max err 39°, MCP 59–68°/81°, thumb CMC 6°/45°), FAIL M2 (6 pairs 1–2.3 mm), jam at 13–17° | ✅ infra (cf058be) | ~128k tok / 9 min |
 | 10 | 12-14 | RD-H3 v2 (`rd-h3-v2`, `cyber-hand-mk3-v2.glb`) | mechanics fix: round knuckle hubs + pill shells, thinner fingers, wider knuckle spacing, less splay, palmar chassis pulled back, thumb plates clipped, joint limits in params | **M1 PASS** (max err 1.1°, MCPs 80–81°, thumb CMC 45°), **M2 PASS** (0 pairs), M3 PASS, no jams; IoU .634 → .617; 40.2k tris, 39 prims, 718 KB | ⏳ waiting user look | ~190k tok / 16 min |
+| 11 | 12-14 | RD-H3 v3 (`rd-h3-v3`, `cyber-hand-mk3-v3.glb`, branch `exp/rd-h3-v3`) | thumb opposition: CMC = 3-DOF ball joint (new `thumb_cmc_abd` 0–60° + `thumb_cmc_rot` −15–60° before the flex hinge, same pivot as the ball housing, no new nodes/prims); thenar edge of palm plates cut back; lab M4 pinch test (IK + PD sim, Shadow calibrates PASS 2.5/2.4 mm) + strict per-pair clearance | M1/M2/M3 PASS (unchanged); **M4a 6.3 → 1.9 mm PASS, M4b 25.7 → 2.2 mm PASS** (ring/little 3.7/4.5 mm info); v2's hidden thumb CMC jam at 41° fixed; IoU .617 (same); 40.1k tris, 39 prims | ⏳ waiting user look | ~140k tok / 30 min |
 
 ### RD-H3 v2 vs Shadow Hand (lab, 2026-12-14)
 

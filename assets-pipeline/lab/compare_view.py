@@ -2,6 +2,7 @@
 
   PY=assets-pipeline/lab/.venv/Scripts/python.exe
   $PY assets-pipeline/lab/compare_view.py                      # interactive viewer (loops forever)
+  $PY assets-pipeline/lab/compare_view.py --hand assets-pipeline/lab/out/rd-h3-v3/hand.xml --pose pinch
   $PY assets-pipeline/lab/compare_view.py --record out_dir     # offscreen: one cycle as PNG frames
       [--hand assets-pipeline/lab/out/rd-h3/hand.xml] [--ref .../shadow_hand/left_hand.xml] [--fps 20]
 
@@ -11,6 +12,9 @@ Motion (3 s cycle): open -> fist -> open, through each model's OWN position actu
 visible. Fist = fingers 90 % of max flex, thumb 60 % (a full thumb collides with the index on both
 hands; see run_tests.py M1). Contact points (and forces) are drawn: with parent/child contacts
 excluded, every contact you see is a real collision between parts that should not touch.
+--pose pinch: open -> thumb-index pinch -> open -> thumb-middle pinch (6 s), targets from the M4 test
+(handlab.pinch_ik, computed per hand at start-up, a few seconds). Shadow's coupled J1/J2 tendon
+actuator gets the sum of both targets, so its pinch is approximate in the viewer.
 No ffmpeg/imageio here, so --record writes frame_###.png + sheet.png (6 frames, Shadow left / RD right).
 """
 import math
@@ -71,7 +75,22 @@ def build(hand_xml, ref_xml):
     return m
 
 
-def controller(m):
+def pinch_poses(m, sources):
+    """[index pinch, middle pinch] target dicts for the combined model, from pinch_ik on each hand alone."""
+    out = []
+    for finger in ("index", "middle"):
+        tg = {}
+        for xml, pre in sources:
+            mm = mujoco.MjModel.from_xml_path(xml)
+            q, info = hl.pinch_ik(mm, hl.profile(mm), finger)
+            print(f"pinch {finger:6s} {os.path.basename(os.path.dirname(xml)) or xml}: "
+                  f"kinematic tip gap {info['kin_tip_dist_mm']} mm")
+            tg.update({m.joint(pre + mm.joint(j).name).id: v for j, v in q.items()})
+        out.append(tg)
+    return out
+
+
+def controller(m, pinch_sources=None):
     profs = [hl.profile(m, "ref_"), hl.profile(m, "rd_")]
     joints = hl.hinge_ids(m)
     hold = hl.hold_targets(m, joints)
@@ -82,6 +101,9 @@ def controller(m):
             lo, hi = hl.jrange(m, j)
             tgt[j] = hl.hold_zero(lo, hi) + 0.6 / 0.9 * (tgt[j] - hl.hold_zero(lo, hi))
         fist.update(tgt)
+    poses = [fist]
+    if pinch_sources:
+        poses = [{**hold, **p} for p in pinch_poses(m, pinch_sources)]
 
     def act_target(a, tg):
         if m.actuator_trntype[a] == mujoco.mjtTrn.mjTRN_JOINT:
@@ -94,7 +116,8 @@ def controller(m):
 
     def ctrl(d, t):
         s = 0.5 - 0.5 * math.cos(2 * math.pi * t / CYCLE)
-        tg = {j: hold[j] + s * (fist[j] - hold[j]) for j in joints}
+        goal = poses[int(t // CYCLE) % len(poses)]
+        tg = {j: hold[j] + s * (goal[j] - hold[j]) for j in joints}
         for a in range(m.nu):
             v = act_target(a, tg)
             if m.actuator_ctrllimited[a]:
@@ -110,7 +133,8 @@ def main():
     ref = get("--ref", os.path.join(HERE, "vendor", "menagerie", "shadow_hand", "left_hand.xml"))
     m = build(hand, ref)
     d = mujoco.MjData(m)
-    ctrl, hold = controller(m)
+    pinch = "--pose" in args and args[args.index("--pose") + 1] == "pinch"
+    ctrl, hold = controller(m, [(ref, "ref_"), (hand, "rd_")] if pinch else None)
     for j, q in hold.items():
         d.qpos[m.jnt_qposadr[j]] = q
     mujoco.mj_forward(m, d)

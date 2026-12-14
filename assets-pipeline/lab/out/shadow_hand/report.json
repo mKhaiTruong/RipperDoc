@@ -177,6 +177,164 @@
       }
     }
   },
+  "M4_pinch": {
+    "pass_a_index": true,
+    "pass_b_middle": true,
+    "tol_mm": 5.0,
+    "fingers": {
+      "index": {
+        "judged": true,
+        "tip_dist_mm": 2.46,
+        "pass": true,
+        "collisions": [],
+        "kin_tip_dist_mm": 1.5,
+        "kin_max_pen_mm": 0.47,
+        "pinch_pair": [
+          "lh_ffdistal",
+          "lh_thdistal"
+        ],
+        "targets_deg": {
+          "lh_THJ4": 46.2,
+          "lh_THJ2": 8.2,
+          "lh_THJ1": 66.9,
+          "lh_THJ5": 22.8,
+          "lh_THJ3": 1.9,
+          "lh_FFJ3": 21.1,
+          "lh_FFJ2": 58.8,
+          "lh_FFJ1": 87.6
+        },
+        "final_deg": {
+          "lh_THJ4": 45.3,
+          "lh_THJ2": 8.1,
+          "lh_THJ1": 66.9,
+          "lh_THJ5": 22.9,
+          "lh_THJ3": 1.6,
+          "lh_FFJ3": 20.2,
+          "lh_FFJ2": 58.5,
+          "lh_FFJ1": 87.5
+        }
+      },
+      "middle": {
+        "judged": true,
+        "tip_dist_mm": 2.43,
+        "pass": true,
+        "collisions": [],
+        "kin_tip_dist_mm": 1.5,
+        "kin_max_pen_mm": 0.37,
+        "pinch_pair": [
+          "lh_mfdistal",
+          "lh_thdistal"
+        ],
+        "targets_deg": {
+          "lh_THJ4": 59.5,
+          "lh_THJ2": 10.8,
+          "lh_THJ1": 62.9,
+          "lh_THJ5": 28.9,
+          "lh_THJ3": 6.9,
+          "lh_MFJ3": 30.2,
+          "lh_MFJ2": 62.9,
+          "lh_MFJ1": 77.4
+        },
+        "final_deg": {
+          "lh_THJ4": 58.6,
+          "lh_THJ2": 10.8,
+          "lh_THJ1": 63.0,
+          "lh_THJ5": 29.0,
+          "lh_THJ3": 6.5,
+          "lh_MFJ3": 29.2,
+          "lh_MFJ2": 62.6,
+          "lh_MFJ1": 77.3
+        }
+      },
+      "ring": {
+        "judged": false,
+        "tip_dist_mm": 3.59,
+        "pass": null,
+        "collisions": [],
+        "kin_tip_dist_mm": 1.69,
+        "kin_max_pen_mm": 0.0,
+        "pinch_pair": [
+          "lh_rfdistal",
+          "lh_thdistal"
+        ],
+        "targets_deg": {
+          "lh_THJ4": 70.0,
+          "lh_THJ2": 16.9,
+          "lh_THJ1": 42.0,
+          "lh_THJ5": 50.3,
+          "lh_THJ3": 2.9,
+          "lh_RFJ3": 2.8,
+          "lh_RFJ2": 79.5,
+          "lh_RFJ1": 86.8
+        },
+        "final_deg": {
+          "lh_THJ4": 69.0,
+          "lh_THJ2": 17.0,
+          "lh_THJ1": 42.2,
+          "lh_THJ5": 50.4,
+          "lh_THJ3": 2.4,
+          "lh_RFJ3": 1.7,
+          "lh_RFJ2": 78.9,
+          "lh_RFJ1": 86.7
+        }
+      },
+      "little": {
+        "judged": false,
+        "tip_dist_mm": 15.63,
+        "pass": null,
+        "collisions": [],
+        "kin_tip_dist_mm": 15.3,
+        "kin_max_pen_mm": 0.0,
+        "pinch_pair": [
+          "lh_lfdistal",
+          "lh_thdistal"
+        ],
+        "targets_deg": {
+          "lh_THJ4": 70.0,
+          "lh_THJ2": 29.7,
+          "lh_THJ1": 11.3,
+          "lh_THJ5": 60.0,
+          "lh_THJ3": 12.0,
+          "lh_LFJ3": -8.9,
+          "lh_LFJ2": 90.0,
+          "lh_LFJ1": 90.0
+        },
+        "final_deg": {
+          "lh_THJ4": 69.7,
+          "lh_THJ2": 30.0,
+          "lh_THJ1": 11.3,
+          "lh_THJ5": 60.1,
+          "lh_THJ3": 11.9,
+          "lh_LFJ3": -9.4,
+          "lh_LFJ2": 90.0,
+          "lh_LFJ1": 90.0
+        }
+      }
+    },
+    "thumb_rom_deg": {
+      "lh_THJ4": [
+        0.0,
+        70.0
+      ],
+      "lh_THJ2": [
+        -40.0,
+        40.0
+      ],
+      "lh_THJ1": [
+        -15.0,
+        90.0
+      ],
+      "lh_THJ5": [
+        -60.0,
+        60.0
+      ],
+      "lh_THJ3": [
+        -12.0,
+        12.0
+      ]
+    },
+    "protocol": "pinch_ik targets (thumb flex+extra, finger flex), PD ramp 1 s + hold 1 s"
+  },
   "info_joint_clearance": {
     "lh_FFJ3": {
       "max_deg": 90.0,
@@ -237,11 +395,14 @@
     "lh_THJ1": {
       "max_deg": 90.0,
       "jam_deg": 86.0
+    },
+    "lh_THJ5": {
+      "max_deg": 60.0,
+      "jam_deg": null
+    },
+    "lh_THJ3": {
+      "max_deg": 12.0,
+      "jam_deg": null
     }
-  },
-  "snapshots": {
-    "open": "assets-pipeline/lab/out/shadow_hand/snap_open.png",
-    "mid": "assets-pipeline/lab/out/shadow_hand/snap_mid.png",
-    "fist": "assets-pipeline/lab/out/shadow_hand/snap_fist.png"
   }
 }

@@ -1,0 +1,159 @@
+{
+  "id": "rd-h3-v3",
+  "parent": "rd-h3-v2",
+  "changes": [
+    "thumb CMC = 3-DOF ball joint: new hinges thumb_cmc_abd (palmar abduction) + thumb_cmc_rot (opposition, axial rotation of the metacarpal), applied before the existing flex hinge; same pivot = centre of the existing ball housing",
+    "palm hex plates: thenar edge cut back so the thumb metacarpal clears them (v2 hid a 7 mm jam at CMC flex 41-50 deg)",
+    "lab ranges: thumb_cmc_abd 0..60, thumb_cmc_rot -15..60 deg"
+  ],
+  "tags": [
+    "cyberware",
+    "hard-surface",
+    "industrial",
+    "armored",
+    "grey-black-yellow",
+    "red-light-strips",
+    "braided-cables",
+    "hex-plates",
+    "procedural",
+    "no-textures",
+    "thumb-opposition"
+  ],
+  "replaces": [
+    {
+      "part": "phalanx shells (grey armored segments)",
+      "anatomy": "phalanges (proximal, middle, distal)"
+    },
+    {
+      "part": "joint bands + red light strips at PIP/DIP/IP",
+      "anatomy": "interphalangeal joints"
+    },
+    {
+      "part": "knuckle housings (MCP bands)",
+      "anatomy": "metacarpophalangeal (MCP) joints"
+    },
+    {
+      "part": "metacarpal shells",
+      "anatomy": "metacarpal bones II-V"
+    },
+    {
+      "part": "dorsal yellow braided cables",
+      "anatomy": "extensor digitorum / extensor pollicis longus tendons"
+    },
+    {
+      "part": "black X strap cage at wrist",
+      "anatomy": "extensor retinaculum"
+    },
+    {
+      "part": "dorsal hex plate (RIPPERDOC RD-H3)",
+      "anatomy": "dorsal hand surface / dorsal venous network area"
+    },
+    {
+      "part": "black palmar hex plates",
+      "anatomy": "palmar aponeurosis (fascia), thenar & hypothenar muscles"
+    },
+    {
+      "part": "hypothenar side plate",
+      "anatomy": "hypothenar eminence / 5th metacarpal edge"
+    },
+    {
+      "part": "thumb CMC housing + thumb metacarpal shell",
+      "anatomy": "trapeziometacarpal (CMC) joint, 1st metacarpal"
+    },
+    {
+      "part": "wrist core + side guards",
+      "anatomy": "carpal bones, distal radius/ulna"
+    },
+    {
+      "part": "connector ring with copper pins",
+      "anatomy": "wrist / forearm interface (neural + power link)"
+    }
+  ],
+  "rating": null,
+  "name": "Hexline Grip",
+  "organ": "hand",
+  "version": "3.0.0",
+  "glb": "frontend/public/models/cyber-hand-mk3-v3.glb",
+  "script": "assets-pipeline/blender/build_cyberware.py",
+  "params_file": "assets-pipeline/cyberware/rd-h3-v3/params.json",
+  "stats": {
+    "triangles": 40140,
+    "primitives": 39,
+    "nodes": 16,
+    "materials": 6,
+    "textures": 0,
+    "bytes": 717288,
+    "bbox_gltf": {
+      "x": 0.2513,
+      "y": 0.1591,
+      "z": 0.57
+    }
+  },
+  "rig": {
+    "nodes": [
+      "palm",
+      "index_prox",
+      "index_mid",
+      "index_dist",
+      "middle_prox",
+      "middle_mid",
+      "middle_dist",
+      "ring_prox",
+      "ring_mid",
+      "ring_dist",
+      "little_prox",
+      "little_mid",
+      "little_dist",
+      "thumb_meta",
+      "thumb_prox",
+      "thumb_dist"
+    ],
+    "curl_axis_gltf": [
+      1,
+      0,
+      0
+    ],
+    "dof": [
+      {
+        "joint": "thumb_cmc_abd",
+        "node": "thumb_meta",
+        "axis_design_local": [
+          -0.84844,
+          0.00204,
+          -0.52929
+        ],
+        "axis_gltf_local": [
+          0.84844,
+          -0.52929,
+          0.00204
+        ],
+        "range_deg": [
+          0,
+          60
+        ]
+      },
+      {
+        "joint": "thumb_cmc_rot",
+        "node": "thumb_meta",
+        "axis_design_local": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "axis_gltf_local": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "range_deg": [
+          -15,
+          60
+        ]
+      }
+    ]
+  },
+  "params": {
+    "units": "mm before export; export scale = 0.001995",
+    "file": "assets-pipeline/cyberware/rd-h3-v3/params.json"
+  }
+}

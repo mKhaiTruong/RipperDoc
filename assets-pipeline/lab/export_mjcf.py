@@ -11,7 +11,9 @@ in the local frame of its rig node. Then:
   - one MuJoCo body per rig node (palm fixed to world, <f>_prox/_mid/_dist, thumb_meta/_prox/_dist),
     body pos/quat = the node's local matrix (so qpos 0 = the glb rest pose, rest_flex_deg included);
   - one hinge per finger node at the node pivot, axis = -X local (positive = flex toward the palm):
-    <f>_mcp/_pip/_dip, thumb_cmc/_mcp/_ip. The rig has no abduction -> no abduction joints;
+    <f>_mcp/_pip/_dip, thumb_cmc/_mcp/_ip. Optional extra DOF from params anatomy.thumb.dof (e.g.
+    thumb_cmc_abd, thumb_cmc_rot, see parts_lib docstring) become extra hinges in the same body,
+    written BEFORE the flex hinge (MuJoCo applies joints of one body in order = same as the glb rig);
   - one mesh geom per part; MuJoCo collides with the convex hull of each part mesh. Parts whose
     largest side < SMALL_MM (bolt heads, light strips) are visual only;
   - one position actuator per hinge; contacts parent<->child are excluded (MuJoCo's default
@@ -19,6 +21,7 @@ in the local frame of its rig node. Then:
 Units: metres (mm * 0.001). Frame = params design frame (X thumb side, Y fingers, Z dorsal), not
 the glTF frame. Deterministic: same params -> same files.
 
+Joint ranges of extra DOF: lab.joint_range_deg[<joint name>] (default EXTRA_RANGE).
 Joint ranges: params.json (schema v1) has no joint limits. Unless params has
 lab.joint_range_deg {"mcp":[lo,hi], "pip":..., "dip":..., "thumb_cmc":..., "thumb_mcp":..., "thumb_ip":...},
 DEFAULT_RANGES below are used (typical human active flexion, degrees relative to the rest pose).
@@ -41,6 +44,7 @@ MM = 0.001
 SMALL_MM = 6.0  # parts smaller than this (largest bbox side) are visual only
 DEFAULT_RANGES = {"mcp": [0, 90], "pip": [0, 100], "dip": [0, 80],
                   "thumb_cmc": [0, 50], "thumb_mcp": [0, 55], "thumb_ip": [0, 80]}
+EXTRA_RANGE = [0, 45]
 JOINT_OF = {"prox": "mcp", "mid": "pip", "dist": "dip"}
 THUMB_JOINT_OF = {"thumb_meta": "thumb_cmc", "thumb_prox": "thumb_mcp", "thumb_dist": "thumb_ip"}
 
@@ -110,6 +114,9 @@ def main():
     ranges = dict(DEFAULT_RANGES)
     ranges.update(P.get("lab", {}).get("joint_range_deg", {}))
     b, parts = capture_build(P)
+    extra = {}
+    for jn, node, ax in b.extra_dof():
+        extra.setdefault(node, []).append((jn, ax))
 
     # ---- assets + geoms per node
     assets, geoms = [], {nd.name: [] for nd in b.nodes}
@@ -148,6 +155,11 @@ def main():
         if nd.parent is not None:
             jn = joint_name(nd)
             key = jn if jn.startswith("thumb") else jn.rsplit("_", 1)[1]
+            for ej, ax in extra.get(nd.name, []):
+                elo, ehi = ranges.get(ej, EXTRA_RANGE)
+                lines.append(f'{sp}  <joint name="{ej}" axis="{f6(ax.x)} {f6(ax.y)} {f6(ax.z)}" '
+                             f'range="{elo} {ehi}"/>')
+                joints.append(ej)
             lo, hi = ranges[key]
             lines.append(f'{sp}  <joint name="{jn}" range="{lo} {hi}"/>')
             joints.append(jn)

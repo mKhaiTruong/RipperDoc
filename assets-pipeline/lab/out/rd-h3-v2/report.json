@@ -177,6 +177,140 @@
       }
     }
   },
+  "M4_pinch": {
+    "pass_a_index": false,
+    "pass_b_middle": false,
+    "tol_mm": 5.0,
+    "fingers": {
+      "index": {
+        "judged": true,
+        "tip_dist_mm": 6.29,
+        "pass": false,
+        "collisions": [],
+        "kin_tip_dist_mm": 4.51,
+        "kin_max_pen_mm": 0.02,
+        "pinch_pair": [
+          "index_dist",
+          "thumb_dist"
+        ],
+        "targets_deg": {
+          "thumb_cmc": 0.0,
+          "thumb_mcp": 55.0,
+          "thumb_ip": 4.9,
+          "index_mcp": 90.0,
+          "index_pip": 17.0,
+          "index_dip": 26.1
+        },
+        "final_deg": {
+          "thumb_cmc": 0.6,
+          "thumb_mcp": 55.0,
+          "thumb_ip": 5.2,
+          "index_mcp": 88.8,
+          "index_pip": 16.3,
+          "index_dip": 25.9
+        }
+      },
+      "middle": {
+        "judged": true,
+        "tip_dist_mm": 25.72,
+        "pass": false,
+        "collisions": [],
+        "kin_tip_dist_mm": 25.49,
+        "kin_max_pen_mm": 0.54,
+        "pinch_pair": [
+          "middle_dist",
+          "thumb_dist"
+        ],
+        "targets_deg": {
+          "thumb_cmc": 14.4,
+          "thumb_mcp": 55.0,
+          "thumb_ip": 51.9,
+          "middle_mcp": 90.0,
+          "middle_pip": 42.1,
+          "middle_dip": 0.0
+        },
+        "final_deg": {
+          "thumb_cmc": 14.6,
+          "thumb_mcp": 55.0,
+          "thumb_ip": 51.8,
+          "middle_mcp": 89.9,
+          "middle_pip": 42.0,
+          "middle_dip": -0.0
+        }
+      },
+      "ring": {
+        "judged": false,
+        "tip_dist_mm": 50.17,
+        "pass": null,
+        "collisions": [],
+        "kin_tip_dist_mm": 50.08,
+        "kin_max_pen_mm": 0.03,
+        "pinch_pair": [
+          "ring_dist",
+          "thumb_dist"
+        ],
+        "targets_deg": {
+          "thumb_cmc": 40.4,
+          "thumb_mcp": 55.0,
+          "thumb_ip": 68.8,
+          "ring_mcp": 90.0,
+          "ring_pip": 41.9,
+          "ring_dip": 0.0
+        },
+        "final_deg": {
+          "thumb_cmc": 40.4,
+          "thumb_mcp": 54.9,
+          "thumb_ip": 68.8,
+          "ring_mcp": 90.0,
+          "ring_pip": 41.8,
+          "ring_dip": -0.0
+        }
+      },
+      "little": {
+        "judged": false,
+        "tip_dist_mm": 46.65,
+        "pass": null,
+        "collisions": [],
+        "kin_tip_dist_mm": 46.62,
+        "kin_max_pen_mm": 0.02,
+        "pinch_pair": [
+          "little_dist",
+          "thumb_dist"
+        ],
+        "targets_deg": {
+          "thumb_cmc": 38.2,
+          "thumb_mcp": 55.0,
+          "thumb_ip": 40.5,
+          "little_mcp": 90.0,
+          "little_pip": 36.2,
+          "little_dip": 0.0
+        },
+        "final_deg": {
+          "thumb_cmc": 38.3,
+          "thumb_mcp": 54.9,
+          "thumb_ip": 40.5,
+          "little_mcp": 90.0,
+          "little_pip": 36.2,
+          "little_dip": -0.0
+        }
+      }
+    },
+    "thumb_rom_deg": {
+      "thumb_cmc": [
+        0.0,
+        50.0
+      ],
+      "thumb_mcp": [
+        0.0,
+        55.0
+      ],
+      "thumb_ip": [
+        0.0,
+        80.0
+      ]
+    },
+    "protocol": "pinch_ik targets (thumb flex+extra, finger flex), PD ramp 1 s + hold 1 s"
+  },
   "info_joint_clearance": {
     "index_mcp": {
       "max_deg": 90.0,
@@ -196,7 +330,7 @@
     },
     "middle_pip": {
       "max_deg": 100.0,
-      "jam_deg": null
+      "jam_deg": 100.0
     },
     "middle_dip": {
       "max_deg": 80.0,
@@ -228,7 +362,7 @@
     },
     "thumb_cmc": {
       "max_deg": 50.0,
-      "jam_deg": null
+      "jam_deg": 41.0
     },
     "thumb_mcp": {
       "max_deg": 55.0,
@@ -238,10 +372,5 @@
       "max_deg": 80.0,
       "jam_deg": null
     }
-  },
-  "snapshots": {
-    "open": "assets-pipeline/lab/out/rd-h3-v2/snap_open.png",
-    "mid": "assets-pipeline/lab/out/rd-h3-v2/snap_mid.png",
-    "fist": "assets-pipeline/lab/out/rd-h3-v2/snap_fist.png"
   }
 }
