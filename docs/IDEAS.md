@@ -48,3 +48,6 @@ Parking lot for ideas. Status: 💭 idea · 🔬 experimenting · ✅ done · �
 
 ## Feedback loop (user ↔ Claude)
 - ✅ done: pick-and-note tool in the MuJoCo viewer (double-click a part, ENTER, type note -> `assets-pipeline/lab/feedback.jsonl`, see `lab/FEEDBACK.md`).
+
+## Speed / cost (user 2026-12-14: "khách phải ngồi đợi hay về nhà?")
+- 💭 **Fit-to-user fast path:** design once with agents (slow, expensive R&D), then fit per customer with no LLM: hand photo → landmarks (MediaPipe Hands) → scale params.json → build_cyberware + export_mjcf + run_tests. Target: minutes, ~0 tokens. Baseline = the current agent run (~200k tok / 15–50 min).

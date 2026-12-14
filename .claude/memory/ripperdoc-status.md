@@ -6,11 +6,8 @@ metadata:
   modified: 2026-12-14
 ---
 
-**Now (2026-12-14):** V1 of the cyber hand = 3 sequential Asset-agent steps on branch **`exp/rd-h3-v3`** (from `exp/rd-h3-v2`), variant `rd-h3-v3` → `cyber-hand-mk3-v3.glb`:
-1. A — thumb abduction + opposition joints, new lab test M4 pinch (running)
-2. Tendon — yellow dorsal cables → MuJoCo tendons; pass = fist driven by tendons only
-3. B — polish (bevels, weighted normals, tapered rounded phalanges, plates flush), lab must still pass, ≤50k tris
-After each step: report numbers + viewer command, then launch the next. When V1 is accepted: merge into main, push, have the FE agent wire it into the `hexline` variant.
+**Now (2026-12-14 late):** RD-H3 v3 accepted and merged into main (403d525): thumb opposition (M4 pinch), tendon drive (M5), viewer note mode (`compare_view.py`: double-click + ENTER → `assets-pipeline/lab/feedback.jsonl`; the click path was never tested by an agent). User: "very great progress", a few small nits.
+**Next candidates:** (1) B polish, briefed from feedback.jsonl notes (black mesh cut at the finger base, yellow/black continuity, finger roots look like they hang under the palm, DIP hook); (2) FE agent wires v3 into the `hexline` app variant; (3) "fit-to-user" fast path (see IDEAS). Steps A+Tendon cost ~200k + 237k tokens, 13 + 20 min.
 
 **Where things are**
 - Hand: everything (refs, pipeline, metrics, experiment log, lessons) is in `docs/cyberware/hand.md`. Read that first, and append a log row after every hand experiment.
