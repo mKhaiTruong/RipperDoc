@@ -38,3 +38,10 @@ Parking lot for ideas. Status: 💭 idea · 🔬 experimenting · ✅ done · �
 
 - 💭 Shop menu restyle (open question: game-shop vs fashion-shop style). Capture thumbnails via `/dev/thumbs`.
 - 💭 Variant switch is a placeholder style; restyle later.
+
+## 🔬 Lab ideas (2026-12-14)
+
+- 💭 Yellow dorsal cables → real MuJoCo **tendons** that actually drive the fingers (cyberware that is plausible, Shadow-Hand style).
+- 💭 **MyoSuite** (MyoHand/MyoArm, human musculoskeletal in MuJoCo) as "human-like" reference instead of a robot hand; fits the medicine dream.
+- 💭 Massive parallel sim / RL (Isaac Lab, MJX / MuJoCo Playground) for learned grasping — later, on rented GPU (Colab / RunPod). Keyword: OpenAI Dactyl, domain randomization.
+- ❌ "Shadow skeleton + RD-H3 skin": rejected after lab v0 — failures come from the shell geometry (thick fingers, no joint clearance), not the kinematics.
