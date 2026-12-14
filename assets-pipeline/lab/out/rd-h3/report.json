@@ -1,0 +1,291 @@
+{
+  "model": "rd-h3",
+  "xml": "assets-pipeline/lab/out/rd-h3/hand.xml",
+  "layout": "ripperdoc",
+  "mujoco": "4.1.0",
+  "pd_gains": [
+    2.0,
+    0.04
+  ],
+  "ramp_s": 1.0,
+  "hold_s": 1.0,
+  "rest_penetrations": {},
+  "M1_fist_closure": {
+    "pass": false,
+    "tol_deg": 5.0,
+    "joints": {
+      "index_mcp": {
+        "target_deg": 81.0,
+        "final_deg": 59.1,
+        "err_deg": -21.9
+      },
+      "index_pip": {
+        "target_deg": 90.0,
+        "final_deg": 88.6,
+        "err_deg": -1.4
+      },
+      "index_dip": {
+        "target_deg": 72.0,
+        "final_deg": 72.0,
+        "err_deg": 0.0
+      },
+      "middle_mcp": {
+        "target_deg": 81.0,
+        "final_deg": 61.7,
+        "err_deg": -19.3
+      },
+      "middle_pip": {
+        "target_deg": 90.0,
+        "final_deg": 87.3,
+        "err_deg": -2.7
+      },
+      "middle_dip": {
+        "target_deg": 72.0,
+        "final_deg": 72.0,
+        "err_deg": -0.0
+      },
+      "ring_mcp": {
+        "target_deg": 81.0,
+        "final_deg": 68.5,
+        "err_deg": -12.5
+      },
+      "ring_pip": {
+        "target_deg": 90.0,
+        "final_deg": 88.5,
+        "err_deg": -1.5
+      },
+      "ring_dip": {
+        "target_deg": 72.0,
+        "final_deg": 72.0,
+        "err_deg": -0.0
+      },
+      "little_mcp": {
+        "target_deg": 81.0,
+        "final_deg": 82.5,
+        "err_deg": 1.5
+      },
+      "little_pip": {
+        "target_deg": 90.0,
+        "final_deg": 87.1,
+        "err_deg": -2.9
+      },
+      "little_dip": {
+        "target_deg": 72.0,
+        "final_deg": 71.7,
+        "err_deg": -0.3
+      },
+      "thumb_cmc": {
+        "target_deg": 45.0,
+        "final_deg": 6.1,
+        "err_deg": -38.9
+      },
+      "thumb_mcp": {
+        "target_deg": 49.5,
+        "final_deg": 43.9,
+        "err_deg": -5.6
+      },
+      "thumb_ip": {
+        "target_deg": 72.0,
+        "final_deg": 72.0,
+        "err_deg": -0.0
+      }
+    },
+    "max_abs_err_deg": 38.9,
+    "protocol": "fingers close with thumb at rest; thumb closes alone with fingers open"
+  },
+  "M2_self_collision": {
+    "pass": false,
+    "threshold_mm": 1.0,
+    "fist_closure": [
+      {
+        "bodies": [
+          "palm",
+          "thumb_prox"
+        ],
+        "max_depth_mm": 2.29
+      },
+      {
+        "bodies": [
+          "index_mid",
+          "middle_mid"
+        ],
+        "max_depth_mm": 2.03
+      },
+      {
+        "bodies": [
+          "middle_mid",
+          "ring_mid"
+        ],
+        "max_depth_mm": 2.01
+      },
+      {
+        "bodies": [
+          "index_prox",
+          "middle_prox"
+        ],
+        "max_depth_mm": 1.21
+      }
+    ],
+    "mcp90": [
+      {
+        "bodies": [
+          "index_prox",
+          "middle_prox"
+        ],
+        "max_depth_mm": 1.68
+      },
+      {
+        "bodies": [
+          "middle_prox",
+          "ring_prox"
+        ],
+        "max_depth_mm": 1.31
+      }
+    ],
+    "count": 6
+  },
+  "M3_rom_vs_ref": {
+    "pass": true,
+    "ref": "shadow_hand",
+    "tol_deg": 15.0,
+    "fingers": {
+      "index": {
+        "max_flex_deg": [
+          90.0,
+          100.0,
+          80.0
+        ],
+        "ref_deg": [
+          90.0,
+          90.0,
+          90.0
+        ],
+        "mean_abs_diff_deg": 6.7,
+        "judged": true
+      },
+      "middle": {
+        "max_flex_deg": [
+          90.0,
+          100.0,
+          80.0
+        ],
+        "ref_deg": [
+          90.0,
+          90.0,
+          90.0
+        ],
+        "mean_abs_diff_deg": 6.7,
+        "judged": true
+      },
+      "ring": {
+        "max_flex_deg": [
+          90.0,
+          100.0,
+          80.0
+        ],
+        "ref_deg": [
+          90.0,
+          90.0,
+          90.0
+        ],
+        "mean_abs_diff_deg": 6.7,
+        "judged": true
+      },
+      "little": {
+        "max_flex_deg": [
+          90.0,
+          100.0,
+          80.0
+        ],
+        "ref_deg": [
+          90.0,
+          90.0,
+          90.0
+        ],
+        "mean_abs_diff_deg": 6.7,
+        "judged": true
+      },
+      "thumb": {
+        "max_flex_deg": [
+          50.0,
+          55.0,
+          80.0
+        ],
+        "ref_deg": [
+          70.0,
+          40.0,
+          90.0
+        ],
+        "mean_abs_diff_deg": 15.0,
+        "judged": false
+      }
+    }
+  },
+  "info_joint_clearance": {
+    "index_mcp": {
+      "max_deg": 90.0,
+      "jam_deg": 16.0
+    },
+    "index_pip": {
+      "max_deg": 100.0,
+      "jam_deg": 15.0
+    },
+    "index_dip": {
+      "max_deg": 80.0,
+      "jam_deg": 14.0
+    },
+    "middle_mcp": {
+      "max_deg": 90.0,
+      "jam_deg": 15.0
+    },
+    "middle_pip": {
+      "max_deg": 100.0,
+      "jam_deg": 14.0
+    },
+    "middle_dip": {
+      "max_deg": 80.0,
+      "jam_deg": 14.0
+    },
+    "ring_mcp": {
+      "max_deg": 90.0,
+      "jam_deg": 15.0
+    },
+    "ring_pip": {
+      "max_deg": 100.0,
+      "jam_deg": 15.0
+    },
+    "ring_dip": {
+      "max_deg": 80.0,
+      "jam_deg": 14.0
+    },
+    "little_mcp": {
+      "max_deg": 90.0,
+      "jam_deg": 17.0
+    },
+    "little_pip": {
+      "max_deg": 100.0,
+      "jam_deg": 16.0
+    },
+    "little_dip": {
+      "max_deg": 80.0,
+      "jam_deg": 16.0
+    },
+    "thumb_cmc": {
+      "max_deg": 50.0,
+      "jam_deg": 13.0
+    },
+    "thumb_mcp": {
+      "max_deg": 55.0,
+      "jam_deg": 13.0
+    },
+    "thumb_ip": {
+      "max_deg": 80.0,
+      "jam_deg": 13.0
+    }
+  },
+  "snapshots": {
+    "open": "assets-pipeline/lab/out/rd-h3/snap_open.png",
+    "mid": "assets-pipeline/lab/out/rd-h3/snap_mid.png",
+    "fist": "assets-pipeline/lab/out/rd-h3/snap_fist.png"
+  }
+}

@@ -21,3 +21,6 @@ assets-pipeline/renders/**/compare_*.png
 
 # Copyrighted mood refs: never commit
 docs/design-refs/cyberpunk2077_ref/
+
+# MuJoCo lab: third-party reference models (fetched, never committed)
+assets-pipeline/lab/vendor/
