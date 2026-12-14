@@ -1,0 +1,1229 @@
+{
+  "schema_version": 1,
+  "id": "rd-h3-v2",
+  "name": "Hexline Grip",
+  "organ": "hand",
+  "version": "2.0.0",
+  "units": "mm, deg (design frame: X thumb side, Y fingers, Z dorsal; see SCHEMA.md)",
+  "export": {
+    "glb": "frontend/public/models/cyber-hand-mk3-v2.glb",
+    "fit_longest": 0.57,
+    "rotate_z_deg": 180,
+    "handedness": "left",
+    "weighted_normal": {
+      "weight": 50,
+      "thresh": 0.01
+    }
+  },
+  "render": {
+    "samples": 24,
+    "compare": {
+      "dorsal": [
+        "docs/design-refs/hand/hand_ver2_1.png",
+        20
+      ],
+      "side": [
+        "docs/design-refs/hand/hand_ver2_1.png",
+        495
+      ],
+      "palm": [
+        "docs/design-refs/hand/hand_ver2_1.png",
+        966
+      ],
+      "three_quarter": [
+        "docs/design-refs/hand/hand_ver1_1.png",
+        976
+      ]
+    }
+  },
+  "materials": {
+    "shell_grey": {
+      "color": [
+        0.36,
+        0.35,
+        0.33,
+        1.0
+      ],
+      "metallic": 0.45,
+      "roughness": 0.42
+    },
+    "joint_black": {
+      "color": [
+        0.025,
+        0.025,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.25,
+      "roughness": 0.32
+    },
+    "cable_yellow": {
+      "color": [
+        0.56,
+        0.3,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.68
+    },
+    "gunmetal": {
+      "color": [
+        0.2,
+        0.2,
+        0.21,
+        1.0
+      ],
+      "metallic": 0.9,
+      "roughness": 0.3
+    },
+    "copper": {
+      "color": [
+        0.95,
+        0.52,
+        0.28,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness": 0.25
+    },
+    "light_red": {
+      "color": [
+        0.9,
+        0.04,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "emission": [
+        1.0,
+        0.05,
+        0.02,
+        1.0
+      ],
+      "emission_strength": 2.5
+    }
+  },
+  "anatomy": {
+    "fingers": {
+      "index": {
+        "mcp": [
+          29.5,
+          90.0,
+          3.0
+        ],
+        "splay": 5.0,
+        "w": 16.5,
+        "t": 15.5,
+        "L": [
+          40.0,
+          24.0,
+          19.0
+        ]
+      },
+      "middle": {
+        "mcp": [
+          10.0,
+          94.0,
+          4.0
+        ],
+        "splay": 1.0,
+        "w": 17.5,
+        "t": 16.0,
+        "L": [
+          44.0,
+          28.0,
+          20.0
+        ]
+      },
+      "ring": {
+        "mcp": [
+          -10.5,
+          91.0,
+          3.0
+        ],
+        "splay": -3.5,
+        "w": 16.5,
+        "t": 15.5,
+        "L": [
+          41.0,
+          27.0,
+          20.0
+        ]
+      },
+      "little": {
+        "mcp": [
+          -29.0,
+          83.0,
+          1.0
+        ],
+        "splay": -9.0,
+        "w": 14.5,
+        "t": 13.5,
+        "L": [
+          33.0,
+          20.0,
+          17.0
+        ]
+      }
+    },
+    "thumb": {
+      "cmc": [
+        32.0,
+        8.0,
+        -4.0
+      ],
+      "splay": 30.0,
+      "palmar_tilt": 20.0,
+      "roll": 32.0,
+      "w": 20.0,
+      "t": 17.5,
+      "L": [
+        44.0,
+        32.0,
+        26.0
+      ]
+    },
+    "rest_flex_deg": 3.0,
+    "palm_outline": [
+      [
+        -26,
+        -3
+      ],
+      [
+        26,
+        -3
+      ],
+      [
+        38,
+        22
+      ],
+      [
+        43,
+        62
+      ],
+      [
+        40,
+        78
+      ],
+      [
+        24,
+        83
+      ],
+      [
+        8,
+        85.5
+      ],
+      [
+        -12,
+        82.5
+      ],
+      [
+        -30,
+        74.5
+      ],
+      [
+        -39,
+        64
+      ],
+      [
+        -42,
+        50
+      ],
+      [
+        -37,
+        20
+      ]
+    ]
+  },
+  "style": {
+    "taper": [
+      1.0,
+      0.93,
+      0.87,
+      0.68
+    ],
+    "tip_thickness": 0.85,
+    "shell": {
+      "mat": "shell_grey",
+      "bevel_ratio": 0.34,
+      "segments": 4,
+      "gap": 4.4,
+      "tip_overhang": 1.5,
+      "tip_droop": 0.12,
+      "tip_bevel_scale": 1.25,
+      "ends": "round",
+      "round_ratio": 1.0,
+      "arc_segs": 4
+    },
+    "band": {
+      "mat": "joint_black",
+      "length": 9.0,
+      "pad": 2.0,
+      "bevel": 1.0,
+      "segments": 2,
+      "shape": "hub",
+      "hub_ratio": 0.75,
+      "hub_segs": 24
+    },
+    "light_strip": {
+      "mat": "light_red",
+      "length": 1.0,
+      "pad": 0.5,
+      "offset": 1.5,
+      "bevel": 0.3,
+      "segments": 1,
+      "shape": "caps",
+      "protrude": 0.4,
+      "cap_ratio": 0.6,
+      "cap_segs": 16
+    },
+    "bolt": {
+      "mat": "joint_black",
+      "r": 1.7,
+      "h": 1.6,
+      "segs": 10,
+      "bevel": 0.35,
+      "inset": 0.4
+    }
+  },
+  "parts": [
+    {
+      "type": "palm_chassis",
+      "mat": "joint_black",
+      "z": [
+        -13.0,
+        2.0
+      ],
+      "bevel": 7.0,
+      "segs": 3,
+      "min_angle": 5,
+      "_what": "palm chassis, palmar half (pulled back behind the knuckles)"
+    },
+    {
+      "type": "palm_chassis",
+      "mat": "joint_black",
+      "z": [
+        0.0,
+        13.0
+      ],
+      "bevel": 5.0,
+      "segs": 3,
+      "min_angle": 5,
+      "_what": "palm chassis, dorsal half (v1 outline)",
+      "outline": [
+        [
+          -26,
+          -3
+        ],
+        [
+          26,
+          -3
+        ],
+        [
+          37,
+          22
+        ],
+        [
+          42,
+          62
+        ],
+        [
+          39,
+          88
+        ],
+        [
+          22,
+          97
+        ],
+        [
+          0,
+          100
+        ],
+        [
+          -20,
+          96
+        ],
+        [
+          -36,
+          86
+        ],
+        [
+          -41,
+          56
+        ],
+        [
+          -36,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "elliptic_cylinder",
+      "_what": "wrist core",
+      "mat": "joint_black",
+      "rx": 25.0,
+      "rz": 17.0,
+      "y": [
+        -52.0,
+        4.0
+      ],
+      "segs": 40,
+      "bevel": 2.0,
+      "bevel_segs": 2
+    },
+    {
+      "type": "wrist_connector",
+      "rx": 31.0,
+      "rz": 27.0,
+      "y0": -88.0,
+      "layers": [
+        {
+          "_what": "base flange",
+          "mat": "gunmetal",
+          "inset": [
+            0,
+            0
+          ],
+          "h": 9,
+          "y": 4.5,
+          "segs": 48,
+          "bevel": 2.0,
+          "bsegs": 3
+        },
+        {
+          "_what": "dark body",
+          "mat": "joint_black",
+          "inset": [
+            2.5,
+            2.5
+          ],
+          "h": 23,
+          "y": 19.5,
+          "segs": 48,
+          "bevel": 0.8,
+          "bsegs": 2
+        },
+        {
+          "_what": "top band",
+          "mat": "gunmetal",
+          "inset": [
+            1.5,
+            1.0
+          ],
+          "h": 8,
+          "y": 34.0,
+          "segs": 48,
+          "bevel": 1.5,
+          "bsegs": 3
+        },
+        {
+          "_what": "end disc",
+          "mat": "joint_black",
+          "inset": [
+            8,
+            7
+          ],
+          "h": 3,
+          "y": -1.0,
+          "segs": 40,
+          "bevel": 0.8,
+          "bsegs": 2
+        },
+        {
+          "_what": "boss",
+          "mat": "gunmetal",
+          "inset": [
+            15,
+            14
+          ],
+          "h": 3,
+          "y": -2.0,
+          "segs": 32,
+          "bevel": 0.6,
+          "bsegs": 2
+        }
+      ],
+      "pins": {
+        "mat": "copper",
+        "count": 4,
+        "r": 2.2,
+        "len": 9.0,
+        "spacing": 6.0,
+        "y": -3.0,
+        "overlap": 1.5,
+        "segs": 12,
+        "bevel": 0.5,
+        "bsegs": 1
+      },
+      "sectors": {
+        "count": 6,
+        "start": 90,
+        "step": 60,
+        "half_angle": 24,
+        "inset": 0.6,
+        "thick": 3.2,
+        "y": [
+          9.5,
+          29.5
+        ],
+        "bevel": 0.8,
+        "bsegs": 2,
+        "n": 8,
+        "mats": [
+          "shell_grey",
+          "gunmetal",
+          "gunmetal",
+          "shell_grey",
+          "gunmetal",
+          "gunmetal"
+        ],
+        "window": {
+          "mat": "joint_black",
+          "size": [
+            7,
+            8,
+            2.0
+          ],
+          "bevel": 0.6,
+          "segs": 2,
+          "inset": 0.2,
+          "y": 19.5
+        }
+      }
+    },
+    {
+      "type": "tapered_box",
+      "_what": "wrist side guards",
+      "mat": "shell_grey",
+      "y": [
+        -46,
+        -8
+      ],
+      "w": [
+        8,
+        7
+      ],
+      "t": [
+        28,
+        24
+      ],
+      "zc": [
+        4,
+        6
+      ],
+      "bevel": 2.4,
+      "segs": 3,
+      "xf": [
+        [
+          "T",
+          27.5,
+          0,
+          0
+        ],
+        [
+          "R",
+          -4,
+          "Z"
+        ]
+      ],
+      "mirror_x": true
+    },
+    {
+      "type": "box",
+      "_what": "strap side blocks",
+      "mat": "joint_black",
+      "size": [
+        6,
+        7,
+        15
+      ],
+      "bevel": 1.2,
+      "segs": 2,
+      "xf": [
+        [
+          "T",
+          23.5,
+          -40,
+          19
+        ]
+      ],
+      "mirror_x": true
+    },
+    {
+      "type": "box",
+      "mat": "joint_black",
+      "size": [
+        6,
+        7,
+        15
+      ],
+      "bevel": 1.2,
+      "segs": 2,
+      "xf": [
+        [
+          "T",
+          23.5,
+          -9,
+          19
+        ]
+      ],
+      "mirror_x": true
+    },
+    {
+      "type": "box",
+      "_what": "X strap (extensor retinaculum)",
+      "mat": "joint_black",
+      "size": [
+        7,
+        54,
+        3.6
+      ],
+      "bevel": 1.2,
+      "segs": 2,
+      "xf": [
+        [
+          "T",
+          0,
+          -24.5,
+          25.5
+        ],
+        [
+          "R",
+          -33,
+          "Z"
+        ]
+      ],
+      "mirror_x": true
+    },
+    {
+      "type": "box",
+      "_what": "cross straps",
+      "mat": "joint_black",
+      "size": [
+        54,
+        6.5,
+        3.6
+      ],
+      "bevel": 1.2,
+      "segs": 2,
+      "xf": [
+        [
+          "T",
+          0,
+          -40,
+          25.5
+        ]
+      ]
+    },
+    {
+      "type": "box",
+      "mat": "joint_black",
+      "size": [
+        54,
+        6.5,
+        3.6
+      ],
+      "bevel": 1.2,
+      "segs": 2,
+      "xf": [
+        [
+          "T",
+          0,
+          -9,
+          25.5
+        ]
+      ]
+    },
+    {
+      "type": "box",
+      "_what": "strap buckle",
+      "mat": "joint_black",
+      "size": [
+        11,
+        11,
+        5.0
+      ],
+      "bevel": 1.5,
+      "segs": 2,
+      "xf": [
+        [
+          "T",
+          0,
+          -24.5,
+          26.0
+        ]
+      ]
+    },
+    {
+      "type": "cable_bundle",
+      "_what": "extensor tendons",
+      "mat": "cable_yellow",
+      "radius": 4.6,
+      "radial_segments": 14,
+      "step": 1.8,
+      "strands": 3,
+      "pitch": 11.0,
+      "groove_depth": 0.13,
+      "spacing": 9.0,
+      "path": {
+        "y": [
+          -70,
+          -50,
+          -12,
+          18,
+          52
+        ],
+        "z": [
+          14,
+          19.0,
+          20.0,
+          17.3,
+          16.5
+        ],
+        "blend": [
+          0,
+          0,
+          0,
+          0.35,
+          0.8
+        ]
+      },
+      "targets": [
+        {
+          "finger": "little",
+          "local": [
+            0,
+            -8
+          ],
+          "z": 15.5
+        },
+        {
+          "finger": "ring",
+          "local": [
+            0,
+            -8
+          ],
+          "z": 15.5
+        },
+        {
+          "finger": "middle",
+          "local": [
+            0,
+            -8
+          ],
+          "z": 15.5
+        },
+        {
+          "finger": "index",
+          "local": [
+            0,
+            -8
+          ],
+          "z": 15.5
+        },
+        {
+          "point": [
+            26.0,
+            18.0,
+            12.0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "dorsal_plate",
+      "mat": "shell_grey",
+      "center": [
+        -4.0,
+        43.5
+      ],
+      "scale": 1.1,
+      "z": [
+        8.0,
+        26.0
+      ],
+      "polygon": [
+        [
+          -28,
+          4
+        ],
+        [
+          -20,
+          18
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          28,
+          6
+        ],
+        [
+          28,
+          -8
+        ],
+        [
+          16,
+          -18
+        ],
+        [
+          -16,
+          -18
+        ],
+        [
+          -28,
+          -6
+        ]
+      ],
+      "bevel": 1.6,
+      "segs": 3,
+      "inset": 4.5,
+      "recess": 0.9,
+      "skirt": {
+        "mat": "joint_black",
+        "scale": [
+          1.07,
+          1.1
+        ],
+        "top_drop": 2.2,
+        "bevel": 1.0,
+        "segs": 2
+      },
+      "plate_bolts": [
+        [
+          -25,
+          3
+        ],
+        [
+          25,
+          3
+        ],
+        [
+          -13,
+          -16
+        ],
+        [
+          13,
+          -16
+        ]
+      ],
+      "bolt_r": 1.4,
+      "bolt_drop": 0.3,
+      "text": {
+        "mat": "joint_black",
+        "body": "RIPPERDOC\nRD-H3",
+        "size": 6.2,
+        "space_line": 1.05,
+        "resolution": 2,
+        "extrude": 0.3,
+        "offset": [
+          0,
+          -1.0,
+          0.2
+        ]
+      }
+    },
+    {
+      "type": "box",
+      "_what": "red light slit",
+      "mat": "light_red",
+      "size": [
+        2.0,
+        16,
+        2.0
+      ],
+      "bevel": 0.5,
+      "segs": 2,
+      "xf": [
+        [
+          "T",
+          30.5,
+          45.5,
+          20.0
+        ],
+        [
+          "R",
+          -12,
+          "Z"
+        ]
+      ]
+    },
+    {
+      "type": "metacarpals",
+      "mat": "shell_grey",
+      "fingers": [
+        "index",
+        "middle",
+        "ring",
+        "little"
+      ],
+      "base_y": 52.0,
+      "end_y": -5,
+      "w": [
+        0.8,
+        0.9
+      ],
+      "t": [
+        10,
+        9
+      ],
+      "top_z": 17.5,
+      "rise": 0.5,
+      "bevel": 3.0,
+      "segs": 3,
+      "bolt_r": 1.6,
+      "bolt_dz": 4.6,
+      "mcp_band": true
+    },
+    {
+      "type": "tapered_box",
+      "_what": "hypothenar side plate",
+      "mat": "shell_grey",
+      "y": [
+        0,
+        46
+      ],
+      "w": [
+        9,
+        8
+      ],
+      "t": [
+        20,
+        18
+      ],
+      "zc": [
+        0,
+        1
+      ],
+      "bevel": 2.6,
+      "segs": 3,
+      "xf": [
+        [
+          "T",
+          -39.0,
+          8,
+          0
+        ],
+        [
+          "R",
+          6,
+          "Z"
+        ]
+      ]
+    },
+    {
+      "type": "sphere",
+      "_what": "thumb CMC ball housing (centred on the CMC pivot)",
+      "frame": "thumb_cmc",
+      "mat": "joint_black",
+      "r": 10.0,
+      "segs": 24,
+      "rings": 12
+    },
+    {
+      "type": "tapered_box",
+      "_what": "dorsal side armour (thumb side)",
+      "mat": "shell_grey",
+      "y": [
+        16,
+        70
+      ],
+      "w": [
+        13,
+        11
+      ],
+      "t": [
+        8,
+        7
+      ],
+      "bevel": 2.6,
+      "segs": 3,
+      "xf": [
+        [
+          "T",
+          33.5,
+          0,
+          9.5
+        ],
+        [
+          "R",
+          -3,
+          "Z"
+        ],
+        [
+          "R",
+          -28,
+          "Y"
+        ]
+      ],
+      "bolts": [
+        [
+          0,
+          43.0,
+          3.6
+        ]
+      ],
+      "bolt_r": 1.5
+    },
+    {
+      "type": "tapered_box",
+      "_what": "dorsal side armour (little side)",
+      "mat": "shell_grey",
+      "y": [
+        12,
+        66
+      ],
+      "w": [
+        13,
+        11
+      ],
+      "t": [
+        8,
+        7
+      ],
+      "bevel": 2.6,
+      "segs": 3,
+      "xf": [
+        [
+          "T",
+          -33.0,
+          0,
+          9.5
+        ],
+        [
+          "R",
+          3,
+          "Z"
+        ],
+        [
+          "R",
+          28,
+          "Y"
+        ]
+      ],
+      "bolts": [
+        [
+          0,
+          39.0,
+          3.6
+        ]
+      ],
+      "bolt_r": 1.5
+    },
+    {
+      "type": "box",
+      "_what": "thenar bridge",
+      "mat": "shell_grey",
+      "size": [
+        16,
+        24,
+        9
+      ],
+      "bevel": 2.6,
+      "segs": 3,
+      "xf": [
+        [
+          "T",
+          29,
+          10,
+          8
+        ],
+        [
+          "R",
+          -28,
+          "Z"
+        ],
+        [
+          "R",
+          -20,
+          "Y"
+        ]
+      ]
+    },
+    {
+      "type": "tapered_box",
+      "_what": "thenar wrist plate",
+      "mat": "shell_grey",
+      "y": [
+        0,
+        30
+      ],
+      "w": [
+        10,
+        9
+      ],
+      "t": [
+        18,
+        16
+      ],
+      "bevel": 3.0,
+      "segs": 3,
+      "xf": [
+        [
+          "T",
+          33,
+          -10,
+          0
+        ],
+        [
+          "R",
+          -14,
+          "Z"
+        ]
+      ]
+    },
+    {
+      "type": "palm_plates",
+      "mat": "joint_black",
+      "seeds": [
+        [
+          -18,
+          18
+        ],
+        [
+          16,
+          14
+        ],
+        [
+          0,
+          44
+        ],
+        [
+          -26,
+          54
+        ],
+        [
+          26,
+          48
+        ],
+        [
+          -14,
+          76
+        ],
+        [
+          14,
+          76
+        ]
+      ],
+      "outline_inset": 2.5,
+      "gap": 1.4,
+      "cell_inset": 0.6,
+      "z": [
+        -16.5,
+        -11.0
+      ],
+      "bevel": 1.2,
+      "segs": 2,
+      "min_angle": 30,
+      "outline": [
+        [
+          -26,
+          -3
+        ],
+        [
+          12,
+          -3
+        ],
+        [
+          22,
+          16
+        ],
+        [
+          43,
+          62
+        ],
+        [
+          40,
+          78
+        ],
+        [
+          24,
+          83
+        ],
+        [
+          8,
+          85.5
+        ],
+        [
+          -12,
+          82.5
+        ],
+        [
+          -30,
+          74.5
+        ],
+        [
+          -39,
+          64
+        ],
+        [
+          -42,
+          50
+        ],
+        [
+          -37,
+          20
+        ]
+      ]
+    },
+    {
+      "type": "finger_chains",
+      "fingers": [
+        "index",
+        "middle",
+        "ring",
+        "little"
+      ]
+    },
+    {
+      "type": "thumb_chain",
+      "meta_y": [
+        6,
+        -4
+      ],
+      "meta_taper": [
+        1.0,
+        0.95
+      ],
+      "taper": [
+        0.93,
+        0.87,
+        0.66
+      ],
+      "tip_t": 0.6,
+      "flex_scale": 2
+    }
+  ],
+  "lab": {
+    "_what": "joint limits for the MuJoCo lab (deg, relative to rest pose)",
+    "joint_range_deg": {
+      "mcp": [
+        0,
+        90
+      ],
+      "pip": [
+        0,
+        100
+      ],
+      "dip": [
+        0,
+        80
+      ],
+      "thumb_cmc": [
+        0,
+        50
+      ],
+      "thumb_mcp": [
+        0,
+        55
+      ],
+      "thumb_ip": [
+        0,
+        80
+      ]
+    }
+  }
+}

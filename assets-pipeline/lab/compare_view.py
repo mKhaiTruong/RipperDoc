@@ -6,6 +6,7 @@
       [--hand assets-pipeline/lab/out/rd-h3/hand.xml] [--ref .../shadow_hand/left_hand.xml] [--fps 20]
 
 Both hands are real scale, rotated so the fingers point up and the palm faces the camera, 0.3 m apart.
+Viewer keys: SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused (plus MuJoCo's own: T, H, C, F, J...).
 Motion (3 s cycle): open -> fist -> open, through each model's OWN position actuators, so jams are
 visible. Fist = fingers 90 % of max flex, thumb 60 % (a full thumb collides with the index on both
 hands; see run_tests.py M1). Contact points (and forces) are drawn: with parent/child contacts
@@ -139,7 +140,17 @@ def main():
         print("COMPARE_RECORD", out, f"{n + 1} frames + sheet.png (left = Shadow, right = RipperDoc hand)")
         return
 
-    with mujoco.viewer.launch_passive(m, d) as v:
+    # Passive viewer: this loop steps the sim, so the viewer's own pause does nothing.
+    # SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused.
+    state = {"paused": False, "step": 0}
+
+    def on_key(key):
+        if key == 32:  # GLFW_KEY_SPACE
+            state["paused"] = not state["paused"]
+        elif key == 262:  # GLFW_KEY_RIGHT
+            state["step"] += int(0.05 / m.opt.timestep)
+
+    with mujoco.viewer.launch_passive(m, d, key_callback=on_key) as v:
         v.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = True
         v.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTFORCE] = True
         v.cam.type, v.cam.azimuth, v.cam.elevation = cam.type, cam.azimuth, cam.elevation
@@ -151,6 +162,13 @@ def main():
             pass
         t0 = time.time()
         while v.is_running():
+            if state["paused"] and state["step"] <= 0:
+                v.sync()
+                time.sleep(0.02)
+                t0 = time.time() - d.time  # resume without fast-forwarding
+                continue
+            if state["paused"]:
+                state["step"] -= 1
             ctrl(d, d.time)
             mujoco.mj_step(m, d)
             v.sync()

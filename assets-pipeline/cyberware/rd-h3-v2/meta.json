@@ -1,0 +1,129 @@
+{
+  "id": "rd-h3-v2",
+  "parent": "rd-h3",
+  "changes": [
+    "knuckle joints: phalanx/thumb-meta shells with round ends + joint hubs coaxial with the hinge (no jam)",
+    "red light strips -> red caps on both hub ends",
+    "fingers 2 mm narrower, ~0.5 mm thinner; knuckles 1-2 mm further apart; splay reduced (index 5, ring -3.5, little -9)",
+    "palm chassis split: palmar half pulled back behind the knuckles, dorsal half keeps the v1 outline",
+    "palm hex plates clipped away from the thumb base",
+    "thumb CMC moved 2 mm outward / 1 mm palmar, palmar tilt 18 -> 20, roll 40 -> 32; box CMC housing -> ball centred on the pivot",
+    "explicit joint limits for the MuJoCo lab (lab.joint_range_deg)"
+  ],
+  "tags": [
+    "cyberware",
+    "hard-surface",
+    "industrial",
+    "armored",
+    "grey-black-yellow",
+    "red-light-strips",
+    "braided-cables",
+    "hex-plates",
+    "procedural",
+    "no-textures"
+  ],
+  "replaces": [
+    {
+      "part": "phalanx shells (grey armored segments)",
+      "anatomy": "phalanges (proximal, middle, distal)"
+    },
+    {
+      "part": "joint bands + red light strips at PIP/DIP/IP",
+      "anatomy": "interphalangeal joints"
+    },
+    {
+      "part": "knuckle housings (MCP bands)",
+      "anatomy": "metacarpophalangeal (MCP) joints"
+    },
+    {
+      "part": "metacarpal shells",
+      "anatomy": "metacarpal bones II-V"
+    },
+    {
+      "part": "dorsal yellow braided cables",
+      "anatomy": "extensor digitorum / extensor pollicis longus tendons"
+    },
+    {
+      "part": "black X strap cage at wrist",
+      "anatomy": "extensor retinaculum"
+    },
+    {
+      "part": "dorsal hex plate (RIPPERDOC RD-H3)",
+      "anatomy": "dorsal hand surface / dorsal venous network area"
+    },
+    {
+      "part": "black palmar hex plates",
+      "anatomy": "palmar aponeurosis (fascia), thenar & hypothenar muscles"
+    },
+    {
+      "part": "hypothenar side plate",
+      "anatomy": "hypothenar eminence / 5th metacarpal edge"
+    },
+    {
+      "part": "thumb CMC housing + thumb metacarpal shell",
+      "anatomy": "trapeziometacarpal (CMC) joint, 1st metacarpal"
+    },
+    {
+      "part": "wrist core + side guards",
+      "anatomy": "carpal bones, distal radius/ulna"
+    },
+    {
+      "part": "connector ring with copper pins",
+      "anatomy": "wrist / forearm interface (neural + power link)"
+    }
+  ],
+  "rating": null,
+  "name": "Hexline Grip",
+  "organ": "hand",
+  "version": "2.0.0",
+  "glb": "frontend/public/models/cyber-hand-mk3-v2.glb",
+  "script": "assets-pipeline/blender/build_cyberware.py",
+  "params_file": "assets-pipeline/cyberware/rd-h3-v2/params.json",
+  "stats": {
+    "triangles": 40156,
+    "primitives": 39,
+    "nodes": 16,
+    "materials": 6,
+    "textures": 0,
+    "bytes": 717576,
+    "bbox_gltf": {
+      "x": 0.2513,
+      "y": 0.1591,
+      "z": 0.57
+    }
+  },
+  "rig": {
+    "nodes": [
+      "palm",
+      "index_prox",
+      "index_mid",
+      "index_dist",
+      "middle_prox",
+      "middle_mid",
+      "middle_dist",
+      "ring_prox",
+      "ring_mid",
+      "ring_dist",
+      "little_prox",
+      "little_mid",
+      "little_dist",
+      "thumb_meta",
+      "thumb_prox",
+      "thumb_dist"
+    ]
+  },
+  "params": {
+    "units": "mm before export; export scale = 0.001995",
+    "file": "assets-pipeline/cyberware/rd-h3-v2/params.json"
+  },
+  "renders": [
+    "assets-pipeline/renders/rd-h3-v2/compare_dorsal.png",
+    "assets-pipeline/renders/rd-h3-v2/compare_palm.png",
+    "assets-pipeline/renders/rd-h3-v2/compare_side.png",
+    "assets-pipeline/renders/rd-h3-v2/compare_three_quarter.png",
+    "assets-pipeline/renders/rd-h3-v2/dorsal.png",
+    "assets-pipeline/renders/rd-h3-v2/palm.png",
+    "assets-pipeline/renders/rd-h3-v2/side.png",
+    "assets-pipeline/renders/rd-h3-v2/three_quarter.png"
+  ]
+}

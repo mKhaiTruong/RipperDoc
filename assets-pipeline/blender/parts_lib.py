@@ -21,7 +21,10 @@ PART TYPES (geometry params; all lengths mm, angles deg):
   box               size [w(x),l(y),h(z)], bevel, segs. Centred at origin of frame@xf.
   tapered_box       y [y0,y1], w [w0,w1], t [t0,t1], zc [z0,z1] (centre height at each end), bevel, segs.
   elliptic_cylinder rx, rz, y [y0,y1] (axis along Y), segs, bevel, bevel_segs (only cap rims bevelled).
+  sphere            r, segs (24), rings (12). Centred at origin of frame@xf (e.g. a ball housing centred
+                    on the thumb CMC pivot: concentric with the pivot, so it never jams the joint).
   palm_chassis      outline from anatomy.palm_outline (CCW, XY), z [z0,z1], bevel, segs, min_angle.
+                    Optional outline [[x,y]..] overrides anatomy.palm_outline (palm_plates too).
   wrist_connector   rx, rz, y0 (bottom). layers [{mat, inset[drx,drz], h, y (centre, rel. y0), segs,
                     bevel, bsegs}], pins {count, r, len, spacing, y, overlap, segs, bevel, bsegs, mat},
                     sectors {count, start, step, half_angle, inset, thick, y[a,b], bevel, bsegs, n, mats[],
@@ -38,11 +41,23 @@ PART TYPES (geometry params; all lengths mm, angles deg):
                     z [z0,z1], bevel, segs, min_angle.
   finger_chains     fingers [names] -> nodes <f>_prox/_mid/_dist: shells, PIP/DIP bands, bolts.
                     Uses anatomy.fingers + style (taper, tip_thickness, shell, band, light_strip, bolt).
+
+OPTIONAL "KNUCKLE" STYLE KEYS (RD-H3 v2 mechanics; defaults = v1 boxes, old params build the same):
+  style.shell.ends        "box" (default) | "round": phalanx + thumb-meta shells get rounded YZ ends
+                          (pill()), so a shell rotating about a hinge `gap` mm past its end does not sweep
+                          into its neighbour. round_ratio (1.0 = half-circle ends), arc_segs (4 per quarter).
+  style.band.shape        "box" (default) | "hub": joint housing = cylinder coaxial with the hinge (local X),
+                          radius hub_ratio (0.75) * t/2, length w + pad, hub_segs (24). Coaxial = its overlap
+                          with the rotating child never changes = it cannot jam the joint.
+  style.light_strip.shape "box" (default) | "caps" (hub mode only; with "box" a hub gets no light):
+                          red discs on both hub ends, radius cap_ratio (0.6) * hub radius, thickness
+                          `length`, sticking out `protrude` (0.4) mm, cap_segs (16).
   thumb_chain       nodes thumb_meta/thumb_prox/thumb_dist. meta_y [start, end-offset], meta_taper
                     [f0,f1], taper [prox_base, ip, tip], tip_t, flex_scale (x rest_flex_deg).
 
 LOW-LEVEL BUILDERS (return a bmesh, design frame, pure):
   tbox(y0,y1,w0,w1,t0,t1,zc0,zc1,bev,segs)   rbox(sx,sy,sz,bev,segs)   ecyl(rx,rz,h,segs,bev,bsegs)
+  pill(y0,y1,w0,w1,t0,t1,zc1,round_ratio,q,bev,segs)   ball(r,segs,rings)
   prism(poly,z0,z1)   sector(rx,rz,thick,a0,a1,y0,y1,n,bev,bsegs)   rope(points,r,radial,step,strands,pitch,depth)
   bevel(bm,off,segs,min_angle)   clip_poly(poly,n,c)   poly_offset_shrink(poly,d)   xf(ops)
 PIPELINE: Build(params) -> build_parts(b) -> finalize(b) -> export_glb(b, path) -> glb_stats(path)
@@ -118,6 +133,50 @@ def tbox(y0, y1, w0, w1, t0, t1, zc0=0.0, zc1=0.0, bev=0.0, segs=3):
         bm.faces.new([v[i] for i in f])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bevel(bm, bev, segs)
+
+
+def pill(y0, y1, w0, w1, t0, t1, zc1=0.0, round_ratio=1.0, q=4, bev=0.0, segs=3, min_angle=35):
+    """Tapered shell along +Y whose YZ profile has rounded ends ("knuckle" ends): corner radius
+    round_ratio * t/2 at each end (1.0 = full half-circle), shrunk to fit if the shell is short.
+    q = arc segments per quarter circle. The end at y1 can droop by zc1. X edges rounded by bev
+    (only edges sharper than min_angle, so the round profile is not bevelled again)."""
+    r0, r1 = round_ratio * t0 / 2, round_ratio * t1 / 2
+    if r0 + r1 > (y1 - y0) * 0.98:
+        k = (y1 - y0) * 0.98 / (r0 + r1)
+        r0, r1 = r0 * k, r1 * k
+    prof = []
+
+    def arc(cy, cz, r, a0):
+        for i in range(q + 1):
+            a = math.radians(a0 + 90.0 * i / q)
+            p = (cy + r * math.cos(a), cz + r * math.sin(a))
+            if not prof or abs(p[0] - prof[-1][0]) + abs(p[1] - prof[-1][1]) > 1e-6:
+                prof.append(p)
+    arc(y0 + r0, t0 / 2 - r0, r0, 90)            # start, dorsal corner
+    arc(y0 + r0, -(t0 / 2 - r0), r0, 180)        # start, palmar corner
+    arc(y1 - r1, zc1 - (t1 / 2 - r1), r1, 270)   # end, palmar corner
+    arc(y1 - r1, zc1 + (t1 / 2 - r1), r1, 0)     # end, dorsal corner
+    if abs(prof[0][0] - prof[-1][0]) + abs(prof[0][1] - prof[-1][1]) < 1e-6:
+        prof.pop()
+    bm = bmesh.new()
+    hw = lambda y: (w0 + (w1 - w0) * (y - y0) / (y1 - y0)) / 2  # noqa: E731
+    lv = [bm.verts.new((-hw(y), y, z)) for y, z in prof]
+    rv = [bm.verts.new((hw(y), y, z)) for y, z in prof]
+    bm.faces.new(lv)
+    bm.faces.new(list(reversed(rv)))
+    n = len(prof)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((lv[i], rv[i], rv[j], lv[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bevel(bm, bev, segs, min_angle=min_angle)
+
+
+def ball(r, segs=24, rings=12):
+    """UV sphere centred at the origin."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=r)
+    return bm
 
 
 def rbox(sx, sy, sz, bev=0.0, segs=3):
@@ -337,6 +396,21 @@ class Build:
         """Joint housing band (+ light strip) of inner size w x t at local y (MCP/PIP/DIP/IP)."""
         bb, ls = self.ST["band"], self.ST["light_strip"]
         base = mtx if mtx is not None else Matrix()
+        if bb.get("shape", "box") == "hub":
+            # cylinder coaxial with the joint hinge (local X): rotating the child never changes how
+            # the hub overlaps it, so the hub cannot jam the joint
+            R_ = bb.get("hub_ratio", 0.75) * t / 2
+            hw = w + bb["pad"]
+            self.add(nd, bb["mat"], ecyl(R_, R_, hw, bb.get("hub_segs", 24), bb["bevel"], bb["segments"]),
+                     base @ T(0, y, 0) @ R(90, 'Z'))
+            if ls.get("shape", "box") == "caps":
+                rc = ls.get("cap_ratio", 0.6) * R_
+                for sx in (-1, 1):
+                    self.add(nd, ls["mat"], ecyl(rc, rc, ls["length"], ls.get("cap_segs", 16), ls["bevel"],
+                                                 ls["segments"]),
+                             base @ T(sx * (hw / 2 + ls.get("protrude", 0.4) - ls["length"] / 2), y, 0)
+                             @ R(90, 'Z'))
+            return
         w, t = w + bb["pad"], t + bb["pad"]
         self.add(nd, bb["mat"], rbox(w, bb["length"], t, bb["bevel"], bb["segments"]), base @ T(0, y, 0))
         self.add(nd, ls["mat"], rbox(w + ls["pad"], ls["length"], t + ls["pad"], ls["bevel"], ls["segments"]),
@@ -345,6 +419,17 @@ class Build:
     def phalanx_shell(self, nd, L, w0, w1, t0, t1, tip=False):
         """Rounded tapered shell of a phalanx of length L (gap at joints; tip shells droop)."""
         sh = self.ST["shell"]
+        if sh.get("ends", "box") == "round":
+            g, rr, q = sh["gap"], sh.get("round_ratio", 1.0), sh.get("arc_segs", 4)
+            if tip:
+                b = sh["bevel_ratio"] * sh["tip_bevel_scale"] * min(w1, t1)
+                bm = pill(g, L + sh["tip_overhang"], w0, w1, t0, t1, -t0 * sh["tip_droop"], rr, q, b,
+                          sh["segments"])
+            else:
+                b = sh["bevel_ratio"] * min(w1, t1)
+                bm = pill(g, L - g, w0, w1, t0, t1, 0, rr, q, b, sh["segments"])
+            self.add(nd, sh["mat"], bm)
+            return
         if tip:
             b = sh["bevel_ratio"] * sh["tip_bevel_scale"] * min(w1, t1)
             bm = tbox(sh["gap"], L + sh["tip_overhang"], w0, w1, t0, t1, 0, -t0 * sh["tip_droop"], b,
@@ -389,8 +474,13 @@ def part_elliptic_cylinder(b, s):
                                      s.get("bevel_segs", 2)), m @ T(0, (y0 + y1) / 2, 0)))
 
 
+def part_sphere(b, s):
+    _emit(b, s, lambda m: b.add(s.get("node", "palm"), s["mat"], ball(s["r"], s.get("segs", 24), s.get("rings", 12)),
+                                m))
+
+
 def part_palm_chassis(b, s):
-    poly = [tuple(v) for v in b.A["palm_outline"]]
+    poly = [tuple(v) for v in s.get("outline", b.A["palm_outline"])]
     b.add(s.get("node", "palm"), s["mat"],
           bevel(prism(poly, s["z"][0], s["z"][1]), s["bevel"], s.get("segs", 3), min_angle=s.get("min_angle")),
           _place(b, s, s.get("xf")))
@@ -492,7 +582,7 @@ def part_metacarpals(b, s):
 
 
 def part_palm_plates(b, s):
-    outline = poly_offset_shrink([tuple(v) for v in b.A["palm_outline"]], s["outline_inset"])
+    outline = poly_offset_shrink([tuple(v) for v in s.get("outline", b.A["palm_outline"])], s["outline_inset"])
     seeds = s["seeds"]
     for i, a in enumerate(seeds):
         cell = outline
@@ -538,8 +628,13 @@ def part_thumb_chain(b, s):
     tmeta = b.node("thumb_meta", "palm", b.frame("thumb_cmc") @ R(-th["palmar_tilt"], 'X') @ R(th["roll"], 'Y'))
     tprox = b.node("thumb_prox", tmeta, T(0, L1, 0) @ R(-fl, 'X'))
     tdist = b.node("thumb_dist", tprox, T(0, L2, 0) @ R(-fl, 'X'))
-    b.add(tmeta, sh["mat"], tbox(s["meta_y"][0], L1 + s["meta_y"][1], w * mt[0], w * mt[1], t * mt[0], t * mt[1],
-                                 0, 0, sh["bevel_ratio"] * min(w * mt[1], t * mt[1]), sh["segments"]))
+    if sh.get("ends", "box") == "round":
+        b.add(tmeta, sh["mat"], pill(s["meta_y"][0], L1 + s["meta_y"][1], w * mt[0], w * mt[1], t * mt[0],
+                                     t * mt[1], 0, sh.get("round_ratio", 1.0), sh.get("arc_segs", 4),
+                                     sh["bevel_ratio"] * min(w * mt[1], t * mt[1]), sh["segments"]))
+    else:
+        b.add(tmeta, sh["mat"], tbox(s["meta_y"][0], L1 + s["meta_y"][1], w * mt[0], w * mt[1], t * mt[0],
+                                     t * mt[1], 0, 0, sh["bevel_ratio"] * min(w * mt[1], t * mt[1]), sh["segments"]))
     b.joint_band(tprox, 0, w * mt[1], t * mt[1])
     b.phalanx_shell(tprox, L2, w * tp[0], w * tp[1], t * tp[0], t * tp[1])
     b.joint_band(tprox, L2, w * tp[1], t * tp[1])

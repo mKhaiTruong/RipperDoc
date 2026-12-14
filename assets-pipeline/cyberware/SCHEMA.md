@@ -35,14 +35,24 @@ Build: `build_cyberware.py -- <params.json>` (see `assets-pipeline/tools/README.
 - `shell {mat, bevel_ratio (× min(w,t)), segments, gap (mm at each joint), tip_overhang, tip_droop (× t), tip_bevel_scale}`.
 - `band {mat, length, pad, bevel, segments}`: joint housing (inner size + pad). `light_strip {mat, length, pad, offset, bevel, segments}`.
 - `bolt {mat, r, h, segs, bevel, inset}`: default bolt head. `inset` = how far below the shell top the head sits on the phalanges.
+- Optional **knuckle keys** (RD-H3 v2; leave them out and the build is exactly v1):
+  - `shell.ends`: `"box"` (default) | `"round"` = phalanx and thumb-metacarpal shells get rounded ends in the side profile (`round_ratio` 1.0 = half-circle, `arc_segs` per quarter, default 4). With `gap` ≥ ~0.55 × shell half-thickness, a shell can flex 100° about its hinge without its collision hull sweeping into the neighbour.
+  - `band.shape`: `"box"` (default) | `"hub"` = joint housing is a cylinder coaxial with the hinge (`hub_ratio` × t/2 radius, default 0.75; length w + `pad`; `hub_segs`). A coaxial hub never jams the joint.
+  - `light_strip.shape`: `"box"` (default) | `"caps"` (hub mode) = red discs on both hub ends (`cap_ratio` × hub radius, thickness `length`, `protrude` mm, `cap_segs`).
 
 ## parts (one object per entry)
 
 Common keys: `type`, `mat`, `node` (default `palm`), `frame` (`palm` | `mcp:<finger>` | `thumb_cmc`), `xf` (ops `["T",x,y,z]`, `["R",deg,"X|Y|Z"]`, `["S",x,y,z]`, applied left to right like a matrix product), `mirror_x` (also emit the X-mirrored copy, only for X-symmetric parts), `bolts [[x,y,z]]` + `bolt_r` (bolt heads in the part frame). Keys starting with `_` (e.g. `_what`) are comments and are ignored.
 
-Types: `box`, `tapered_box`, `elliptic_cylinder`, `palm_chassis`, `wrist_connector`, `cable_bundle`, `dorsal_plate`, `metacarpals`, `palm_plates`, `finger_chains`, `thumb_chain`. See the parts_lib docstring for the keys of each type.
+Types: `box`, `tapered_box`, `elliptic_cylinder`, `sphere`, `palm_chassis`, `wrist_connector`, `cable_bundle`, `dorsal_plate`, `metacarpals`, `palm_plates`, `finger_chains`, `thumb_chain`. See the parts_lib docstring for the keys of each type.
+
+`palm_chassis` and `palm_plates` accept an optional `outline` that overrides `anatomy.palm_outline` (e.g. a palmar half pulled back behind the knuckles).
 
 Required for a working hand: `finger_chains` and `thumb_chain` (they create the rig nodes). Everything else is optional.
+
+## lab (optional)
+
+`lab.joint_range_deg {mcp, pip, dip, thumb_cmc, thumb_mcp, thumb_ip: [lo, hi]}`: joint limits in degrees, relative to the rest pose, used by `assets-pipeline/lab/export_mjcf.py`. Without them the exporter uses default human ranges.
 
 ## Output contract
 
