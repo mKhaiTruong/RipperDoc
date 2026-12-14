@@ -7,14 +7,14 @@ metadata:
 ---
 
 **Now (2026-12-14 late):** RD-H3 v3 accepted and merged into main (403d525): thumb opposition (M4 pinch), tendon drive (M5), viewer note mode (`compare_view.py`: double-click + ENTER → `assets-pipeline/lab/feedback.jsonl`; the click path was never tested by an agent). User: "very great progress", a few small nits.
-**Next candidates:** (1) B polish, briefed from feedback.jsonl notes (black mesh cut at the finger base, yellow/black continuity, finger roots look like they hang under the palm, DIP hook); (2) FE agent wires v3 into the `hexline` app variant; (3) "fit-to-user" fast path (see IDEAS). Steps A+Tendon cost ~200k + 237k tokens, 13 + 20 min.
+**Next candidates:** (1) B polish, briefed from feedback.jsonl notes (black mesh cut at the finger base, yellow/black continuity, finger roots look like they hang under the palm, DIP hook); (2) FE agent wires v3 into the `hexline` app variant; (3) "fit-to-user" fast path; (4) **The Collector** = a black-market stall/catalog of finished cyberware (params + glb + lab report), which feeds both fit-to-user and the shop UI (see IDEAS). Shop style decided: game black-market stall. Steps A+Tendon cost ~200k + 237k tokens, 13 + 20 min.
 
 **Where things are**
 - Hand: everything (refs, pipeline, metrics, experiment log, lessons) is in `docs/cyberware/hand.md`. Read that first, and append a log row after every hand experiment.
 - Side ideas: `docs/IDEAS.md`.
 - main = docs + lab v0. Branches: `exp/rd-h3-v2` (v2, user: "a bit better, nothing special"), `exp/panel-rd-h3b` (draft PR #1, parked).
 
-**Waiting on user (old, low priority):** shop menu style (game shop vs fashion shop), thumbnail capture via `/dev/thumbs`.
+**Waiting on user (low priority):** thumbnail capture via `/dev/thumbs`.
 
 **Rules**
 - Commit + push right after each accepted feature: unpushed work was lost once (2026-12-13).
