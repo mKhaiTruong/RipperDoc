@@ -3,3 +3,4 @@
 - [Cyber v1 shader overlay failed](cyber-v1-shader-overlay-failed.md) — overlay on organic mesh = "sticker"; use separate mech model, no hover
 - [Auto-delete rejected worktrees](auto-delete-rejected-worktrees.md) — rejected/failed agent results: delete worktree+branch without asking
 - [User robotics novice](user-robotics-novice-autonomy.md) — decide lab tech details autonomously, ask only for visual/priority calls
+- [View in MuJoCo, no renders](user-views-in-mujoco-no-renders.md) — give a viewer command instead of making/reading images

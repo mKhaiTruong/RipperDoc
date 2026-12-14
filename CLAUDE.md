@@ -31,3 +31,4 @@ Memory của project ở `.claude/memory/` (sống sót khi cài lại Windows).
 @.claude/memory/cyber-v1-shader-overlay-failed.md
 @.claude/memory/auto-delete-rejected-worktrees.md
 @.claude/memory/user-robotics-novice-autonomy.md
+@.claude/memory/user-views-in-mujoco-no-renders.md
