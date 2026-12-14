@@ -1,0 +1,48 @@
+{
+  "id": "rd-h3-v2",
+  "glb": "frontend/public/models/cyber-hand-mk3-v2.glb",
+  "ref": "docs/design-refs/hand/hand_ver2_1.png",
+  "self_test": false,
+  "views": {
+    "dorsal": {
+      "iou": 0.6175,
+      "ref": {
+        "aspect": 0.5726,
+        "finger": 0.2984,
+        "wrist": 0.4296
+      },
+      "model": {
+        "aspect": 0.4395,
+        "finger": 0.3105,
+        "wrist": 0.4037
+      }
+    },
+    "palm": {
+      "iou": 0.6349,
+      "ref": {
+        "aspect": 0.5444,
+        "finger": 0.3387,
+        "wrist": 0.4148
+      },
+      "model": {
+        "aspect": 0.4395,
+        "finger": 0.3105,
+        "wrist": 0.3945
+      }
+    },
+    "side": {
+      "iou": 0.599,
+      "ref": {
+        "aspect": 0.2581,
+        "finger": 0.4597,
+        "wrist": 0.6562
+      },
+      "model": {
+        "aspect": 0.2782,
+        "finger": 0.3589,
+        "wrist": 0.4928
+      }
+    }
+  },
+  "iou_mean": 0.6171
+}

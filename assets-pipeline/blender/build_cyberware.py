@@ -55,6 +55,18 @@ def main():
                  "glb": rel(out), "script": "assets-pipeline/blender/build_cyberware.py",
                  "params_file": rel(params_path), "stats": stats})
     meta.setdefault("rig", {})["nodes"] = [nd.name for nd in b.nodes]
+    dof = b.extra_dof()
+    if dof:
+        # extra hinge axes per node (applied before the node's own curl about local +X in glTF).
+        # glTF local axis = design local axis rotated 180 deg about Z, then Z-up -> Y-up.
+        r = lambda v: [round(x, 5) + 0.0 for x in v]  # noqa: E731
+        meta["rig"]["curl_axis_gltf"] = [1, 0, 0]
+        rng = P.get("lab", {}).get("joint_range_deg", {})
+        meta["rig"]["dof"] = [{"joint": j, "node": n, "axis_design_local": r(a),
+                               "axis_gltf_local": r((-a.x, a.z, a.y)), "range_deg": rng.get(j)}
+                              for j, n, a in dof]
+    else:
+        meta["rig"].pop("dof", None)
     # design numbers live only in params.json (no duplicate summary that could drift)
     meta["params"] = {"units": "mm before export; export scale = %.6f" % b.scale, "file": rel(params_path)}
     if renders is not None:
