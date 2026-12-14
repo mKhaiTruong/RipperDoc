@@ -77,6 +77,7 @@ for fictional parts → the lab (physics) is the plausibility proof instead.
 - ≤ 3 build→render/lab loops per agent run.
 - Accepted → commit + push immediately (RD-H2/H3 were lost once to unpushed commits).
 - Rejected → delete worktree/branch, record the lesson here.
+- User feedback loop: in `compare_view.py` double-click a part, press ENTER, type a note in the terminal → a line in `assets-pipeline/lab/feedback.jsonl` (geom, body, pose, joint angles, drive). Agents read it per `lab/FEEDBACK.md` and mark lines `resolved`. Asset agents: check unresolved notes before starting a hand revision.
 
 ## 6. Experiment log
 

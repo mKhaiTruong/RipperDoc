@@ -47,4 +47,4 @@ Parking lot for ideas. Status: 💭 idea · 🔬 experimenting · ✅ done · �
 - ❌ "Shadow skeleton + RD-H3 skin": rejected after lab v0 — failures come from the shell geometry (thick fingers, no joint clearance), not the kinematics.
 
 ## Feedback loop (user ↔ Claude)
-- 💭 **Pick-and-note tool in the MuJoCo viewer** (2026-12-14): double-click a part, press `F`, type a note → append `{geom, body, pose, note}` to `assets-pipeline/lab/feedback.jsonl`, and agents read it as the fix list. Reason: describing 3D mesh problems in chat is slow and imprecise. Until it exists: viewer Label = Geom/Selection (names) + an annotated screenshot.
+- ✅ done: pick-and-note tool in the MuJoCo viewer (double-click a part, ENTER, type note -> `assets-pipeline/lab/feedback.jsonl`, see `lab/FEEDBACK.md`).

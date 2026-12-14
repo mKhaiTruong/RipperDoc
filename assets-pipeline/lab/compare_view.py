@@ -7,7 +7,8 @@
       [--hand assets-pipeline/lab/out/rd-h3/hand.xml] [--ref .../shadow_hand/left_hand.xml] [--fps 20]
 
 Both hands are real scale, rotated so the fingers point up and the palm faces the camera, 0.3 m apart.
-Viewer keys: SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused (plus MuJoCo's own: T, H, C, F, J...).
+Viewer keys: SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused,
+ENTER = note mode (double-click a part first; see feedback.py) (plus MuJoCo's own: T, H, C, F, J...).
 Motion (3 s cycle): open -> fist -> open, through each model's OWN position actuators, so jams are
 visible. Fist = fingers 90 % of max flex, thumb 60 % (a full thumb collides with the index on both
 hands; see run_tests.py M1). Contact points (and forces) are drawn: with parent/child contacts
@@ -35,6 +36,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import handlab as hl  # noqa: E402
+import feedback as fb  # noqa: E402
 
 CYCLE, GAP, HEIGHT = 3.0, 0.3, 0.25
 
@@ -215,14 +217,17 @@ def main():
         return
 
     # Passive viewer: this loop steps the sim, so the viewer's own pause does nothing.
-    # SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused.
-    state = {"paused": False, "step": 0}
+    # SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused,
+    # ENTER = note mode (double-click a part first; see feedback.py).
+    state = {"paused": False, "step": 0, "note": False}
 
     def on_key(key):
         if key == 32:  # GLFW_KEY_SPACE
             state["paused"] = not state["paused"]
         elif key == 262:  # GLFW_KEY_RIGHT
             state["step"] += int(0.05 / m.opt.timestep)
+        elif key in (257, 335):  # GLFW_KEY_ENTER / KP_ENTER: note mode (N is MuJoCo's "constraint" toggle)
+            state["note"] = True
 
     with mujoco.viewer.launch_passive(m, d, key_callback=on_key) as v:
         v.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = True
@@ -235,8 +240,30 @@ def main():
                          + ("  [TENDON drive: cables only, T = transparent]" if drive == "tendon" else "")))
         except Exception:  # noqa: BLE001  (older viewers have no overlay text)
             pass
+        print(fb.HELP)
+        pose_name = "pinch" if pinch else "fist"
         t0 = time.time()
         while v.is_running():
+            if state["note"]:
+                state["note"] = False
+                was = state["paused"]
+                state["paused"], state["step"] = True, 0
+                with v.lock():
+                    body, lp = int(v.perturb.select), np.array(v.perturb.localpos)
+                    pt = d.xpos[body] + d.xmat[body].reshape(3, 3) @ lp if body > 0 else None
+                    c = v.cam
+                    cam_copy = type("C", (), dict(azimuth=c.azimuth, elevation=c.elevation,
+                                                  distance=c.distance, lookat=np.array(c.lookat)))
+                print("selected:", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, body) if body > 0 else "nothing (general note)")
+                try:
+                    txt = input("note> ").strip()
+                except EOFError:
+                    txt = ""
+                if txt:
+                    fb.save_note(m, d, body, pt, txt, hand, drive, pose_name, cam_copy)
+                else:
+                    print("cancelled")
+                state["paused"] = was
             if state["paused"] and state["step"] <= 0:
                 v.sync()
                 time.sleep(0.02)
