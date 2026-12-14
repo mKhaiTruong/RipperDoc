@@ -63,6 +63,20 @@ OPTIONAL EXTRA JOINT AXES (RD-H3 v3 thumb opposition; no geometry change, rest p
                     Build.extra_dof() -> [(joint, node, local_axis)]. Used by lab/export_mjcf.py (extra
                     <joint>s) and build_cyberware.py (meta.json rig.dof, design + glTF local axes).
 
+OPTIONAL TENDONS (RD-H3 v3.1, cables that drive the fingers; no "tendons" key = old build):
+  params "tendons" {digits, extensor {arm [j1,j2,j3] (x t), insert, lead {default|<digit>: [x,y,z]},
+                    guide {<digit>: [x,y,z]}}, flexors [{name, insert (segment 1..3), arm [..], at}],
+                    eyelet {min, margin_deg}, back, drive {kp, kv, fmax}}
+                    -> Build.tendon_routes(): ONE route list (sites + guide pulleys per cable) used by
+                    part_tendons (glb cables) and lab/export_mjcf.py (MuJoCo spatial tendons + servos).
+                    Build.digit(dg), joint1_frame(dg), joint_max(key) are helpers.
+  tendons           visible extensor cables, one rigid piece per rig node + forward arc around the next
+                    joint's guide pulley (fills the gap when the joint flexes). mats/radius [palm,seg1,seg2],
+                    thumb_scale, radial, step, strands, pitch, groove_depth, arc_step, arc_extra, collar
+                    {mat, mat_thumb, pad, len, segs}, ferrule {mat, r, len, segs}. Use with "collide": false.
+  cable_bundle      target {"tendon": <digit>} = end exactly at that extensor's lead point.
+  any part          "collide": false -> visual-only geoms in the MJCF (Build.cur_spec is set per part).
+
 LOW-LEVEL BUILDERS (return a bmesh, design frame, pure):
   tbox(y0,y1,w0,w1,t0,t1,zc0,zc1,bev,segs)   rbox(sx,sy,sz,bev,segs)   ecyl(rx,rz,h,segs,bev,bsegs)
   pill(y0,y1,w0,w1,t0,t1,zc1,round_ratio,q,bev,segs)   ball(r,segs,rings)
@@ -377,6 +391,77 @@ class Build:
             out.append((d["joint"], d["node"], a.normalized()))
         return out
 
+    def digit(self, dg):
+        """Digit chain -> (node names [parent, seg1, seg2, seg3], thickness t, phalanx lengths L, joint keys).
+        Joint j (1..3) sits at the origin of node j; its rest frame in node j-1 = by_name[node j].local."""
+        if dg == "thumb":
+            th = self.A["thumb"]
+            return (["palm", "thumb_meta", "thumb_prox", "thumb_dist"], th["t"], th["L"],
+                    ["thumb_cmc", "thumb_mcp", "thumb_ip"])
+        f = self.A["fingers"][dg]
+        return (["palm", f"{dg}_prox", f"{dg}_mid", f"{dg}_dist"], f["t"], f["L"], ["mcp", "pip", "dip"])
+
+    def joint1_frame(self, dg):
+        """Rest frame of a digit's first joint (MCP / thumb CMC) in the palm frame (= its first node's local,
+        available before the chains are built)."""
+        if dg == "thumb":
+            th = self.A["thumb"]
+            return self.frame("thumb_cmc") @ R(-th["palmar_tilt"], 'X') @ R(th["roll"], 'Y')
+        return self.finger_frame(self.A["fingers"][dg])
+
+    JOINT_MAX_DEFAULT = {"mcp": 90, "pip": 100, "dip": 80, "thumb_cmc": 50, "thumb_mcp": 55, "thumb_ip": 80}
+
+    def joint_max(self, key):
+        """Max flexion (deg) of a joint key (mcp/pip/dip/thumb_*): params lab.joint_range_deg or the default."""
+        return self.P.get("lab", {}).get("joint_range_deg", {}).get(key, [0, self.JOINT_MAX_DEFAULT[key]])[1]
+
+    def tendon_routes(self):
+        """Optional params "tendons" (RD-H3 v3.1) -> one route list shared by the glb cables (part_tendons)
+        and the MuJoCo spatial tendons (lab/export_mjcf.py). Each route = {name, digit, kind ("ext" | "flex"),
+        crosses [joint keys], path [("site", node, Vector mm in node frame) | ("wrap", node, radius mm, side)]}.
+        "wrap" = guide pulley: cylinder coaxial with the hinge at the origin of `node`, the tendon passes
+        on side +1 (dorsal, +Z) or -1 (palmar). Extensor: wraps every joint (constant lever = radius).
+        Flexors (inner side of the bend, no pulley can hold them there): eyelet sites before/after each joint
+        at depth -arm and distance dy = max(eyelet.min, arm * tan((max flex + eyelet.margin_deg) / 2)) along
+        the bone, so the two eyelets never meet or pass each other over the joint range (lever starts at
+        arm and grows with flexion, always on the palmar side)."""
+        TD = self.P.get("tendons")
+        if not TD:
+            return []
+        out = []
+        for dg in TD["digits"]:
+            nodes, t, L, keys = self.digit(dg)
+            loc = lambda j: self.by_name[nodes[j]].local  # noqa: E731  rest frame of joint j in node j-1
+            E = TD["extensor"]
+            e = [a * t for a in E["arm"]]
+            lead = Vector(E["lead"].get(dg, E["lead"]["default"]))
+            path = [("site", nodes[0], loc(1) @ lead)]
+            gd = E.get("guide", {}).get(dg)  # optional palm guide between lead and joint 1 (joint-1 frame)
+            if gd:
+                path.append(("site", nodes[0], loc(1) @ Vector(gd)))
+            for j in (1, 2, 3):
+                path.append(("wrap", nodes[j], e[j - 1], 1))
+                if j < 3:  # mid-phalanx guide, on the straight line between the two joint tops
+                    top_next = loc(j + 1) @ Vector((0, 0, e[j]))
+                    path.append(("site", nodes[j], (Vector((0, 0, e[j - 1])) + top_next) / 2))
+            path.append(("site", nodes[3], Vector((0, E["insert"] * L[2], e[2]))))
+            out.append({"name": f"{dg}_ext", "digit": dg, "kind": "ext", "crosses": keys, "path": path,
+                        "arms": e})
+            ey = TD["eyelet"]
+            for fx in TD["flexors"]:
+                n = fx["insert"]
+                arms = [a * t for a in fx["arm"]]
+                dys = [max(ey["min"], arms[j] * math.tan(math.radians(self.joint_max(keys[j]) + ey["margin_deg"]) / 2))
+                       for j in range(n)]
+                path = [("site", nodes[0], loc(1) @ Vector((0, -max(TD["back"], dys[0] + 3), -arms[0])))]
+                for j in range(1, n + 1):
+                    path.append(("site", nodes[j - 1], loc(j) @ Vector((0, -dys[j - 1], -arms[j - 1]))))
+                    path.append(("site", nodes[j], Vector((0, dys[j - 1], -arms[j - 1]))))
+                path.append(("site", nodes[n], Vector((0, max(fx["at"] * L[n - 1], dys[n - 1] + 2), -arms[n - 1]))))
+                out.append({"name": f"{dg}_{fx['name']}", "digit": dg, "kind": "flex", "crosses": keys[:n],
+                            "path": path, "arms": arms})
+        return out
+
     def add(self, nd, mat, bm, mtx=None):
         """Append a finished bmesh part to rig node nd (Node or name) with material mat."""
         nd = self.by_name[nd] if isinstance(nd, str) else nd
@@ -536,6 +621,9 @@ def part_cable_bundle(b, s):
     for tg in s["targets"]:
         if "point" in tg:
             targets.append(Vector(tg["point"]))
+        elif "tendon" in tg:  # end exactly at the extensor's palm lead point (params "tendons")
+            E = b.P["tendons"]["extensor"]
+            targets.append(b.joint1_frame(tg["tendon"]) @ Vector(E["lead"].get(tg["tendon"], E["lead"]["default"])))
         else:
             f = b.A["fingers"][tg["finger"]]
             targets.append(b.finger_frame(f) @ Vector((tg["local"][0], tg["local"][1], tg["z"] - f["mcp"][2])))
@@ -662,6 +750,58 @@ def part_thumb_chain(b, s):
     b.phalanx_shell(tdist, L3, w * tp[1], w * tp[2], t * tp[1], t * s["tip_t"], tip=True)
 
 
+def part_tendons(b, s):
+    """Visible extensor cables that follow the rig (params "tendons", one source with the MJCF tendons).
+    Per digit: the cable is cut into one rigid piece per rig node. A piece runs along its own segment and
+    then wraps FORWARD around the next joint's guide pulley by that joint's max flex (arc radius = the
+    tendon lever arm). At rest the arc hides under the next piece / inside the next shell; when the
+    joint flexes by q, the first q degrees of arc fill the gap exactly (cable seen wrapping the pulley).
+    Pieces: palm (lead from the bundle end to joint 1 + arc 1), seg1 (+ arc 2), seg2 (+ arc 3).
+    Keys: mats [palm, seg1, seg2], radius [palm, seg1, seg2] (mm), thumb_scale (x radius on the thumb),
+    radial, step, strands, pitch, groove_depth (rope look), arc_step (deg), arc_extra (deg past max flex),
+    collar {mat, mat_thumb?, pad, len, segs} (guide collar at mid seg1), ferrule {mat, r, len, segs}
+    (collar over the bundle end at the lead point). Set "collide": false: cables are visual in the lab
+    (the MJCF tendons do the work)."""
+    TD = b.P["tendons"]
+    E = TD["extensor"]
+    for dg in TD["digits"]:
+        nodes, t, L, keys = b.digit(dg)
+        e = [a * t for a in E["arm"]]
+        k = s.get("thumb_scale", 1.0) if dg == "thumb" else 1.0
+        loc = lambda j: b.by_name[nodes[j]].local  # noqa: E731
+
+        def arc(j):
+            hi = b.joint_max(keys[j - 1]) + s.get("arc_extra", 5)
+            n = max(2, int(math.ceil(hi / s.get("arc_step", 8))))
+            return [loc(j) @ R(-hi * i / n, 'X') @ Vector((0, 0, e[j - 1])) for i in range(1, n + 1)]
+
+        lead = loc(1) @ Vector(E["lead"].get(dg, E["lead"]["default"]))
+        top1 = loc(1) @ Vector((0, 0, e[0]))
+        gd = E.get("guide", {}).get(dg)
+        mid = [loc(1) @ Vector(gd)] if gd else [lead.lerp(top1, 0.5)]
+        pieces = [(nodes[0], [lead] + mid + [top1] + arc(1))]
+        for j in (1, 2):
+            p0 = Vector((0, 0, e[j - 1]))
+            p1 = loc(j + 1) @ Vector((0, 0, e[j]))
+            pieces.append((nodes[j], [p0, p0.lerp(p1, 0.5), p1] + arc(j + 1)))
+        for i, (nd, pts) in enumerate(pieces):
+            b.add(nd, s["mats"][i], rope(pts, s["radius"][i] * k, s["radial"], s["step"], s["strands"],
+                                         s["pitch"], s["groove_depth"]))
+        fe = s.get("ferrule")
+        if fe:
+            d = (mid[0] - lead).normalized()
+            b.add(nodes[0], fe["mat"], ecyl(fe["r"] * k, fe["r"] * k, fe["len"], fe["segs"], 0.3, 1),
+                  T(*lead) @ Vector((0, 1, 0)).rotation_difference(d).to_matrix().to_4x4())
+        co = s.get("collar")
+        if co:
+            p0, p1 = Vector((0, 0, e[0])), loc(2) @ Vector((0, 0, e[1]))
+            d = (p1 - p0).normalized()
+            r = s["radius"][1] * k + co["pad"]
+            mat = co.get("mat_thumb", co["mat"]) if dg == "thumb" else co["mat"]
+            b.add(nodes[1], mat, ecyl(r, r, co["len"], co["segs"], 0.3, 1),
+                  T(*p0.lerp(p1, 0.5)) @ Vector((0, 1, 0)).rotation_difference(d).to_matrix().to_4x4())
+
+
 def build_parts(b):
     """Run every entry of params "parts" in order (dispatch on "type")."""
     g = globals()
@@ -669,6 +809,7 @@ def build_parts(b):
         fn = g.get("part_" + spec["type"])
         if fn is None:
             raise ValueError("unknown part type: " + spec["type"])
+        b.cur_spec = spec  # read by lab/export_mjcf.py ("collide": false -> visual-only geoms)
         fn(b, spec)
 
 

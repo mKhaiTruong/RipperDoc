@@ -45,3 +45,6 @@ Parking lot for ideas. Status: 💭 idea · 🔬 experimenting · ✅ done · �
 - 💭 **MyoSuite** (MyoHand/MyoArm, human musculoskeletal in MuJoCo) as "human-like" reference instead of a robot hand; fits the medicine dream.
 - 💭 Massive parallel sim / RL (Isaac Lab, MJX / MuJoCo Playground) for learned grasping — later, on rented GPU (Colab / RunPod). Keyword: OpenAI Dactyl, domain randomization.
 - ❌ "Shadow skeleton + RD-H3 skin": rejected after lab v0 — failures come from the shell geometry (thick fingers, no joint clearance), not the kinematics.
+
+## Feedback loop (user ↔ Claude)
+- 💭 **Pick-and-note tool in the MuJoCo viewer** (2026-12-14): double-click a part, press `F`, type a note → append `{geom, body, pose, note}` to `assets-pipeline/lab/feedback.jsonl`, and agents read it as the fix list. Reason: describing 3D mesh problems in chat is slow and imprecise. Until it exists: viewer Label = Geom/Selection (names) + an annotated screenshot.

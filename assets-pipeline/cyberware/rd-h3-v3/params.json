@@ -3,7 +3,7 @@
   "id": "rd-h3-v3",
   "name": "Hexline Grip",
   "organ": "hand",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "units": "mm, deg (design frame: X thumb side, Y fingers, Z dorsal; see SCHEMA.md)",
   "export": {
     "glb": "frontend/public/models/cyber-hand-mk3-v3.glb",
@@ -680,7 +680,7 @@
     },
     {
       "type": "cable_bundle",
-      "_what": "extensor tendons",
+      "_what": "extensor tendons, palm run (ends at each extensor's lead point; continues on the fingers in part 'tendons')",
       "mat": "cable_yellow",
       "radius": 4.6,
       "radial_segments": 14,
@@ -714,43 +714,19 @@
       },
       "targets": [
         {
-          "finger": "little",
-          "local": [
-            0,
-            -8
-          ],
-          "z": 15.5
+          "tendon": "little"
         },
         {
-          "finger": "ring",
-          "local": [
-            0,
-            -8
-          ],
-          "z": 15.5
+          "tendon": "ring"
         },
         {
-          "finger": "middle",
-          "local": [
-            0,
-            -8
-          ],
-          "z": 15.5
+          "tendon": "middle"
         },
         {
-          "finger": "index",
-          "local": [
-            0,
-            -8
-          ],
-          "z": 15.5
+          "tendon": "index"
         },
         {
-          "point": [
-            26.0,
-            18.0,
-            12.0
-          ]
+          "tendon": "thumb"
         }
       ]
     },
@@ -1222,6 +1198,42 @@
       ],
       "tip_t": 0.6,
       "flex_scale": 2
+    },
+    {
+      "type": "tendons",
+      "_what": "extensor cables on the fingers, one rigid piece per rig node + guide-pulley arcs (see parts_lib part_tendons)",
+      "collide": false,
+      "mats": [
+        "cable_yellow",
+        "cable_yellow",
+        "joint_black"
+      ],
+      "radius": [
+        2.0,
+        2.0,
+        1.4
+      ],
+      "thumb_scale": 1.15,
+      "radial": 10,
+      "step": 2.0,
+      "strands": 3,
+      "pitch": 7.0,
+      "groove_depth": 0.13,
+      "arc_step": 8,
+      "arc_extra": 5,
+      "collar": {
+        "mat": "joint_black",
+        "mat_thumb": "shell_grey",
+        "pad": 0.8,
+        "len": 3.5,
+        "segs": 14
+      },
+      "ferrule": {
+        "mat": "joint_black",
+        "r": 5.3,
+        "len": 5.0,
+        "segs": 18
+      }
     }
   ],
   "lab": {
@@ -1259,6 +1271,89 @@
         -15,
         60
       ]
+    }
+  },
+  "tendons": {
+    "_what": "V1 step Tendon: cables that drive the fingers. One source for the glb cables (part 'tendons') and the MuJoCo spatial tendons (lab/export_mjcf.py). Per digit 4 cables for 3 joints: 1 extensor (dorsal, yellow, opens) + 3 flexors (palmar, hidden inside the shells, close). Arms = lever arm at each joint as a fraction of the digit thickness t.",
+    "digits": [
+      "index",
+      "middle",
+      "ring",
+      "little",
+      "thumb"
+    ],
+    "extensor": {
+      "_what": "wraps a guide pulley of radius arm*t at joints 1..3 (MCP/PIP/DIP, thumb CMC/MCP/IP), inserts on the distal segment at insert*L3. lead = palm anchor (bundle end) in the joint-1 frame, mm; guide = optional extra palm point between lead and joint 1",
+      "arm": [
+        0.68,
+        0.58,
+        0.5
+      ],
+      "insert": 0.3,
+      "lead": {
+        "default": [
+          0,
+          -8,
+          12.0
+        ],
+        "thumb": [
+          -17.6,
+          -0.2,
+          9.0
+        ]
+      },
+      "guide": {
+        "_what": "optional palm guide point per digit (joint-1 frame, mm): the thumb cable comes in from the side, the guide sits on the thumb axis above the CMC ball so the cable wraps the CMC pulley",
+        "thumb": [
+          0,
+          4,
+          12.5
+        ]
+      }
+    },
+    "flexors": [
+      {
+        "name": "fi",
+        "_what": "intrinsic: crosses joint 1, inserts on segment 1",
+        "insert": 1,
+        "arm": [
+          0.36
+        ],
+        "at": 0.4
+      },
+      {
+        "name": "fs",
+        "_what": "superficial: crosses joints 1-2, inserts on segment 2",
+        "insert": 2,
+        "arm": [
+          0.3,
+          0.3
+        ],
+        "at": 0.4
+      },
+      {
+        "name": "fp",
+        "_what": "deep: crosses joints 1-3, inserts on segment 3",
+        "insert": 3,
+        "arm": [
+          0.24,
+          0.24,
+          0.34
+        ],
+        "at": 0.4
+      }
+    ],
+    "eyelet": {
+      "_what": "flexor eyelets: distance from the joint along the bone = max(min, arm*tan((max flex + margin_deg)/2)) mm",
+      "min": 2.5,
+      "margin_deg": 30
+    },
+    "back": 20.0,
+    "drive": {
+      "_what": "tendon servo per cable (pull only): force = kp*(ctrl + L0 - length) - kv*velocity, clamped to [-fmax, 0]; ctrl = length change vs rest (m)",
+      "kp": 40000,
+      "kv": 600,
+      "fmax": 200
     }
   }
 }

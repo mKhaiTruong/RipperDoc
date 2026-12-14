@@ -340,3 +340,98 @@ def pinch_ik(m, prof, finger, iters=250, seeds=None):
     return {j: float(qq) for j, qq in zip(J, q)}, {"kin_tip_dist_mm": round(dist * 1000, 2),
                                                   "kin_max_pen_mm": round(pen * 1000, 2),
                                                   "pinch_pair": list(pinch_pair)}
+
+
+# ============================================================================ tendon drive (M5, v3.1)
+# export_mjcf.py writes BOTH actuator sets: a_<joint> position motors and t_<tendon> pull-only tendon
+# servos (ctrl = length change vs rest, m). set_drive picks one at run time.
+def tendon_acts(m):
+    return [a for a in range(m.nu) if m.actuator_trntype[a] == mujoco.mjtTrn.mjTRN_TENDON]
+
+
+def joint_acts(m):
+    return [a for a in range(m.nu) if m.actuator_trntype[a] == mujoco.mjtTrn.mjTRN_JOINT]
+
+
+def rest_tendon_lengths(m):
+    d = mujoco.MjData(m)
+    for j, q in hold_targets(m, hinge_ids(m)).items():
+        d.qpos[m.jnt_qposadr[j]] = q
+    mujoco.mj_fwdPosition(m, d)
+    return d.ten_length.copy()
+
+
+def tendon_rest_bias(m):
+    """Set each tendon servo's rest length L0 exactly (MuJoCo path at the rest pose), so ctrl 0 = rest.
+    Returns {tendon: (exported L0 mm, exact L0 mm)} (export_mjcf computes L0 analytically)."""
+    L = rest_tendon_lengths(m)
+    out = {}
+    for a in tendon_acts(m):
+        t = m.actuator_trnid[a, 0]
+        kp = -m.actuator_biasprm[a, 1]
+        if kp <= 0:
+            continue
+        out[m.tendon(t).name] = (round(m.actuator_biasprm[a, 0] / kp * 1000, 2), round(L[t] * 1000, 2))
+        m.actuator_biasprm[a, 0] = kp * L[t]
+    return out
+
+
+def set_drive(m, mode, prof=None, keep_extra=True):
+    """mode "joint": zero the tendon servos (tendons stay as passive cables, no force).
+    mode "tendon": zero the joint motors of the flexion hinges (and of the extra thumb DOF unless
+    keep_extra). Call tendon_rest_bias(m) first for the tendon mode."""
+    if mode == "joint":
+        off = tendon_acts(m)
+    elif mode == "tendon":
+        prof = prof or profile(m)
+        extra = set(prof["extra_thumb"]) if keep_extra else set()
+        off = [a for a in joint_acts(m) if m.actuator_trnid[a, 0] not in extra]
+    else:
+        raise ValueError("drive must be joint|tendon")
+    for a in off:
+        m.actuator_gainprm[a, :] = 0
+        m.actuator_biasprm[a, :] = 0
+    return off
+
+
+def tendon_lengths_at(m, targets):
+    """Tendon lengths (m) at a pose: hold pose + targets {jid: q}."""
+    d = mujoco.MjData(m)
+    for j, q in {**hold_targets(m, hinge_ids(m)), **targets}.items():
+        d.qpos[m.jnt_qposadr[j]] = q
+    mujoco.mj_fwdPosition(m, d)
+    return d.ten_length.copy()
+
+
+def tendon_ctrl(m, targets, L0=None):
+    """{actuator id: ctrl} (length change vs rest) that makes every tendon servo aim at `targets` pose."""
+    L0 = rest_tendon_lengths(m) if L0 is None else L0
+    L = tendon_lengths_at(m, targets)
+    return {a: float(L[m.actuator_trnid[a, 0]] - L0[m.actuator_trnid[a, 0]]) for a in tendon_acts(m)}
+
+
+def tendon_moments(m, d, eps=1e-4):
+    """d(length)/d(q) for every tendon x hinge (m/rad), finite differences at d's current qpos."""
+    q0 = d.qpos.copy()
+    mujoco.mj_fwdPosition(m, d)
+    L0 = d.ten_length.copy()
+    hs = hinge_ids(m)
+    M = np.zeros((m.ntendon, len(hs)))
+    for k, j in enumerate(hs):
+        d.qpos[:] = q0
+        d.qpos[m.jnt_qposadr[j]] += eps
+        mujoco.mj_fwdPosition(m, d)
+        M[:, k] = (d.ten_length - L0) / eps
+    d.qpos[:] = q0
+    mujoco.mj_fwdPosition(m, d)
+    return M, hs
+
+
+def tendon_path(m, d, t):
+    """World points of tendon t's path + labels (site name or wrap geom name)."""
+    pts, lab = [], []
+    for w in range(d.ten_wrapadr[t], d.ten_wrapadr[t] + d.ten_wrapnum[t]):
+        obj = int(np.ravel(d.wrap_obj)[w])
+        pts.append(d.wrap_xpos.reshape(-1, 3)[w].copy())
+        lab.append(m.geom(obj).name if obj >= 0 else "site")
+    return pts, lab

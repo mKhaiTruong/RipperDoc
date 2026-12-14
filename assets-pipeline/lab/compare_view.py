@@ -15,6 +15,12 @@ excluded, every contact you see is a real collision between parts that should no
 --pose pinch: open -> thumb-index pinch -> open -> thumb-middle pinch (6 s), targets from the M4 test
 (handlab.pinch_ik, computed per hand at start-up, a few seconds). Shadow's coupled J1/J2 tendon
 actuator gets the sum of both targets, so its pinch is approximate in the viewer.
+--drive tendon (RD hand only; Shadow keeps its own drive): the RD hand's joint motors of the flexion
+hinges are switched off and its fingers move ONLY through the cable servos (export_mjcf "tendons":
+yellow = extensor, cyan = flexors; a cable turns red as its tension rises). Thumb abduction/rotation
+stay on their joint motors. Press T (transparent) to see the palmar flexors inside the shells.
+  $PY assets-pipeline/lab/compare_view.py --hand assets-pipeline/lab/out/rd-h3-v3/hand.xml --drive tendon
+--drive joint (default) = the old per-joint position motors; the tendons are then passive cables.
 No ffmpeg/imageio here, so --record writes frame_###.png + sheet.png (6 frames, Shadow left / RD right).
 """
 import math
@@ -90,7 +96,31 @@ def pinch_poses(m, sources):
     return out
 
 
-def controller(m, pinch_sources=None):
+def setup_drive(m, mode):
+    """RD hand ("rd_" actuators): mode joint -> tendon servos off; mode tendon -> flexion joint motors off,
+    tendon servos aim at rest at ctrl 0 (exact rest lengths). Returns the RD tendon servo ids."""
+    rd_t = [a for a in hl.tendon_acts(m) if m.actuator(a).name.startswith("rd_")
+            and m.wrap_type[m.tendon_adr[m.actuator_trnid[a, 0]]] != mujoco.mjtWrap.mjWRAP_JOINT]
+    if not rd_t:
+        if mode == "tendon":
+            raise SystemExit("--drive tendon: this hand has no tendons (export it from params with a 'tendons' block)")
+        return []
+    L0 = hl.rest_tendon_lengths(m)
+    for a in rd_t:
+        m.actuator_biasprm[a, 0] = -m.actuator_biasprm[a, 1] * L0[m.actuator_trnid[a, 0]]
+    if mode == "joint":
+        off = rd_t
+    else:
+        extra = set(hl.profile(m, "rd_")["extra_thumb"])
+        off = [a for a in hl.joint_acts(m) if m.actuator(a).name.startswith("rd_")
+               and m.actuator_trnid[a, 0] not in extra]
+    for a in off:
+        m.actuator_gainprm[a, :] = 0
+        m.actuator_biasprm[a, :] = 0
+    return rd_t if mode == "tendon" else []
+
+
+def controller(m, pinch_sources=None, rd_tendon=()):
     profs = [hl.profile(m, "ref_"), hl.profile(m, "rd_")]
     joints = hl.hinge_ids(m)
     hold = hl.hold_targets(m, joints)
@@ -105,20 +135,38 @@ def controller(m, pinch_sources=None):
     if pinch_sources:
         poses = [{**hold, **p} for p in pinch_poses(m, pinch_sources)]
 
+    # spatial tendon servos: ctrl = length change; precompute rest -> goal per pose, ramp with s
+    L0 = hl.rest_tendon_lengths(m)
+    goal_dl = [{a: float(hl.tendon_lengths_at(m, p)[m.actuator_trnid[a, 0]] - L0[m.actuator_trnid[a, 0]])
+                for a in rd_tendon} for p in poses]
+    base_rgba = {a: m.tendon_rgba[m.actuator_trnid[a, 0]].copy() for a in rd_tendon}
+
     def act_target(a, tg):
         if m.actuator_trntype[a] == mujoco.mjtTrn.mjTRN_JOINT:
             return tg[m.actuator_trnid[a, 0]]
         if m.actuator_trntype[a] == mujoco.mjtTrn.mjTRN_TENDON:
             t = m.actuator_trnid[a, 0]
             adr, n = m.tendon_adr[t], m.tendon_num[t]
+            if m.wrap_type[adr] != mujoco.mjtWrap.mjWRAP_JOINT:
+                return 0.0  # spatial tendon servo (RD cables): driven only in --drive tendon (rd_set)
             return sum(m.wrap_prm[w] * tg[m.wrap_objid[w]] for w in range(adr, adr + n))
         return 0.0
+
+    rd_set = set(rd_tendon)
 
     def ctrl(d, t):
         s = 0.5 - 0.5 * math.cos(2 * math.pi * t / CYCLE)
         goal = poses[int(t // CYCLE) % len(poses)]
         tg = {j: hold[j] + s * (goal[j] - hold[j]) for j in joints}
+        k = int(t // CYCLE) % len(poses)
+        for a in rd_tendon:
+            d.ctrl[a] = s * goal_dl[k][a]
+            ten = m.actuator_trnid[a, 0]
+            w = min(1.0, -float(d.actuator_force[a]) / 15.0)  # red as tension rises (15 N = full red)
+            m.tendon_rgba[ten, :3] = (1 - w) * base_rgba[a][:3] + w * np.array([1.0, 0.1, 0.05])
         for a in range(m.nu):
+            if a in rd_set:
+                continue
             v = act_target(a, tg)
             if m.actuator_ctrllimited[a]:
                 v = min(max(v, m.actuator_ctrlrange[a, 0]), m.actuator_ctrlrange[a, 1])
@@ -134,7 +182,9 @@ def main():
     m = build(hand, ref)
     d = mujoco.MjData(m)
     pinch = "--pose" in args and args[args.index("--pose") + 1] == "pinch"
-    ctrl, hold = controller(m, [(ref, "ref_"), (hand, "rd_")] if pinch else None)
+    drive = args[args.index("--drive") + 1] if "--drive" in args else "joint"
+    rd_tendon = setup_drive(m, drive)
+    ctrl, hold = controller(m, [(ref, "ref_"), (hand, "rd_")] if pinch else None, rd_tendon)
     for j, q in hold.items():
         d.qpos[m.jnt_qposadr[j]] = q
     mujoco.mj_forward(m, d)
@@ -181,7 +231,8 @@ def main():
         v.cam.lookat[:], v.cam.distance = cam.lookat, cam.distance
         try:
             v.set_texts((mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT,
-                         "LEFT: Shadow Hand (reference)", "RIGHT: " + os.path.basename(os.path.dirname(hand))))
+                         "LEFT: Shadow Hand (reference)", "RIGHT: " + os.path.basename(os.path.dirname(hand))
+                         + ("  [TENDON drive: cables only, T = transparent]" if drive == "tendon" else "")))
         except Exception:  # noqa: BLE001  (older viewers have no overlay text)
             pass
         t0 = time.time()

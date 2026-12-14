@@ -43,13 +43,23 @@ Build: `build_cyberware.py -- <params.json>` (see `assets-pipeline/tools/README.
 
 ## parts (one object per entry)
 
-Common keys: `type`, `mat`, `node` (default `palm`), `frame` (`palm` | `mcp:<finger>` | `thumb_cmc`), `xf` (ops `["T",x,y,z]`, `["R",deg,"X|Y|Z"]`, `["S",x,y,z]`, applied left to right like a matrix product), `mirror_x` (also emit the X-mirrored copy, only for X-symmetric parts), `bolts [[x,y,z]]` + `bolt_r` (bolt heads in the part frame). Keys starting with `_` (e.g. `_what`) are comments and are ignored.
+Common keys: `type`, `mat`, `node` (default `palm`), `collide` (default true; false = visual only in the MJCF), `frame` (`palm` | `mcp:<finger>` | `thumb_cmc`), `xf` (ops `["T",x,y,z]`, `["R",deg,"X|Y|Z"]`, `["S",x,y,z]`, applied left to right like a matrix product), `mirror_x` (also emit the X-mirrored copy, only for X-symmetric parts), `bolts [[x,y,z]]` + `bolt_r` (bolt heads in the part frame). Keys starting with `_` (e.g. `_what`) are comments and are ignored.
 
-Types: `box`, `tapered_box`, `elliptic_cylinder`, `sphere`, `palm_chassis`, `wrist_connector`, `cable_bundle`, `dorsal_plate`, `metacarpals`, `palm_plates`, `finger_chains`, `thumb_chain`. See the parts_lib docstring for the keys of each type.
+Types: `box`, `tapered_box`, `elliptic_cylinder`, `sphere`, `palm_chassis`, `wrist_connector`, `cable_bundle`, `dorsal_plate`, `metacarpals`, `palm_plates`, `finger_chains`, `thumb_chain`, `tendons`. See the parts_lib docstring for the keys of each type.
 
 `palm_chassis` and `palm_plates` accept an optional `outline` that overrides `anatomy.palm_outline` (e.g. a palmar half pulled back behind the knuckles).
 
 Required for a working hand: `finger_chains` and `thumb_chain` (they create the rig nodes). Everything else is optional.
+
+## tendons (optional, RD-H3 v3.1)
+
+Cables that drive the fingers. One block feeds both the glb cables (part `tendons`) and the MuJoCo tendons (`lab/export_mjcf.py`), through `parts_lib Build.tendon_routes()`. Without it, the build is the same as before.
+
+- `digits`: which digits get cables (`index` … `little`, `thumb`). Each digit has 3 joints: MCP/PIP/DIP (thumb: CMC/MCP/IP). `t` = digit thickness.
+- `extensor`: dorsal cable, crosses all 3 joints over guide pulleys of radius `arm[j] × t` (constant lever), inserts on the distal segment at `insert × L3`. `lead` = palm anchor in the joint-1 frame (mm), `default` or per digit; `guide` = optional extra palm point per digit.
+- `flexors`: palmar cables `[{name, insert (segment 1..3), arm [per crossed joint] (× t), at}]`. They run through eyelet sites placed `max(eyelet.min, arm × tan((max flex + eyelet.margin_deg)/2))` mm before and after each joint, so the cable stays on the palmar side over the whole range. `back` = mm behind joint 1 where the cable starts.
+- `drive {kp N/m, kv N·s/m, fmax N}`: one pull-only servo per cable. `ctrl` = length change vs rest (m).
+- Part `tendons` (keys in the parts_lib docstring) draws the extensors: one rigid rope piece per rig node plus an arc around the next pulley, `"collide": false`. A `cable_bundle` target `{"tendon": "<digit>"}` ends at that digit's lead point.
 
 ## lab (optional)
 

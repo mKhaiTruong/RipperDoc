@@ -72,3 +72,79 @@ abducting first.
 - The opposition rotation runs near its 60° limit in every pinch. If the user wants a more human thumb
   (~20° axial rotation), the abduction axis or the thumb `roll` has to change instead.
 - Fingers still have no abduction (spread).
+
+---
+
+# RD-H3 v3.1: Tendon step (2026-12-14), same variant, version 3.1.0
+
+Goal: the yellow cables do the work. Before this step they were decoration welded to `palm`, and per-joint motors
+moved the fingers. Baseline = the committed step A (c8f4265).
+
+## Design (plain words)
+
+- **4 cables per digit for 3 joints**, like a real hand: 1 extensor (the yellow cable, on the back, opens the
+  digit) and 3 flexors on the palm side (close it). `fi` = "intrinsic" (stops at the 1st segment), `fs` =
+  "superficial" (stops at the 2nd), `fp` = "deep" (runs to the fingertip). Why 4: a cable can only pull. To hold
+  3 joints still you need one more cable than joints, pulling against each other (Jacobsen's n+1 rule). With
+  4 cables each finger has one exact pose for any set of cable lengths. The lab checks this ("force-closure
+  margin" > 0 at rest and at full flex for every digit).
+- **Extensor = yellow cable over guide pulleys.** At each joint it wraps a pulley coaxial with the hinge, so its
+  lever stays constant (MCP 0.68 t ≈ 10.5 mm, PIP 0.58 t, DIP 0.50 t). The lever gets smaller toward the tip.
+  That difference is what lets the 4 cables lock all 3 joints.
+- **Flexors are hidden** inside the shells, like a human flexor sheath under the palm plates. A pulley cannot
+  hold a cable on the inner side of a bend: the cable would cut the corner. So they run through **eyelets**
+  placed far enough from each joint (`arm·tan((max flex+30°)/2)`) that the two eyelets never meet. The lever
+  starts at `arm` and grows with flexion, always on the palm side. First try had the eyelets 2.5 mm from the
+  joint: they crossed, the cable got longer again past ~50° (204 wrong-side readings), and the fist failed.
+- **Thumb:** the same 4 cables drive CMC flex, MCP and IP. Abduction and rotation (step A) **stay on joint
+  motors**. The thumb cable comes in from the side of the ball housing, so a palm **guide** point sits on
+  the thumb axis above the ball. Without it the CMC lever was only 6–7 mm, there was no force closure, and
+  thumb MCP was off by 5.1°.
+- **Drive = pull-only cable servos** (`<general>` on each spatial tendon, force ∈ [−200, 0] N, kp 40 kN/m,
+  kv 600). `ctrl` = length change vs rest (0 = rest, so the plain MuJoCo viewer is calm). To make a pose, every
+  cable is set to the length it has in that pose. Each cable pulls only if it is longer than its target.
+- **DIP/PIP coupling (Shadow J0):** not used. The 4-cable layout makes each joint independently controllable,
+  so M5 uses the same per-joint targets as M1.
+
+## Geometry (glb)
+
+- Cables follow the rig: one rope piece per node (palm lead, seg1 yellow, seg2 black "terminal tendon"). Each
+  piece wraps **forward around the next joint's pulley** by that joint's max flex (+5°). At rest the arc hides
+  under the next piece or inside the next shell. When the joint bends by q, the first q degrees of arc fill
+  the gap. In the curled check render the cable visibly wraps the knuckles, with no breaks.
+- Black ferrule where the thick palm bundle meets the thin finger cable. Black guide collar mid-proximal
+  (thumb: grey, so no new primitive).
+- After the PIP the cable is black and thin (terminal tendon). Yellow on the middle segment would have
+  added 4 more primitives (48 total).
+- Palm bundle ends now = the extensor lead points (`{"tendon": dg}`), up to 1.5 mm lower than before.
+- Cables are `"collide": false` (visual only in the lab). The MuJoCo tendons do the mechanics, and a cable
+  hull would fake jams.
+
+## Metrics
+
+| | step A (c8f4265) | v3.1 tendon |
+|---|---|---|
+| M1 fist (joint drive) | PASS 1.1° | PASS 1.1° |
+| M2 collisions | 0 | 0 |
+| M3 ROM | PASS | PASS |
+| M4a / M4b pinch | 1.9 / 2.2 mm | 2.29 / 2.23 mm (PASS; palm bundle hull moved slightly) |
+| **M5a tendon-only fist** | — | **PASS 2.5°** (thumb CMC 46.6/45, MCP 47.8/49.5; fingers ≤ 0.3°), 0 collisions |
+| **M5b open with extensors** | — | **PASS 0.2°**, 0 collisions |
+| M5c length change rest→full flex | — | ext +43/+44/+43/+38/+33 mm (index/middle/ring/little/thumb); fp −31/−32/−31/−27/−21; fs −26..−11; fi −14..−6 |
+| M5c wrong-side levers | — | 0 (sweeps: whole digit + each joint alone, 11 steps) |
+| M5c force-closure margin rest / full | — | fingers .26–.41 / .15, thumb .28 / .27 |
+| M5c max bend | — | PIP pulley 104° (= PIP flex, cable wrapped on the pulley), thumb palm guide 88°, MCP pulley 85° |
+| IoU dorsal/palm/side/mean | .618/.635/.599/.617 | .618/.635/.606/**.620** |
+| tris / prims / bytes | 40,140 / 39 / 717 KB | **47,640 / 44** / 862 KB |
+
+Primitives 44 > 40: +4 yellow cable pieces on the `<finger>_prox` nodes and +1 on `thumb_meta`. Every other new
+piece reuses a material its node already has (black on mid/palm/prox, grey collar on the thumb). Fewer would
+mean grey or black cables on the fingers.
+
+## Open
+
+- At rest the black DIP arc shows as a small hook going into the fingertip shell. It reads as "cable enters
+  the tip". Hide it if the user dislikes it (shorter arc_extra / insert lower).
+- Little-finger `fs` carries 9 N at the fist hold (light palm contact). Info only.
+- The thumb guide bends the cable 88°. A real cable wants a bigger radius there, so a pulley could replace
+  the point guide.
