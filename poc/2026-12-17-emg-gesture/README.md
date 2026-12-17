@@ -1,6 +1,7 @@
 # POC: EMG → cử chỉ → RD-H3
 
-> Ngày: 2026-12-17 · Commit: `ca9b9de` · Idea: docs/IDEAS.md › **EMG → hand** · Trạng thái: 📝 thẻ đã viết, **chưa chạy**, chờ Khuê duyệt
+> Ngày: 2026-12-17 · Idea: docs/IDEAS.md › **EMG → hand** · Trạng thái: 📝 thẻ v2 (DB5 + Kaggle + TinyMyo), Khuê duyệt 2026-12-17, **chưa chạy**
+> v1 dùng DB1 + chạy máy nhà. Đổi **trước khi có bất kỳ số nào**, vì: TinyMyo đã được finetune trên DB5, và Khuê dùng 4G nên mọi thứ nặng phải nằm trên Kaggle.
 
 **Cần POC vì:** cơ chế mới hoàn toàn trong repo (tín hiệu sinh học, classifier), chưa có số nào.
 
@@ -9,72 +10,73 @@
 | Mục | Nội dung |
 |---|---|
 | Giả thuyết | Từ 200 ms tín hiệu EMG cẳng tay, model **riêng cho từng người** phân biệt được 5 lớp (nghỉ, nắm, chỉ, xoè, pinch) với macro-F1 trung bình ≥ 0.80 trên các lần lặp chưa thấy |
-| Baseline | Repo chưa có gì. Mốc sàn: luôn đoán lớp đông nhất. Baseline thật: feature RMS + waveform length mỗi kênh → **LDA** và **Random Forest**, tự đo trên cùng split |
-| Thử | 1D-CNN nhỏ trên cùng cửa sổ (Chặng 2) |
-| Metric chính | Macro-F1 theo cửa sổ: tính từng người, rồi lấy trung bình 10 người |
-| Guardrail | (a) người tệ nhất ≥ 0.60; (b) lúc nghỉ, sau khi làm mượt, tay động nhầm ≤ 5 % cửa sổ; (c) độ trễ ra quyết định ≤ 300 ms (gồm cửa sổ + làm mượt + tính toán, chỉ dùng dữ liệu quá khứ) |
+| Baseline | Mốc sàn: luôn đoán lớp đông nhất. Baseline thật: RMS + waveform length mỗi kênh → **LDA** và **Random Forest** |
+| Thử | (1) **1D-CNN** nhỏ tự train · (2) **TinyMyo** pretrained, finetune |
+| Metric chính | Macro-F1 theo cửa sổ: tính từng người (gộp 6 fold), rồi lấy trung bình 10 người |
+| Guardrail | (a) người tệ nhất ≥ 0.60; (b) lúc nghỉ, sau làm mượt, tay động nhầm ≤ 5 % cửa sổ; (c) độ trễ ra quyết định ≤ 300 ms (cửa sổ + làm mượt + tính toán, chỉ dùng dữ liệu quá khứ) |
 | Ngưỡng GO | Model tốt nhất đạt macro-F1 ≥ 0.80 **và** cả 3 guardrail |
-| Chọn CNN khi | Hơn model cổ điển tốt nhất ≥ 0.03 macro-F1 **và** thắng ở ≥ 7/10 người. Không thì dùng model cổ điển |
-| NO-GO | Model tốt nhất < 0.60 sau Chặng 2 |
+| Chọn model phức tạp hơn khi | Hơn model đơn giản tốt nhất ≥ 0.03 macro-F1 **và** thắng ở ≥ 7/10 người. Thứ tự đơn giản → phức tạp: LDA, RF, CNN, TinyMyo |
+| NO-GO | Model tốt nhất < 0.60 |
 | Ở giữa | 🔁 ITERATE: đúng 1 thay đổi, tối đa 1 vòng |
-| Ngân sách | $0 API · tải khoảng 230 MB · chỉ CPU, tối đa 30 phút máy chạy · 1 agent |
+| Ngân sách | $0 · Kaggle bản miễn phí, tối đa 3 giờ GPU cho cả bảng |
 
 Các ngưỡng là đề xuất của Claude cho một demo, không phải chuẩn y tế.
 
-## 2. Dữ liệu: Ninapro DB1
+## 2. Dữ liệu: Ninapro DB5
 
 | | |
 |---|---|
-| Nguồn | https://ninapro.hevs.ch/instructions/DB1.html, zip theo từng người, link trực tiếp, không cần tài khoản |
-| Dung lượng | s1 / s2 / s3 / s27 = 20.7 / 25.8 / 23.1 / 21.8 MB |
-| Nội dung | 27 người không khuyết chi, 52 cử chỉ + nghỉ, 10 lần lặp, 10 điện cực, 22 cảm biến găng tay, 100 Hz |
-| **License** | ⚠️ **Không thấy ghi** trên trang chủ và trang DB1, code, publications (đọc 2026-12-17). Chỉ yêu cầu trích dẫn paper. Trang lưu trữ cũ (Idiap) ghi công khai "for academic purposes" |
-| Cách xử lý | Dùng cho học tập / nghiên cứu. **Không commit data** hay đoạn tín hiệu nào (repo public, `.gitignore` đã chặn). Trích dẫn paper. Muốn đưa data hoặc model đã train vào app public / bán → hỏi nhóm Ninapro trước |
+| Nguồn | https://ninapro.hevs.ch/instructions/DB5.html, link trực tiếp, không cần tài khoản. `https://ninapro.hevs.ch/files/DB5_Preproc/s<1..10>.zip` |
+| Dung lượng | 10 file, tổng 201 MB (tải từ Kaggle, không qua máy Khuê) |
+| Nội dung | 10 người không khuyết chi, 52 cử chỉ + nghỉ, 6 lần lặp (khoảng 5 s, nghỉ 3 s), 2 vòng Myo = 16 kênh, 200 Hz |
+| **License data** | ⚠️ Trang không hiển thị license. Trong mã HTML có dòng **bị ẩn** (comment) "Creative Commons Attribution No Derivatives 4.0". Xử lý: học tập / nghiên cứu, trích dẫn, **không commit và không đăng lại data** hay đoạn tín hiệu nào |
+| Trích dẫn | Pizzolato et al., "Comparison of six electromyography acquisition setups on hand movement classification tasks", *PLOS ONE* 2017 |
 
-Trích dẫn (trang DB1 yêu cầu): Atzori et al., *Scientific Data* 2014; Atzori et al., *IEEE TNSRE* 2014; "Building the NINAPRO Database".
+**Lớp** (theo hình `SData_Movements.png` của Ninapro): nghỉ = Rest · xoè = B5 (abduction of all fingers) · nắm = B6 (fist) · chỉ = B7 (pointing index) · pinch = C15 (tip pinch grasp).
 
-**Lớp** (theo hình `SData_Movements.png` của Ninapro):
+**Chia dữ liệu:** xoay vòng theo lần lặp, 6 fold. Mỗi fold: 1 lần lặp để test, 1 để dev (chọn epoch, làm mượt), 4 để train. Lý do: 1 lần lặp test duy nhất chỉ có 40 lượt cử chỉ cho cả 10 người, quá ít. Paper TinyMyo dùng train 1-3-4-6, val 2, test 5 trên đủ 52 cử chỉ, nên **số của mình không so trực tiếp với số trong paper được**.
+**Cửa sổ:** 200 ms (40 mẫu), bước 50 ms, không vắt qua ranh giới cử chỉ hoặc lần lặp. Nhãn `restimulus` / `rerepetition`. Lớp nghỉ lấy bớt cho cân, riêng guardrail (b) tính trên toàn bộ đoạn nghỉ của test.
+**Lọc / chuẩn hoá:** chỉ tính thống kê trên train, và lọc kiểu nhân quả (không nhìn tương lai), vì đích đến là điều khiển thời gian thực.
 
-| Lớp | Cử chỉ |
+**Kiểm tra trước khi train** (`check_data.py`, sai thì dừng):
+1. Số trong `restimulus` khớp số thứ tự trong hình (có thể bị cộng dồn giữa các bài).
+2. Trường `frequency` = 200 Hz, độ dài khớp khoảng 5 s / lần lặp, đủ 6 lần lặp.
+3. Đoạn nghỉ thuộc lần lặp nào (gán theo cử chỉ ngay trước nó nếu để 0).
+4. **Bẫy khác bài đo:** pinch ở bài C, 3 cử chỉ kia ở bài B, nên model có thể nhận ra *bài đo* thay vì cử chỉ. Lấy nghỉ từ cả hai bài rồi train thử "nghỉ bài B vs nghỉ bài C". Macro-F1 > 0.70 → cảnh báo và báo thêm kết quả 4 lớp không có pinch.
+
+## 3. Model HuggingFace: TinyMyo
+
+| | |
 |---|---|
-| nghỉ | Rest |
-| xoè | B5, abduction of all fingers |
-| nắm | B6, fingers flexed together in fist |
-| chỉ | B7, pointing index |
-| pinch | C15, tip pinch grasp |
+| Weights | [`braindecode/tinymyo-pretrained`](https://huggingface.co/braindecode/tinymyo-pretrained), 3.57M tham số, 14 MB; bản gốc [`PulpBio/TinyMyo`](https://huggingface.co/PulpBio/TinyMyo) |
+| Pretrain trên | Ninapro DB6, DB7, emg2pose, ở 2 kHz (DB5 không nằm trong đó) |
+| Đầu vào | 1000 mẫu / kênh. DB5 chỉ 200 Hz nên phải nội suy |
+| **License** | **CC BY-ND 4.0**: finetune để học thì được, nhưng **không chia sẻ weights đã finetune**. Nếu GO và muốn vào app public thì phải hỏi tác giả hoặc dùng LDA / RF / CNN của mình |
+| Kỳ vọng | Vừa phải: benchmark [arXiv 2611.08199](https://arxiv.org/abs/2611.08199) báo pretrain gần như không giúp trên DB5 |
 
-**Người:** s1–s10. **Split theo lần lặp:** train 1, 3, 4, 6, 9 · dev 8, 10 (chọn tham số, làm mượt) · test 2, 5, 7 (chỉ mở 1 lần, lúc báo số).
-**Cửa sổ:** 200 ms (20 mẫu), bước 50 ms, không vắt qua ranh giới cử chỉ hoặc lần lặp. Nhãn `restimulus` / `rerepetition`. Lớp nghỉ lấy bớt cho cân với các lớp khác, riêng guardrail (b) tính trên toàn bộ đoạn nghỉ của test.
+## 4. Cách chạy (Kaggle)
 
-**Kiểm tra trước khi train** (sai thì dừng, báo lại):
-1. Số trong cột `restimulus` có khớp số thứ tự trong hình không (có thể bị cộng dồn giữa các bài).
-2. Tần số lấy mẫu 100 Hz có khớp độ dài dữ liệu không (con số này lấy từ paper khác, trang DB1 không ghi).
-3. Đoạn nghỉ được gán lần lặp nào (gán theo cử chỉ ngay trước nó nếu dữ liệu để 0).
-4. **Bẫy khác bài đo:** pinch nằm ở bài C, 3 cử chỉ kia ở bài B, nên model có thể nhận ra *bài đo* thay vì cử chỉ. Lấy nghỉ từ cả hai bài, rồi train thử "nghỉ bài B vs nghỉ bài C". Nếu macro-F1 > 0.70 thì ghi cảnh báo và báo thêm kết quả 4 lớp không có pinch.
+Notebook `kaggle_emg.ipynb` chỉ là lớp mỏng gọi CLI; mỗi lệnh viết đủ tham số. Xem notebook.
 
-## 3. Các chặng
-
-1. **Cổ điển:** tải, 4 bước kiểm tra, LDA + Random Forest. Cần `numpy`, `scipy`, `scikit-learn`.
-2. **CNN:** 1D-CNN nhỏ, 3 seed. Cần thêm `torch` bản CPU.
-3. **Demo (chỉ khi GO):** phát tín hiệu test đã ghi → dự đoán → RD-H3 v3.2 cử động trong MuJoCo, hiện nhãn thật cạnh nhãn đoán.
-
-Code ở folder này, có `.venv` riêng, không đụng code chính.
-
-**Không chứng minh được gì về:** dùng cho người lạ (cross-subject), điện cực bị lệch, mỏi cơ, đeo thật theo thời gian thực, người khuyết chi.
-
-## 4. Kết quả
+## 5. Kết quả
 
 _Chưa chạy._
 
-| | Đoán lớp đông nhất | LDA | Random Forest | 1D-CNN |
-|---|---|---|---|---|
-| Macro-F1 trung bình | | | | |
-| Người tệ nhất | | | | |
-| Động nhầm lúc nghỉ | | | | |
-| Độ trễ | | | | |
+| | Lớp đông nhất | LDA | Random Forest | 1D-CNN | TinyMyo |
+|---|---|---|---|---|---|
+| Macro-F1 trung bình | | | | | |
+| Người tệ nhất | | | | | |
+| Động nhầm lúc nghỉ | | | | | |
+| Độ trễ | | | | | |
 
 Kèm: confusion matrix, macro-F1 từng người, 3–5 lỗi tiêu biểu.
 
-## 5. Quyết định
+## 6. Quyết định
 
 _Chưa có._
+
+## 7. Để sau (không làm trong POC này)
+
+- TinyMyo train **từ đầu** (cùng kiến trúc, không pretrain): cách duy nhất đo được pretrain giúp bao nhiêu.
+- Demo tín hiệu ghi sẵn → RD-H3 trong MuJoCo: chỉ khi GO.
+- Người lạ (cross-subject), điện cực lệch, mỏi cơ, đeo thật, người khuyết chi.
