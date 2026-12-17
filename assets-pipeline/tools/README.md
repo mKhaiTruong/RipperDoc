@@ -27,6 +27,13 @@ It checks triangle and primitive counts, node names, parents and local matrices,
 Rebuilds are not byte-identical: the exporter can order a few triangle indices differently. So compare geometry, not bytes.
 Reference glb: `git show HEAD:frontend/public/models/cyber-hand-mk3.glb > ref.glb`.
 
+## check_cables.py: are the cables and finger bases clean? (~10 s, no render)
+
+```bash
+"$B" -b --factory-startup --python assets-pipeline/tools/check_cables.py -- assets-pipeline/cyberware/rd-h3-v3-2/params.json [--json out.json]
+```
+It poses the digits at 0 / 45 / 90 % flex and prints `CABLE_CHECK {...}`: cable gaps, loose arc stubs, bare colour changes, DIP bend, sleeve, plate and knuckle offsets. The keys are explained in the script docstring. Only for hands with a `tendons` block.
+
 ## score_silhouette.py: silhouette score vs the ref sheet (~4 s)
 
 ```bash
