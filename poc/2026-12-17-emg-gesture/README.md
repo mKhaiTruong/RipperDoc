@@ -1,6 +1,6 @@
 # POC: EMG → cử chỉ → RD-H3
 
-> Ngày: 2026-12-17 · Idea: docs/IDEAS.md › **EMG → hand** · Trạng thái: 📝 thẻ v2 (DB5 + Kaggle + TinyMyo), Khuê duyệt 2026-12-17, **chưa chạy**
+> Ngày: 2026-12-17 · Idea: docs/IDEAS.md › **EMG → hand** · Trạng thái: 📝 thẻ v2 (DB5 + Kaggle + TinyMyo), Khuê duyệt 2026-12-17 · Chặng 1 (LDA, RF) xong: **GO tạm thời** · CNN + TinyMyo chờ chạy trên Kaggle
 > v1 dùng DB1 + chạy máy nhà. Đổi **trước khi có bất kỳ số nào**, vì: TinyMyo đã được finetune trên DB5, và Khuê dùng 4G nên mọi thứ nặng phải nằm trên Kaggle.
 
 **Cần POC vì:** cơ chế mới hoàn toàn trong repo (tín hiệu sinh học, classifier), chưa có số nào.
@@ -28,7 +28,7 @@ Các ngưỡng là đề xuất của Claude cho một demo, không phải chu�
 |---|---|
 | Nguồn | https://ninapro.hevs.ch/instructions/DB5.html, link trực tiếp, không cần tài khoản. `https://ninapro.hevs.ch/files/DB5_Preproc/s<1..10>.zip` |
 | Dung lượng | 10 file, tổng 201 MB (tải từ Kaggle, không qua máy Khuê) |
-| Nội dung | 10 người không khuyết chi, 52 cử chỉ + nghỉ, 6 lần lặp (khoảng 5 s, nghỉ 3 s), 2 vòng Myo = 16 kênh, 200 Hz |
+| Nội dung | 10 người không khuyết chi, 52 cử chỉ + nghỉ, 6 lần lặp (nhãn `restimulus` thật dài khoảng 3–4 s), 2 vòng Myo = 16 kênh, 200 Hz |
 | **License data** | ⚠️ Trang không hiển thị license. Trong mã HTML có dòng **bị ẩn** (comment) "Creative Commons Attribution No Derivatives 4.0". Xử lý: học tập / nghiên cứu, trích dẫn, **không commit và không đăng lại data** hay đoạn tín hiệu nào |
 | Trích dẫn | Pizzolato et al., "Comparison of six electromyography acquisition setups on hand movement classification tasks", *PLOS ONE* 2017 |
 
@@ -41,7 +41,7 @@ Các ngưỡng là đề xuất của Claude cho một demo, không phải chu�
 **Kiểm tra trước khi train** (`check_data.py`, sai thì dừng):
 1. Số trong `restimulus` khớp số thứ tự trong hình (có thể bị cộng dồn giữa các bài).
 2. Trường `frequency` = 200 Hz, độ dài khớp khoảng 5 s / lần lặp, đủ 6 lần lặp.
-3. Đoạn nghỉ thuộc lần lặp nào (gán theo cử chỉ ngay trước nó nếu để 0).
+3. Đoạn nghỉ thuộc lần lặp nào. Thực tế: đoạn nghỉ mang số của cử chỉ **ngay sau** nó, chỉ phần đuôi file là 0.
 4. **Bẫy khác bài đo:** pinch ở bài C, 3 cử chỉ kia ở bài B, nên model có thể nhận ra *bài đo* thay vì cử chỉ. Lấy nghỉ từ cả hai bài rồi train thử "nghỉ bài B vs nghỉ bài C". Macro-F1 > 0.70 → cảnh báo và báo thêm kết quả 4 lớp không có pinch.
 
 ## 3. Model HuggingFace: TinyMyo
@@ -50,7 +50,7 @@ Các ngưỡng là đề xuất của Claude cho một demo, không phải chu�
 |---|---|
 | Weights | [`braindecode/tinymyo-pretrained`](https://huggingface.co/braindecode/tinymyo-pretrained), 3.57M tham số, 14 MB; bản gốc [`PulpBio/TinyMyo`](https://huggingface.co/PulpBio/TinyMyo) |
 | Pretrain trên | Ninapro DB6, DB7, emg2pose, ở 2 kHz (DB5 không nằm trong đó) |
-| Đầu vào | 1000 mẫu / kênh. DB5 chỉ 200 Hz nên phải nội suy |
+| Đầu vào | Dùng **400 mẫu** (200 ms nội suy lên 2 kHz, đúng tần số lúc pretrain). Model card ghi 1000; đổi trước khi chạy TinyMyo, muốn thử thì `--input-samples 1000` |
 | **License** | **CC BY-ND 4.0**: finetune để học thì được, nhưng **không chia sẻ weights đã finetune**. Nếu GO và muốn vào app public thì phải hỏi tác giả hoặc dùng LDA / RF / CNN của mình |
 | Kỳ vọng | Vừa phải: benchmark [arXiv 2611.08199](https://arxiv.org/abs/2611.08199) báo pretrain gần như không giúp trên DB5 |
 
@@ -60,20 +60,27 @@ Notebook `kaggle_emg.ipynb` chỉ là lớp mỏng gọi CLI; mỗi lệnh viế
 
 ## 5. Kết quả
 
-_Chưa chạy._
+Chặng 1, chạy trên laptop 2026-12-17 bằng đúng lệnh trong notebook, 10 người × 6 fold, không chỉnh gì sau khi thấy điểm. Manager chạy lại RF cho người 5: khớp (0.957).
 
-| | Lớp đông nhất | LDA | Random Forest | 1D-CNN | TinyMyo |
-|---|---|---|---|---|---|
-| Macro-F1 trung bình | | | | | |
-| Người tệ nhất | | | | | |
-| Động nhầm lúc nghỉ | | | | | |
-| Độ trễ | | | | | |
+| | Lớp đông nhất | LDA | Random Forest | 1D-CNN | TinyMyo | Ngưỡng |
+|---|---|---|---|---|---|---|
+| Macro-F1 trung bình | 0.083 | 0.857 | **0.909** | chờ | chờ | ≥ 0.80 |
+| Người tệ nhất | 0.073 | 0.806 | 0.834 | | | ≥ 0.60 |
+| Động nhầm lúc nghỉ | 100 % | 5.3 % ❌ | 4.4 % | | | ≤ 5 % |
+| Độ trễ (ms) | 200 | 251 | 293 | | | ≤ 300 |
+| 4 lớp không pinch (tham khảo) | | 0.863 | 0.911 | | | |
 
-Kèm: confusion matrix, macro-F1 từng người, 3–5 lỗi tiêu biểu.
+Lỗi hay gặp của RF: nắm → chỉ 8 %, chỉ → nắm 6 %, pinch → nghỉ 4 %, nắm → xoè 4 %.
+
+**Vì sao GO này mong manh**
+- Độ trễ 293 ms gồm khoảng 43 ms tính toán trên laptop; CPU chậm hơn là vượt 300. Theo định nghĩa của thẻ, nó **chưa** tính tối đa 50 ms chờ cửa sổ kế và khoảng 8–24 ms trễ của filter. Tính cả vào thì RF trượt.
+- Động nhầm 4.4 % là trung bình; người 2, 7, 8, 9 vượt 5 %, tệ nhất 8.5 %.
+- Nghỉ bài B vs nghỉ bài C phân biệt được (LDA 0.73, RF 0.78, mức cảnh báo 0.70). Bù lại, bỏ pinch thì điểm không giảm.
+- Cửa sổ vắt qua lúc chuyển cử chỉ bị bỏ ra, nên lỗi lúc bắt đầu cử động chưa được đo.
 
 ## 6. Quyết định
 
-_Chưa có._
+**GO tạm thời với Random Forest.** Chốt sau khi có CNN và TinyMyo: theo luật ở mục 1, chúng cần ≥ 0.939 và thắng ≥ 7/10 người mới thay được RF.
 
 ## 7. Để sau (không làm trong POC này)
 
