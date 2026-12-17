@@ -8,7 +8,8 @@
 
 Both hands are real scale, rotated so the fingers point up and the palm faces the camera, 0.3 m apart.
 Viewer keys: SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused,
-ENTER = note mode (double-click a part first; see feedback.py) (plus MuJoCo's own: T, H, C, F, J...).
+ENTER = note on the part under the mouse cursor, no click needed; type it in the terminal (see feedback.py)
+(plus MuJoCo's own: T, H, C, F, J...; TAB / SHIFT+TAB show the side panels, hidden at start).
 Motion (3 s cycle): open -> fist -> open, through each model's OWN position actuators, so jams are
 visible. Fist = fingers 90 % of max flex, thumb 60 % (a full thumb collides with the index on both
 hands; see run_tests.py M1). Contact points (and forces) are drawn: with parent/child contacts
@@ -218,8 +219,9 @@ def main():
 
     # Passive viewer: this loop steps the sim, so the viewer's own pause does nothing.
     # SPACE = pause/resume, RIGHT ARROW = step 0.05 s while paused,
-    # ENTER = note mode (double-click a part first; see feedback.py).
-    state = {"paused": False, "step": 0, "note": False}
+    # ENTER = note on the part under the cursor (see feedback.py).
+    # The cursor is read inside on_key, so the pick is where it was when ENTER went down.
+    state = {"paused": False, "step": 0, "note": False, "cursor": None, "hwnd": None}
 
     def on_key(key):
         if key == 32:  # GLFW_KEY_SPACE
@@ -227,52 +229,72 @@ def main():
         elif key == 262:  # GLFW_KEY_RIGHT
             state["step"] += int(0.05 / m.opt.timestep)
         elif key in (257, 335):  # GLFW_KEY_ENTER / KP_ENTER: note mode (N is MuJoCo's "constraint" toggle)
-            state["note"] = True
+            state["note"], state["cursor"] = True, fb.cursor(state["hwnd"])
 
-    with mujoco.viewer.launch_passive(m, d, key_callback=on_key) as v:
+    with mujoco.viewer.launch_passive(m, d, key_callback=on_key, show_left_ui=False, show_right_ui=False) as v:
+        state["hwnd"] = fb.find_window()
         v.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTPOINT] = True
         v.opt.flags[mujoco.mjtVisFlag.mjVIS_CONTACTFORCE] = True
         v.cam.type, v.cam.azimuth, v.cam.elevation = cam.type, cam.azimuth, cam.elevation
         v.cam.lookat[:], v.cam.distance = cam.lookat, cam.distance
-        try:
-            v.set_texts((mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT,
-                         "LEFT: Shadow Hand (reference)", "RIGHT: " + os.path.basename(os.path.dirname(hand))
-                         + ("  [TENDON drive: cables only, T = transparent]" if drive == "tendon" else "")))
-        except Exception:  # noqa: BLE001  (older viewers have no overlay text)
-            pass
+        title = (mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_TOPLEFT,
+                 "LEFT: Shadow Hand (reference)", "RIGHT: " + os.path.basename(os.path.dirname(hand))
+                 + ("  [TENDON drive: cables only, T = transparent]" if drive == "tendon" else ""))
+
+        def label(text):
+            v.set_texts([title, (mujoco.mjtFont.mjFONT_BIG, mujoco.mjtGridPos.mjGRID_BOTTOM, text, "")])
+
         print(fb.HELP)
         pose_name = "pinch" if pinch else "fist"
+        pick_scn = mujoco.MjvScene(m, 1)
+        shown, next_hover = None, 0.0
+        frame_steps = max(1, round(1 / 60 / m.opt.timestep))
         t0 = time.time()
         while v.is_running():
+            if time.time() >= next_hover:  # ~10 Hz: name of the part under the cursor
+                next_hover = time.time() + 0.1
+                hit = fb.pick(m, d, v, pick_scn, fb.cursor(state["hwnd"]))
+                text = (m.body(hit[0]).name if hit else "(no part under the mouse)") + "\nENTER = write a note"
+                if text != shown:
+                    label(text)
+                    shown = text
+                if fb.enter_in_terminal():
+                    on_key(257)
             if state["note"]:
-                state["note"] = False
                 was = state["paused"]
-                state["paused"], state["step"] = True, 0
-                with v.lock():
-                    body, lp = int(v.perturb.select), np.array(v.perturb.localpos)
-                    pt = d.xpos[body] + d.xmat[body].reshape(3, 3) @ lp if body > 0 else None
-                    c = v.cam
-                    cam_copy = type("C", (), dict(azimuth=c.azimuth, elevation=c.elevation,
-                                                  distance=c.distance, lookat=np.array(c.lookat)))
-                print("selected:", mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, body) if body > 0 else "nothing (general note)")
+                body, geom, pt = fb.pick(m, d, v, pick_scn, state["cursor"]) or (None, None, None)
+                name = m.body(body).name if body else "no part = GENERAL NOTE"
+                mine = m.geom_bodyid == (body or -1)
+                rgba = m.geom_rgba[mine].copy()
+                m.geom_rgba[mine, :3] = fb.MAGENTA
+                label(f"SELECTED: {name}\nTYPE THE NOTE IN THE TERMINAL")
+                v.sync()  # the viewer thread draws this while input() blocks the loop
+                print("selected:", name, f"({fb.geom_name(m, geom)})" if body else "")
                 try:
                     txt = input("note> ").strip()
                 except EOFError:
                     txt = ""
+                finally:
+                    m.geom_rgba[mine] = rgba
                 if txt:
-                    fb.save_note(m, d, body, pt, txt, hand, drive, pose_name, cam_copy)
+                    fb.save_note(m, d, body, pt, txt, hand, drive, pose_name, geom)
                 else:
                     print("cancelled")
-                state["paused"] = was
+                # drop keys pressed in the 3D window meanwhile; resume without fast-forwarding
+                state.update(paused=was, step=0, note=False)
+                shown, t0 = None, time.time() - d.time
             if state["paused"] and state["step"] <= 0:
                 v.sync()
                 time.sleep(0.02)
                 t0 = time.time() - d.time  # resume without fast-forwarding
                 continue
+            # one screen frame of physics per sync: syncing every 2 ms step is too slow for real time at full width
+            n = min(state["step"], frame_steps) if state["paused"] else frame_steps
+            for _ in range(n):
+                ctrl(d, d.time)
+                mujoco.mj_step(m, d)
             if state["paused"]:
-                state["step"] -= 1
-            ctrl(d, d.time)
-            mujoco.mj_step(m, d)
+                state["step"] -= n
             v.sync()
             lag = d.time - (time.time() - t0)
             if lag > 0:

@@ -1,5 +1,5 @@
 # feedback.jsonl (agents: read this)
-The user double-clicks a part in `compare_view.py`, presses ENTER, types a note. One JSON line per note.
+The user points the mouse at a part in `compare_view.py` (no click), presses ENTER, types a note in the terminal. One JSON line per note.
 Fields: ts, hand ("shadow"/"ours"/null), geom, body, world_point, pose (fist|pinch), cycle_phase (0..1, fist at 0.5),
 drive, joints_deg (that hand only), hand_xml, note. `geom: null` = general note.
 How to use:
