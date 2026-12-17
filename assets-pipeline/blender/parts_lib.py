@@ -75,6 +75,33 @@ OPTIONAL TENDONS (RD-H3 v3.1, cables that drive the fingers; no "tendons" key = 
                     thumb_scale, radial, step, strands, pitch, groove_depth, arc_step, arc_extra, collar
                     {mat, mat_thumb, pad, len, segs}, ferrule {mat, r, len, segs}. Use with "collide": false.
   cable_bundle      target {"tendon": <digit>} = end exactly at that extensor's lead point.
+
+OPTIONAL CLEAN-JOIN KEYS (RD-H3 v3.2; leave them out and the build is exactly v3):
+  tendons.arc_split [s1,s2,s3]  share of each joint's pulley arc carried by the piece BEFORE the joint
+                    (default 1 = all, v3). The rest is carried by the piece AFTER it, wrapping backward, so
+                    at rest no long loose arc end forks off the cable: 0 = hidden in the metacarpal/chassis,
+                    0.5 = two short halves under the cable. Also samples the straight runs evenly (no kinks).
+                    Joint 3 must stay 1 (the distal node has no cable piece; use boss).
+  tendons.crimp     {at, pad, len, segs, mat, mat_thumb}: the cable changes from mats/radius[1] to [2] inside
+                    this sleeve at `at` (0..1) along segment 1, instead of bare at joint 2. Replaces collar.
+  tendons.saddle    same keys as boss, on segment 2 just after joint 2: the cable passes through it and the
+                    joint-2 arc (arc_split s2 = 1) is hidden inside at rest.
+  tendons.palm_end  y (joint-1 frame) where the palm piece of a finger stops, hidden in the gland (needs s1 = 0).
+  tendons.hidden_run {<digit>: [[x,y,z]..]}  drawn palm points after the lead (joint-1 frame) for a cable that runs
+                    under the armour. Drawing only; the MuJoCo route keeps lead + guide.
+  tendons.gland     {mat, y, pad, len, segs}: sleeve around the finger cables where they leave the
+                    metacarpal front (y in the joint-1 frame).
+  tendons.ferrule.digits [..]   only these digits get the bundle-end ferrule.
+  tendons.boss      {mat, y [a,b], w, top [a,b], bottom, bevel, segs}: cable anchor on the back of the
+                    distal shell; top = mm above the cable axis at y a / b. The cable runs straight into it.
+  metacarpals.end_z (x t) centre height of the distal end above the MCP axis (default: level shell, `rise`).
+  metacarpals.bolt_at (0.5) bolt position along the shell, 0 = base, 1 = knuckle end.
+  metacarpals.hub_ratio   hub_ratio for the MCP hubs only (light caps keep their size).
+  style.bolt.phalanx false = no bolt heads under the cable on the phalanges.  style.shell.round_fit (0.98)
+                    = share of a short shell's length its two round ends may use (lower keeps a flat to bevel).
+  tendons.flexor_wrist {anchor, tunnel, dx {<digit>: [anchor, tunnel]}, per digit tunnel override in `tunnels`}
+                    (params "tendons" block, lab only): the hidden flexors start at the wrist connector and
+                    pass the carpal tunnel before the palm (palm frame, mm).
   any part          "collide": false -> visual-only geoms in the MJCF (Build.cur_spec is set per part).
 
 LOW-LEVEL BUILDERS (return a bmesh, design frame, pure):
@@ -157,14 +184,15 @@ def tbox(y0, y1, w0, w1, t0, t1, zc0=0.0, zc1=0.0, bev=0.0, segs=3):
     return bevel(bm, bev, segs)
 
 
-def pill(y0, y1, w0, w1, t0, t1, zc1=0.0, round_ratio=1.0, q=4, bev=0.0, segs=3, min_angle=35):
+def pill(y0, y1, w0, w1, t0, t1, zc1=0.0, round_ratio=1.0, q=4, bev=0.0, segs=3, min_angle=35,
+         fit=0.98):
     """Tapered shell along +Y whose YZ profile has rounded ends ("knuckle" ends): corner radius
     round_ratio * t/2 at each end (1.0 = full half-circle), shrunk to fit if the shell is short.
     q = arc segments per quarter circle. The end at y1 can droop by zc1. X edges rounded by bev
     (only edges sharper than min_angle, so the round profile is not bevelled again)."""
     r0, r1 = round_ratio * t0 / 2, round_ratio * t1 / 2
-    if r0 + r1 > (y1 - y0) * 0.98:
-        k = (y1 - y0) * 0.98 / (r0 + r1)
+    if r0 + r1 > (y1 - y0) * fit:
+        k = (y1 - y0) * fit / (r0 + r1)
         r0, r1 = r0 * k, r1 * k
     prof = []
 
@@ -454,6 +482,12 @@ class Build:
                 dys = [max(ey["min"], arms[j] * math.tan(math.radians(self.joint_max(keys[j]) + ey["margin_deg"]) / 2))
                        for j in range(n)]
                 path = [("site", nodes[0], loc(1) @ Vector((0, -max(TD["back"], dys[0] + 3), -arms[0])))]
+                fw = TD.get("flexor_wrist")
+                if fw:  # gather at the wrist connector, through the carpal tunnel
+                    dx = fw.get("dx", {}).get(dg, [0, 0])
+                    tun = fw.get("tunnels", {}).get(dg, fw["tunnel"])
+                    path = [("site", nodes[0], Vector(fw["anchor"]) + Vector((dx[0], 0, 0))),
+                            ("site", nodes[0], Vector(tun) + Vector((dx[1], 0, 0)))] + path
                 for j in range(1, n + 1):
                     path.append(("site", nodes[j - 1], loc(j) @ Vector((0, -dys[j - 1], -arms[j - 1]))))
                     path.append(("site", nodes[j], Vector((0, dys[j - 1], -arms[j - 1]))))
@@ -497,19 +531,19 @@ class Build:
         m = T(x, y, z) @ R(-90, 'X')
         self.add(nd, bs["mat"], bm, (mtx @ m) if mtx is not None else m)
 
-    def joint_band(self, nd, y, w, t, mtx=None):
+    def joint_band(self, nd, y, w, t, mtx=None, hub_ratio=None):
         """Joint housing band (+ light strip) of inner size w x t at local y (MCP/PIP/DIP/IP)."""
         bb, ls = self.ST["band"], self.ST["light_strip"]
         base = mtx if mtx is not None else Matrix()
         if bb.get("shape", "box") == "hub":
             # cylinder coaxial with the joint hinge (local X): rotating the child never changes how
             # the hub overlaps it, so the hub cannot jam the joint
-            R_ = bb.get("hub_ratio", 0.75) * t / 2
+            R_ = (hub_ratio or bb.get("hub_ratio", 0.75)) * t / 2
             hw = w + bb["pad"]
             self.add(nd, bb["mat"], ecyl(R_, R_, hw, bb.get("hub_segs", 24), bb["bevel"], bb["segments"]),
                      base @ T(0, y, 0) @ R(90, 'Z'))
             if ls.get("shape", "box") == "caps":
-                rc = ls.get("cap_ratio", 0.6) * R_
+                rc = ls.get("cap_ratio", 0.6) * bb.get("hub_ratio", 0.75) * t / 2
                 for sx in (-1, 1):
                     self.add(nd, ls["mat"], ecyl(rc, rc, ls["length"], ls.get("cap_segs", 16), ls["bevel"],
                                                  ls["segments"]),
@@ -532,7 +566,7 @@ class Build:
                           sh["segments"])
             else:
                 b = sh["bevel_ratio"] * min(w1, t1)
-                bm = pill(g, L - g, w0, w1, t0, t1, 0, rr, q, b, sh["segments"])
+                bm = pill(g, L - g, w0, w1, t0, t1, 0, rr, q, b, sh["segments"], fit=sh.get("round_fit", 0.98))
             self.add(nd, sh["mat"], bm)
             return
         if tip:
@@ -682,11 +716,14 @@ def part_metacarpals(b, s):
         fr = b.finger_frame(f)
         dz = s["top_z"] - f["mcp"][2]
         y0 = -(f["mcp"][1] - s["base_y"])
+        z1 = s["end_z"] * f["t"] if "end_z" in s else dz + s["rise"]
         b.add(nd, s["mat"], tbox(y0, s["end_y"], f["w"] * s["w"][0], f["w"] * s["w"][1], s["t"][0], s["t"][1],
-                                 dz, dz + s["rise"], s["bevel"], s["segs"]), fr)
-        b.bolt(nd, 0, (y0 + s["end_y"]) / 2, dz + s["bolt_dz"], s["bolt_r"], fr)
+                                 dz, z1, s["bevel"], s["segs"]), fr)
+        at = s.get("bolt_at", 0.5)
+        b.bolt(nd, 0, (y0 + s["end_y"]) / 2 if at == 0.5 else y0 + (s["end_y"] - y0) * at,
+               (dz + (z1 - dz) * at if "end_z" in s else dz) + s["bolt_dz"], s["bolt_r"], fr)
         if s.get("mcp_band", True):
-            b.joint_band(nd, 0, f["w"], f["t"], fr)
+            b.joint_band(nd, 0, f["w"], f["t"], fr, s.get("hub_ratio"))
 
 
 def part_palm_plates(b, s):
@@ -719,10 +756,12 @@ def part_finger_chains(b, s):
         dist = b.node(f"{key}_dist", mid, T(0, L2, 0) @ R(-fl, 'X'))
         b.phalanx_shell(prox, L1, w * TP[0], w * TP[1], t * TP[0], t * TP[1])
         b.joint_band(prox, L1, w * TP[1], t * TP[1])
-        b.bolt(prox, 0, L1 * 0.5, t * (TP[0] + TP[1]) / 4 - b.ST["bolt"]["inset"])
+        if b.ST["bolt"].get("phalanx", True):
+            b.bolt(prox, 0, L1 * 0.5, t * (TP[0] + TP[1]) / 4 - b.ST["bolt"]["inset"])
         b.phalanx_shell(mid, L2, w * TP[1], w * TP[2], t * TP[1], t * TP[2])
         b.joint_band(mid, L2, w * TP[2], t * TP[2])
-        b.bolt(mid, 0, L2 * 0.5, t * (TP[1] + TP[2]) / 4 - b.ST["bolt"]["inset"])
+        if b.ST["bolt"].get("phalanx", True):
+            b.bolt(mid, 0, L2 * 0.5, t * (TP[1] + TP[2]) / 4 - b.ST["bolt"]["inset"])
         b.phalanx_shell(dist, L3, w * TP[2], w * TP[3], t * TP[2], t * TP[3] * tt, tip=True)
 
 
@@ -746,7 +785,8 @@ def part_thumb_chain(b, s):
     b.joint_band(tprox, 0, w * mt[1], t * mt[1])
     b.phalanx_shell(tprox, L2, w * tp[0], w * tp[1], t * tp[0], t * tp[1])
     b.joint_band(tprox, L2, w * tp[1], t * tp[1])
-    b.bolt(tprox, 0, L2 * 0.5, t * (tp[0] + tp[1]) / 4 - b.ST["bolt"]["inset"])
+    if b.ST["bolt"].get("phalanx", True):
+        b.bolt(tprox, 0, L2 * 0.5, t * (tp[0] + tp[1]) / 4 - b.ST["bolt"]["inset"])
     b.phalanx_shell(tdist, L3, w * tp[1], w * tp[2], t * tp[1], t * s["tip_t"], tip=True)
 
 
@@ -765,6 +805,7 @@ def part_tendons(b, s):
     TD = b.P["tendons"]
     E = TD["extensor"]
     for dg in TD["digits"]:
+        b.cur_digit = dg  # read by tools/check_cables.py
         nodes, t, L, keys = b.digit(dg)
         e = [a * t for a in E["arm"]]
         k = s.get("thumb_scale", 1.0) if dg == "thumb" else 1.0
@@ -775,31 +816,88 @@ def part_tendons(b, s):
             n = max(2, int(math.ceil(hi / s.get("arc_step", 8))))
             return [loc(j) @ R(-hi * i / n, 'X') @ Vector((0, 0, e[j - 1])) for i in range(1, n + 1)]
 
+        split = s.get("arc_split")
+        cr = s.get("crimp")
+
+        def fwd(j):  # arc carried by the piece before joint j
+            if not split or split[j - 1] >= 1:
+                return arc(j)
+            hi = split[j - 1] * b.joint_max(keys[j - 1]) + s.get("arc_extra", 5)
+            n = max(1, int(math.ceil(hi / s.get("arc_step", 8))))
+            return [loc(j) @ R(-hi * i / n, 'X') @ Vector((0, 0, e[j - 1])) for i in range(1, n + 1)]
+
+        def back(j):  # arc carried by the piece after joint j, wrapping backward (first point = its end)
+            if split[j - 1] >= 1:
+                return []
+            hi = (1 - split[j - 1]) * b.joint_max(keys[j - 1]) + s.get("arc_extra", 5)
+            n = max(1, int(math.ceil(hi / s.get("arc_step", 8))))
+            return [R(hi * i / n, 'X') @ Vector((0, 0, e[j - 1])) for i in range(n, 0, -1)]
+
+        def run(p, q):  # evenly sampled straight run, about the arc spacing (Catmull-Rom stays kink-free)
+            n = max(2, int(round((q - p).length / (e[1] * math.radians(s.get("arc_step", 8))))))
+            return [p.lerp(q, i / n) for i in range(n + 1)]
+
         lead = loc(1) @ Vector(E["lead"].get(dg, E["lead"]["default"]))
         top1 = loc(1) @ Vector((0, 0, e[0]))
         gd = E.get("guide", {}).get(dg)
         mid = [loc(1) @ Vector(gd)] if gd else [lead.lerp(top1, 0.5)]
-        pieces = [(nodes[0], [lead] + mid + [top1] + arc(1))]
-        for j in (1, 2):
-            p0 = Vector((0, 0, e[j - 1]))
-            p1 = loc(j + 1) @ Vector((0, 0, e[j]))
-            pieces.append((nodes[j], [p0, p0.lerp(p1, 0.5), p1] + arc(j + 1)))
-        for i, (nd, pts) in enumerate(pieces):
+        if not split:
+            pieces = [(nodes[0], [lead] + mid + [top1] + arc(1), 0)]
+            for j in (1, 2):
+                p0 = Vector((0, 0, e[j - 1]))
+                p1 = loc(j + 1) @ Vector((0, 0, e[j]))
+                pieces.append((nodes[j], [p0, p0.lerp(p1, 0.5), p1] + arc(j + 1), j))
+        else:
+            hr = s.get("hidden_run", {}).get(dg)
+            if hr:  # palm cable that dives under the armour instead of following the guide point
+                pts = [lead] + [loc(1) @ Vector(p) for p in hr]
+            elif "palm_end" in s and split[0] == 0:  # stop inside the gland: the piece after joint 1 takes over
+                inv = loc(1).inverted()
+                f = (s["palm_end"] - (inv @ lead).y) / ((inv @ top1).y - (inv @ lead).y)
+                pts = run(lead, lead.lerp(top1, f))
+            else:
+                pts = ([lead] + run(mid[0], top1) if gd else run(lead, top1)) + fwd(1)
+            pieces = [(nodes[0], pts, 0)]
+            for j in (1, 2):
+                p0 = Vector((0, 0, e[j - 1]))
+                p1 = loc(j + 1) @ Vector((0, 0, e[j]))
+                if j == 1 and cr:  # colour / gauge change inside the crimp sleeve
+                    pc = p0.lerp(p1, cr["at"])
+                    pieces.append((nodes[j], back(j) + run(p0, pc), 1))
+                    pieces.append((nodes[j], run(pc, p1) + fwd(j + 1), 2))
+                else:
+                    pieces.append((nodes[j], back(j) + run(p0, p1) + fwd(j + 1), j))
+        for nd, pts, i in pieces:
             b.add(nd, s["mats"][i], rope(pts, s["radius"][i] * k, s["radial"], s["step"], s["strands"],
                                          s["pitch"], s["groove_depth"]))
         fe = s.get("ferrule")
-        if fe:
+        if fe and dg in fe.get("digits", TD["digits"]):
             d = (mid[0] - lead).normalized()
             b.add(nodes[0], fe["mat"], ecyl(fe["r"] * k, fe["r"] * k, fe["len"], fe["segs"], 0.3, 1),
                   T(*lead) @ Vector((0, 1, 0)).rotation_difference(d).to_matrix().to_4x4())
-        co = s.get("collar")
+        gl = s.get("gland")
+        if gl and dg != "thumb":
+            d = (top1 - lead).normalized()
+            p = lead + d * ((gl["y"] - (loc(1).inverted() @ lead).y) / (loc(1).to_3x3().inverted() @ d).y)
+            r = s["radius"][0] * k + gl["pad"]
+            b.add(nodes[0], gl["mat"], ecyl(r, r, gl["len"], gl["segs"], 0.5, 2),
+                  T(*p) @ Vector((0, 1, 0)).rotation_difference(d).to_matrix().to_4x4())
+        for j, bo in ((3, s.get("boss")), (2, s.get("saddle"))):
+            if not bo:
+                continue
+            top = [e[j - 1] + z * k for z in bo["top"]]
+            bot = bo["bottom"] * t
+            b.add(nodes[j], bo["mat"], tbox(bo["y"][0], bo["y"][1] * k, bo["w"] * k, bo["w"] * k, top[0] - bot,
+                                            top[1] - bot, (top[0] + bot) / 2, (top[1] + bot) / 2, bo["bevel"],
+                                            bo["segs"]))
+        co = cr or s.get("collar")
         if co:
             p0, p1 = Vector((0, 0, e[0])), loc(2) @ Vector((0, 0, e[1]))
             d = (p1 - p0).normalized()
             r = s["radius"][1] * k + co["pad"]
             mat = co.get("mat_thumb", co["mat"]) if dg == "thumb" else co["mat"]
             b.add(nodes[1], mat, ecyl(r, r, co["len"], co["segs"], 0.3, 1),
-                  T(*p0.lerp(p1, 0.5)) @ Vector((0, 1, 0)).rotation_difference(d).to_matrix().to_4x4())
+                  T(*p0.lerp(p1, co.get("at", 0.5))) @ Vector((0, 1, 0)).rotation_difference(d).to_matrix().to_4x4())
 
 
 def build_parts(b):

@@ -61,6 +61,9 @@ Cables that drive the fingers. One block feeds both the glb cables (part `tendon
 - `drive {kp N/m, kv N·s/m, fmax N}`: one pull-only servo per cable. `ctrl` = length change vs rest (m).
 - Part `tendons` (keys in the parts_lib docstring) draws the extensors: one rigid rope piece per rig node plus an arc around the next pulley, `"collide": false`. A `cable_bundle` target `{"tendon": "<digit>"}` ends at that digit's lead point.
 
+- Optional **clean-join keys** (RD-H3 v3.2; leave them out and the build is exactly v3). Part `tendons`: `arc_split`, `crimp`, `gland`, `saddle`, `boss`, `palm_end`, `hidden_run`, `ferrule.digits`. Part `metacarpals`: `end_z`, `hub_ratio`, `bolt_at`. Style: `bolt.phalanx`, `shell.round_fit`. Details in the parts_lib docstring.
+- `flexor_wrist {anchor, tunnel, tunnels {<digit>}, dx {<digit>: [anchor, tunnel]}}` (v3.2, palm frame, mm): the hidden flexors start at the wrist connector and pass the carpal tunnel before `back`.
+
 ## lab (optional)
 
 `lab.joint_range_deg {mcp, pip, dip, thumb_cmc, thumb_mcp, thumb_ip: [lo, hi]}`: joint limits in degrees, relative to the rest pose, used by `assets-pipeline/lab/export_mjcf.py`. Without them the exporter uses default human ranges. Extra DOF from `anatomy.thumb.dof` use their joint name as key (e.g. `thumb_cmc_abd`; default `[0, 45]`).
