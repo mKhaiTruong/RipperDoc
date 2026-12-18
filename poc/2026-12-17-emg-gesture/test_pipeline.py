@@ -93,7 +93,8 @@ def test_torch():
     y = rng.integers(0, 3, 240)
     X = rng.normal(size=(240, 16, 40)).astype(np.float32)
     X[np.arange(240), y] *= 6  # class k = channel k is louder
-    args = train.build_parser().parse_args(["--model", "cnn", "--run-name", "x", "--epochs", "8"])
+    # 8 epochs x batch 64 was only 24 steps (2 of them warm-up): 0.68 on Kaggle, still learning.
+    args = train.build_parser().parse_args(["--model", "cnn", "--run-name", "x", "--epochs", "30", "--batch-size", "16"])
     net = train.Net(args, 3)
     net.fit(X[:160], y[:160], X[160:200], y[160:200], seed=0)
     score = D.macro_f1(D.confusion(y[200:], net.predict(X[200:]), 3))
